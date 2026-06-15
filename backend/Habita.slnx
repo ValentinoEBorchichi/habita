@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Habita.API/Habita.API.csproj" />
+  <Project Path="Habita.Tests/Habita.Tests.csproj" />
+</Solution>
