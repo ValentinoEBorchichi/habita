@@ -1,0 +1,47 @@
+import { z } from 'zod';
+
+const email = z.string().min(1, 'Ingresá tu email').email('Email inválido');
+const password = z.string().min(8, 'Mínimo 8 caracteres');
+
+export const loginSchema = z.object({
+  email,
+  password: z.string().min(1, 'Ingresá tu contraseña'),
+});
+export type LoginValues = z.infer<typeof loginSchema>;
+
+// Registro paso 1: credenciales.
+export const registerStep1Schema = z
+  .object({
+    email,
+    password,
+    confirmPassword: z.string(),
+  })
+  .refine((v) => v.password === v.confirmPassword, {
+    message: 'Las contraseñas no coinciden',
+    path: ['confirmPassword'],
+  });
+export type RegisterStep1Values = z.infer<typeof registerStep1Schema>;
+
+// Registro paso 2: perfil.
+export const registerStep2Schema = z.object({
+  displayName: z.string().min(2, 'Ingresá tu nombre'),
+  zone: z.string().optional(),
+});
+export type RegisterStep2Values = z.infer<typeof registerStep2Schema>;
+
+// Recuperar paso 1: pedir email.
+export const forgotEmailSchema = z.object({ email });
+export type ForgotEmailValues = z.infer<typeof forgotEmailSchema>;
+
+// Recuperar paso 2: token + nueva contraseña.
+export const resetSchema = z
+  .object({
+    token: z.string().min(1, 'Pegá el código del email'),
+    newPassword: password,
+    confirmPassword: z.string(),
+  })
+  .refine((v) => v.newPassword === v.confirmPassword, {
+    message: 'Las contraseñas no coinciden',
+    path: ['confirmPassword'],
+  });
+export type ResetValues = z.infer<typeof resetSchema>;

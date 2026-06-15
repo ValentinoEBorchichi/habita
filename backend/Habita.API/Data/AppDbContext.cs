@@ -19,6 +19,7 @@ public class AppDbContext : IdentityDbContext<User, IdentityRole, string>
     public DbSet<AlertStatusLog> AlertStatusLogs => Set<AlertStatusLog>();
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<PushToken> PushTokens => Set<PushToken>();
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

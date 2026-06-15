@@ -30,14 +30,54 @@ dotnet run --project Habita.API        # http://localhost:5000
 
 - Health check: `GET http://localhost:5000/api/health` → `{ "status": "ok" }`
 - Doc de la API (Scalar, solo dev): `http://localhost:5000/scalar/v1`
-- Tests: `dotnet test`
+- Tests: `dotnet test` (el host de test levanta la app completa, que en Development
+  aplica migraciones + seed: **necesita PostgreSQL corriendo**).
 
 La configuración de desarrollo (connection string, JWT key, Firebase) vive en
 `Habita.API/appsettings.Development.json` (gitignored). Ajustá el connection
 string a tu PostgreSQL. `appsettings.json` queda con las claves vacías.
 
-> El endpoint `/api/health` levanta sin base de datos. Las migraciones de EF Core
-> se agregan en la siguiente fase.
+> **Importante:** `Jwt.Key` debe estar seteada (cualquier string largo, ≥ 32 chars)
+> o no se pueden firmar los tokens. Ejemplo mínimo de `appsettings.Development.json`:
+>
+> ```json
+> {
+>   "ConnectionStrings": { "Default": "Host=localhost;Database=habita;Username=postgres;Password=postgres" },
+>   "Jwt": { "Key": "dev-only-clave-larga-cambiar-1234567890abcd", "Issuer": "habita-api", "Audience": "habita-app" }
+> }
+> ```
+
+En Development, al arrancar se aplican las migraciones (incluida `AuthRefreshTokens`)
+y se seedean roles + usuarios demo automáticamente.
+
+### Auth — probar los tres caminos
+
+Usuarios demo (seed): autoridad **`autoridad@habita.com` / `Admin1234!`** ·
+ciudadano **`vecino@habita.com` / `Vecino1234!`**.
+
+1. **Invitado (guest):**
+   ```bash
+   curl -s -X POST http://localhost:5000/api/auth/guest
+   # → { accessToken, refreshToken: null, expiresAtUtc, user: { role: "Anonymous" } }
+   curl -s http://localhost:5000/api/users/me -H "Authorization: Bearer <accessToken>"
+   # → perfil sintético con role "Anonymous"
+   ```
+2. **Registro (Citizen):**
+   ```bash
+   curl -s -X POST http://localhost:5000/api/auth/register \
+     -H "Content-Type: application/json" \
+     -d '{"email":"nuevo@habita.com","password":"Vecino1234!","displayName":"Nuevo Vecino"}'
+   # → access + refresh, user.role "Citizen"
+   ```
+3. **Login autoridad:**
+   ```bash
+   curl -s -X POST http://localhost:5000/api/auth/login \
+     -H "Content-Type: application/json" \
+     -d '{"email":"autoridad@habita.com","password":"Admin1234!"}'
+   # → user.role "Authority" (el rol se lee de AspNetUserRoles, no de User.Role)
+   ```
+4. **Refresh:** `POST /api/auth/refresh` con `{ "refreshToken": "<el de login>" }` → nuevo par (el viejo queda revocado).
+5. **Reset de contraseña:** `POST /api/auth/forgot-password` con `{ "email": "..." }` → el token de reset aparece en los **logs del backend** (email mockeado en dev). Usalo en `POST /api/auth/reset-password`.
 
 ---
 
@@ -56,8 +96,11 @@ En `.env`, `EXPO_PUBLIC_API_URL` debe apuntar al backend:
 - iOS simulator / web: `http://localhost:5000`
 - Dispositivo físico: `http://<IP-de-tu-PC>:5000` (misma red)
 
-La pantalla inicial muestra **"Habita"** y consume `GET /api/health` para
-confirmar la conexión con el backend.
+Al abrir la app sin sesión, se pide automáticamente un token de **invitado**
+(`POST /api/auth/guest`) y se entra como ciudadano anónimo. Desde ahí se puede
+**registrar** o **iniciar sesión**: al cargar el perfil, el `_layout` rutea a
+`(citizen)` o `(authority)` según el rol (la autoridad usa el tema oscuro).
+Login de prueba con la autoridad: `autoridad@habita.com` / `Admin1234!`.
 
 ---
 

@@ -2,6 +2,7 @@ using System.Text;
 using Habita.API.Configuration;
 using Habita.API.Data;
 using Habita.API.Hubs;
+using Habita.API.Infrastructure;
 using Habita.API.Models;
 using Habita.API.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -84,10 +85,19 @@ builder.Services.AddControllers();
 builder.Services.AddSignalR();
 builder.Services.AddOpenApi();
 
+// RFC 7807 ProblemDetails for errors (incl. unhandled exceptions).
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+
 // Application services
 builder.Services.AddScoped<ICategoryService, CategoryService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddSingleton<ITokenService, TokenService>();
+builder.Services.AddSingleton<IEmailSender, MockEmailSender>();
 
 var app = builder.Build();
+
+app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {

@@ -1,0 +1,142 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Link } from 'expo-router';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { Button } from '@/components/ui/Button';
+import { ControlledTextField } from '@/components/ui/ControlledTextField';
+import { useAuth } from '@/features/auth/AuthProvider';
+import {
+  registerStep1Schema,
+  registerStep2Schema,
+  type RegisterStep1Values,
+  type RegisterStep2Values,
+} from '@/features/auth/schemas';
+import { getApiErrorMessage } from '@/lib/apiError';
+import { useTheme } from '@/theme/ThemeProvider';
+
+export default function RegisterScreen() {
+  const { colors, spacing } = useTheme();
+  const { signUp } = useAuth();
+  const [step, setStep] = useState<1 | 2>(1);
+  const [credentials, setCredentials] = useState<RegisterStep1Values | null>(null);
+  const [serverError, setServerError] = useState<string | null>(null);
+
+  const step1 = useForm<RegisterStep1Values>({
+    resolver: zodResolver(registerStep1Schema),
+    defaultValues: { email: '', password: '', confirmPassword: '' },
+  });
+
+  const step2 = useForm<RegisterStep2Values>({
+    resolver: zodResolver(registerStep2Schema),
+    defaultValues: { displayName: '', zone: '' },
+  });
+
+  const onStep1 = step1.handleSubmit((values) => {
+    setCredentials(values);
+    setStep(2);
+  });
+
+  const onStep2 = step2.handleSubmit(async (values) => {
+    if (!credentials) return;
+    setServerError(null);
+    try {
+      await signUp({
+        email: credentials.email.trim(),
+        password: credentials.password,
+        displayName: values.displayName.trim(),
+        zone: values.zone?.trim() || undefined,
+      });
+      // Routing to (citizen) happens in the root layout once the profile loads.
+    } catch (error) {
+      setServerError(getApiErrorMessage(error, 'No se pudo crear la cuenta.'));
+    }
+  });
+
+  return (
+    <SafeAreaView style={[styles.safe, { backgroundColor: colors.bg }]}>
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <ScrollView contentContainerStyle={[styles.content, { padding: spacing.lg, gap: spacing.md }]}>
+          <View style={{ gap: spacing.xs }}>
+            <Text style={[styles.step, { color: colors.textSecondary }]}>Paso {step} de 2</Text>
+            <Text style={[styles.title, { color: colors.primary500 }]}>
+              {step === 1 ? 'Crear cuenta' : 'Tu perfil'}
+            </Text>
+          </View>
+
+          {step === 1 ? (
+            <>
+              <ControlledTextField
+                control={step1.control}
+                name="email"
+                label="Email"
+                placeholder="tu@email.com"
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoComplete="email"
+              />
+              <ControlledTextField
+                control={step1.control}
+                name="password"
+                label="Contraseña"
+                placeholder="Mínimo 8 caracteres"
+                secureTextEntry
+              />
+              <ControlledTextField
+                control={step1.control}
+                name="confirmPassword"
+                label="Repetir contraseña"
+                placeholder="••••••••"
+                secureTextEntry
+              />
+              <Button title="Continuar" onPress={onStep1} />
+            </>
+          ) : (
+            <>
+              <ControlledTextField
+                control={step2.control}
+                name="displayName"
+                label="Nombre para mostrar"
+                placeholder="Cómo te ven los demás"
+              />
+              <ControlledTextField
+                control={step2.control}
+                name="zone"
+                label="Zona (opcional)"
+                placeholder="Tu barrio o zona"
+              />
+              {serverError ? (
+                <Text style={[styles.notice, { color: colors.danger }]}>{serverError}</Text>
+              ) : null}
+              <Button
+                title="Crear cuenta"
+                onPress={onStep2}
+                loading={step2.formState.isSubmitting}
+              />
+              <Button title="Volver" variant="ghost" onPress={() => setStep(1)} />
+            </>
+          )}
+
+          <Link href="/(auth)/login" style={[styles.link, { color: colors.secondary }]}>
+            Ya tengo cuenta
+          </Link>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1 },
+  flex: { flex: 1 },
+  content: { flexGrow: 1, justifyContent: 'center' },
+  step: { fontSize: 12, fontWeight: '700' },
+  title: { fontSize: 28, fontWeight: '700' },
+  notice: { fontSize: 13, fontWeight: '500' },
+  link: { fontSize: 14, fontWeight: '600', textAlign: 'center', marginTop: 8 },
+});
