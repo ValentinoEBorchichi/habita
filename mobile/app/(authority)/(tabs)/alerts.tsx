@@ -1,0 +1,123 @@
+import { useRouter } from 'expo-router';
+import { useMemo, useState } from 'react';
+import { FlatList, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { OfflineNotice, ScreenError } from '@/components/screens';
+import { AlertCard, BottomSheet, Button, EmptyState, FilterChip, SearchBar, Typography } from '@/components/ui';
+import { AlertListItem } from '@/features/alerts/components/AlertListItem';
+import { useAlerts } from '@/features/alerts/hooks/useAlerts';
+import { timeAgo, urgencyScore } from '@/features/alerts/mappers';
+import { isNetworkError } from '@/lib/network';
+import type { AlertFilters, DangerLevel } from '@/types/api';
+import { useTheme } from '@/theme/ThemeProvider';
+
+const LEVELS: { key: DangerLevel; label: string }[] = [
+  { key: 'High', label: 'Alto' },
+  { key: 'Medium', label: 'Medio' },
+  { key: 'Low', label: 'Bajo' },
+];
+
+const STATUSES: { value: AlertFilters['status']; label: string }[] = [
+  { value: 'Pending', label: 'Pendientes' },
+  { value: 'InProgress', label: 'En camino' },
+  { value: 'Resolved', label: 'Resueltas' },
+];
+
+export default function AuthorityAlertsScreen() {
+  const { colors, spacing } = useTheme();
+  const router = useRouter();
+  const [filters, setFilters] = useState<AlertFilters>({});
+  const [open, setOpen] = useState(false);
+
+  const query = useAlerts(filters);
+  const data = useMemo(
+    () => [...(query.data ?? [])].sort((a, b) => urgencyScore(b) - urgencyScore(a)),
+    [query.data],
+  );
+
+  const offline = query.isError && isNetworkError(query.error) && data.length > 0;
+  const lastUpdated = query.dataUpdatedAt ? timeAgo(new Date(query.dataUpdatedAt).toISOString()) : undefined;
+  const activeFilters = (filters.level ? 1 : 0) + (filters.status ? 1 : 0);
+
+  const header = (
+    <View style={{ gap: spacing.md, marginBottom: spacing.sm }}>
+      <Typography variant="h1">Alertas</Typography>
+      <SearchBar placeholder="Buscar por zona…" onFilterPress={() => setOpen(true)} activeFilters={activeFilters} />
+      {offline ? <OfflineNotice lastUpdated={lastUpdated} /> : null}
+    </View>
+  );
+
+  return (
+    <SafeAreaView style={[styles.safe, { backgroundColor: colors.bg }]} edges={['top']}>
+      {query.status === 'pending' ? (
+        <View style={{ padding: spacing.md, gap: spacing.sm }}>
+          {header}
+          {[0, 1, 2].map((i) => (
+            <AlertCard key={i} mode="authority" state="skeleton" category="" level="low" status="activa" timeAgo="" />
+          ))}
+        </View>
+      ) : query.status === 'error' && !offline ? (
+        <>
+          <View style={{ padding: spacing.md }}>{header}</View>
+          <ScreenError error={query.error} onRetry={() => query.refetch()} />
+        </>
+      ) : (
+        <FlatList
+          data={data}
+          keyExtractor={(a) => a.id}
+          contentContainerStyle={{ padding: spacing.md, gap: spacing.sm }}
+          ListHeaderComponent={header}
+          renderItem={({ item }) => (
+            <AlertListItem alert={item} mode="authority" onPress={() => router.push(`/authority/alert/${item.id}`)} />
+          )}
+          ListEmptyComponent={
+            <EmptyState icon="resolved" title="Sin alertas para estos filtros" message="Probá ajustar el nivel o el estado." />
+          }
+          refreshing={query.isFetching && data.length > 0}
+          onRefresh={() => query.refetch()}
+        />
+      )}
+
+      <BottomSheet visible={open} onClose={() => setOpen(false)} title="Filtros" heightRatio={0.6}>
+        <View style={{ gap: spacing.md, paddingTop: spacing.sm }}>
+          <Typography variant="bodyMed">Nivel</Typography>
+          <View style={styles.chips}>
+            {LEVELS.map((l) => (
+              <FilterChip
+                key={l.key}
+                label={l.label}
+                selected={filters.level === l.key}
+                onPress={() => setFilters((f) => ({ ...f, level: f.level === l.key ? undefined : l.key }))}
+              />
+            ))}
+          </View>
+          <Typography variant="bodyMed">Estado</Typography>
+          <View style={styles.chips}>
+            {STATUSES.map((s) => (
+              <FilterChip
+                key={s.value}
+                label={s.label}
+                selected={filters.status === s.value}
+                onPress={() => setFilters((f) => ({ ...f, status: f.status === s.value ? undefined : s.value }))}
+              />
+            ))}
+          </View>
+          <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+            <View style={{ flex: 1 }}>
+              <Button title="Limpiar" variant="tertiary" onPress={() => setFilters({})} fullWidth />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Button title="Aplicar" onPress={() => setOpen(false)} fullWidth />
+            </View>
+          </View>
+        </View>
+      </BottomSheet>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+});

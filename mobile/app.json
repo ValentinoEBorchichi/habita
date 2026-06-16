@@ -30,7 +30,13 @@
           "backgroundColor": "#1A6B47"
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Habita usa tu ubicación para mostrarte alertas de fauna cerca tuyo y calcular distancias."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

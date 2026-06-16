@@ -106,7 +106,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     setOnAuthFailure(() => {
       setUser(null);
-      void signInAsGuest();
+      // Swallow rejections (e.g. backend unreachable) so this never becomes an
+      // uncaught promise; the retry screen handles recovery.
+      void signInAsGuest().catch(() => undefined);
     });
     return () => setOnAuthFailure(null);
   }, [signInAsGuest]);
@@ -127,6 +129,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         } else {
           await signInAsGuest();
         }
+      } catch {
+        // Backend unreachable / network error: stay unauthenticated. The landing
+        // screen shows a "reintentar" action instead of crashing with an
+        // uncaught promise rejection.
       } finally {
         if (!cancelled) setIsLoading(false);
       }

@@ -118,11 +118,45 @@ Los tokens y componentes reutilizables viven en `mobile/src`:
   desde el barrel: `import { Button, AlertCard, … } from '@/components/ui'`.
 
 Para ver **todos los componentes en ambos temas**, abrí la pantalla temporal
-**kitchen sink** (`app/kitchen-sink.tsx`): hay un link "Ver biblioteca de UI"
-en las pantallas de ciudadano y autoridad, o navegá a la ruta `/kitchen-sink`.
+**kitchen sink** navegando a la ruta `/kitchen-sink` (quitar antes de release).
 
 Reglas del DS: usar siempre tokens (nunca hex sueltos), targets táctiles ≥48px,
 y el color **nunca va solo** (severidad/estado = color + ícono + texto).
+
+### Pantallas y navegación (Fase 4)
+
+Toda la app es navegable con su data layer (`UI → hooks (TanStack Query) →
+services → API`). El árbol de rutas de **expo-router**:
+
+```
+app/
+├─ index.tsx                         # bootstrap / splash
+├─ onboarding.tsx                    # 3 slides (primer uso)
+├─ (auth)/  login · register · forgot-password
+├─ (citizen)/                        # tema claro
+│   ├─ (tabs)/  index (Mapa) · alerts · profile     # NavBar 3 tabs
+│   ├─ alert/[id]                    # detalle (mode anon/registered)
+│   └─ profile/  edit · history
+└─ (authority)/                      # tema oscuro
+    ├─ (tabs)/  index (Panel) · alerts · map · stats # NavBar 4 tabs
+    └─ authority/alert/[id]          # detalle operativo
+```
+
+- **Mapas:** placeholder estático (`components/screens/MapPlaceholder`). El mapa
+  interactivo (`react-native-maps`) llega en Fase 6, igual que **crear alerta**.
+- **Estados (`agt.md §4.4`):** cada pantalla maneja loading (Skeleton), cargado,
+  vacío, error (+reintentar) y offline; el Mapa de ciudadano además resuelve
+  permiso de **GPS** real (`expo-location`) y muestra el banner cuando no está.
+- **Deep links:** `habita://alert/{id}` → detalle ciudadano ·
+  `habita://authority/alert/{id}` → detalle operativo (autoridad).
+
+> **Backend de alertas/stats pendiente (Fase 4+):** `AlertsController` y
+> `StatsController` de `agt.md §11` todavía no existen. Mientras tanto, los
+> services (`features/alerts`, `features/authority`) pegan a los endpoints reales
+> y, ante un **404**, caen a **fixtures de desarrollo** (`features/alerts/mocks.ts`,
+> marcados con `TODO`) para que la app sea navegable con datos. Categorías
+> (`/api/categories`) y perfil (`/api/users/me`) usan **datos reales**. Los errores
+> de red **no** caen al mock: disparan el estado offline.
 
 ---
 

@@ -41,3 +41,83 @@ export interface ProblemDetails {
   detail?: string;
   errors?: Record<string, string[]>;
 }
+
+// --- Domain enums (mirror backend §7) ----------------------------------------
+
+/** Backend DangerLevel. UI maps to SeverityLevel (low/med/high). */
+export type DangerLevel = 'Low' | 'Medium' | 'High';
+
+/** Backend AlertStatus. UI maps to AlertStatusKey. */
+export type AlertStatus = 'Pending' | 'Verified' | 'False' | 'InProgress' | 'Resolved';
+
+export type ValidationVote = 'Confirm' | 'Reject';
+
+// --- Categories (GET /api/categories — ✅ implemented) -----------------------
+
+export interface CategoryDto {
+  id: number;
+  name: string;
+  slug: string;
+  /** Lucide icon key (see constants/icons.ts). */
+  iconKey: string;
+  displayOrder: number;
+}
+
+// --- Alerts (GET /api/alerts… — backend pendiente, mock fallback en service) -
+
+export interface AlertListItemDto {
+  id: string;
+  categoryId: number;
+  categoryName: string;
+  categoryIconKey: string;
+  dangerLevel: DangerLevel;
+  status: AlertStatus;
+  latitude: number;
+  longitude: number;
+  address: string;
+  description: string | null;
+  photoUrl: string | null;
+  confirmationsCount: number;
+  falseCount: number;
+  createdAt: string;
+  updatedAt: string;
+  /** Distance from the requesting user, when lat/lng were sent. */
+  distanceMeters: number | null;
+  /** Whether the current (registered) user follows this alert. */
+  isFollowing: boolean;
+  /** True when the alert was reported by the current user. */
+  isMine: boolean;
+}
+
+export interface AlertDetailDto extends AlertListItemDto {
+  reporterId: string;
+  reporterDisplayName: string;
+  reporterReputation: number;
+  /** Whether the current user already validated (confirm/reject). */
+  hasValidated: boolean;
+}
+
+export interface AlertFilters {
+  lat?: number;
+  lng?: number;
+  radius?: number;
+  categoryId?: number;
+  level?: DangerLevel;
+  status?: AlertStatus;
+}
+
+// --- Stats (GET /api/stats/summary — authority, backend pendiente) -----------
+
+export type StatsPeriod = 'week' | 'month' | 'year';
+
+export interface StatsSummaryDto {
+  date: string;
+  totalActive: number;
+  pending: number;
+  inProgress: number;
+  resolvedToday: number;
+  newToday: number;
+  byLevel: { low: number; med: number; high: number };
+  byCategory: { categoryName: string; count: number }[];
+  byHour: { hour: number; count: number }[];
+}

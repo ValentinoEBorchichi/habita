@@ -1,0 +1,82 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+
+import type { AlertFilters, AlertStatus, ValidationVote } from '@/types/api';
+
+import { alertsService } from '../services/alertsService';
+
+export const alertKeys = {
+  all: ['alerts'] as const,
+  list: (filters: AlertFilters) => [...alertKeys.all, 'list', filters] as const,
+  followed: () => [...alertKeys.all, 'followed'] as const,
+  mine: () => [...alertKeys.all, 'mine'] as const,
+  detail: (id: string) => [...alertKeys.all, 'detail', id] as const,
+};
+
+/** Nearby alerts list (citizen map + alerts tab, authority list). */
+export function useAlerts(filters: AlertFilters = {}) {
+  return useQuery({
+    queryKey: alertKeys.list(filters),
+    queryFn: () => alertsService.list(filters),
+  });
+}
+
+export function useFollowedAlerts(enabled = true) {
+  return useQuery({
+    queryKey: alertKeys.followed(),
+    queryFn: () => alertsService.followed(),
+    enabled,
+  });
+}
+
+export function useMyAlerts(enabled = true) {
+  return useQuery({
+    queryKey: alertKeys.mine(),
+    queryFn: () => alertsService.mine(),
+    enabled,
+  });
+}
+
+export function useAlert(id: string | undefined) {
+  return useQuery({
+    queryKey: alertKeys.detail(id ?? ''),
+    queryFn: () => alertsService.getById(id as string),
+    enabled: !!id,
+  });
+}
+
+/** Citizen: confirm / reject an alert. */
+export function useValidateAlert(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (vote: ValidationVote) => alertsService.validate(id, vote),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: alertKeys.detail(id) });
+      void qc.invalidateQueries({ queryKey: alertKeys.all });
+    },
+  });
+}
+
+/** Citizen: follow / unfollow an alert. */
+export function useFollowAlert(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => alertsService.follow(id),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: alertKeys.detail(id) });
+      void qc.invalidateQueries({ queryKey: alertKeys.followed() });
+    },
+  });
+}
+
+/** Authority: change operational status (with optional internal note). */
+export function useSetAlertStatus(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { status: AlertStatus; internalNote?: string }) =>
+      alertsService.setStatus(id, input.status, input.internalNote),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: alertKeys.detail(id) });
+      void qc.invalidateQueries({ queryKey: alertKeys.all });
+    },
+  });
+}

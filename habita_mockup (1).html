@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Habita — Mockup completo (alta fidelidad)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* primary */
+    --primary50:#E8F3EE; --primary100:#D6EDE3; --primary300:#5FA383;
+    --primary500:#1A6B47; --primary700:#145439; --primary900:#0D3826;
+    --secondary:#0E7C86; --secondary100:#D5EDEF;
+    /* semantic */
+    --success:#117A41; --warning:#E8920C; --danger:#D62828; --info:#2456C8;
+    /* severity */
+    --sevLow:#0B7A52; --sevMed:#E8920C; --sevHigh:#C42B2B;
+    /* surfaces light */
+    --bg:#F7F9F8; --surface:#FFFFFF; --surfaceVar:#EEF2F0; --border:#D9E2DD;
+    --textP:#1A2420; --textS:#51635B; --textDis:#9CA8A2;
+    /* dark (authority) */
+    --dBg:#0E1512; --dSurface:#18211D; --dSurfaceVar:#232E29;
+    --dPrimary:#4FB585; --dText:#ECF2EF; --dTextS:#A8B5AF; --dBorder:#2C3A33;
+    /* radius */
+    --rs:8px; --rm:12px; --rl:16px; --rx:24px; --rf:999px;
+    /* elevation */
+    --e1:0 1px 2px rgba(13,56,38,.06);
+    --e2:0 2px 8px rgba(13,56,38,.10);
+    --e3:0 4px 16px rgba(13,56,38,.12);
+    --e4:0 8px 24px rgba(13,56,38,.16);
+    --font:'Plus Jakarta Sans','Inter',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:#DDE5E1; font-family:var(--font); color:var(--textP); padding:32px;}
+
+  .board-title{font-size:26px; font-weight:800; color:var(--primary900); margin-bottom:4px;}
+  .board-sub{font-size:13px; color:#3d4a44; margin-bottom:24px; max-width:920px; line-height:1.55;}
+  .legend{display:flex; gap:16px; flex-wrap:wrap; background:#fff; border:1px solid var(--border); border-radius:10px; padding:12px 16px; margin-bottom:28px; font-size:11px; color:var(--textS);}
+  .legend .sw{display:inline-block; width:12px; height:12px; border-radius:3px; vertical-align:middle; margin-right:5px;}
+  .section-head{font-size:18px; font-weight:800; color:var(--primary700); margin:38px 0 4px; border-bottom:2px solid var(--primary300); padding-bottom:6px;}
+  .section-desc{font-size:12px; color:#5a6b63; margin-bottom:18px;}
+  .row{display:flex; flex-wrap:wrap; gap:28px; align-items:flex-start;}
+  .frame{display:flex; flex-direction:column; gap:8px; width:300px;}
+  .frame-label{font-size:12px; font-weight:700; color:var(--primary700);}
+  .frame-note{font-size:10.5px; color:#667; line-height:1.4; font-style:italic;}
+
+  /* PHONE */
+  .phone{width:300px; height:640px; background:var(--bg); border:8px solid #11201A; border-radius:34px; overflow:hidden; position:relative; display:flex; flex-direction:column; box-shadow:var(--e3);}
+  .phone.tall{height:684px;}
+  .phone.dark{background:var(--dBg);}
+  .statusbar{height:26px; flex:0 0 auto; display:flex; justify-content:space-between; align-items:center; padding:0 16px; font-size:10px; font-weight:600; color:var(--textP);}
+  .phone.dark .statusbar{color:var(--dText);}
+  .content{flex:1 1 auto; overflow:hidden; display:flex; flex-direction:column;}
+  .pad{padding:14px;}
+
+  /* TYPE */
+  .display{font-size:22px; font-weight:800; line-height:1.2; letter-spacing:-.3px;}
+  .title{font-size:17px; font-weight:700; line-height:1.25;}
+  .h3{font-size:13px; font-weight:600; line-height:1.4;}
+  .body{font-size:12px; font-weight:400; line-height:1.5; color:var(--textS);}
+  .bodyMed{font-size:12px; font-weight:500; line-height:1.5; color:var(--textP);}
+  .cap{font-size:10px; font-weight:400; color:var(--textS);}
+  .tag{font-size:9px; font-weight:700; letter-spacing:.6px; text-transform:uppercase; color:var(--textS);}
+  .dark .display,.dark .title{color:var(--dText);}
+  .dark .h3{color:var(--dText);} .dark .body,.dark .cap,.dark .tag{color:var(--dTextS);}
+  .dark .bodyMed{color:var(--dText);}
+
+  /* ICONS */
+  .ic{display:inline-flex; align-items:center; justify-content:center;}
+  .ic svg{width:100%; height:100%; stroke:currentColor; stroke-width:2; fill:none; stroke-linecap:round; stroke-linejoin:round;}
+
+  /* BUTTONS */
+  .btn{height:44px; border-radius:var(--rm); display:flex; align-items:center; justify-content:center; gap:7px; font-size:13px; font-weight:700; cursor:default; transition:.12s;}
+  .btn .ic{width:17px; height:17px;}
+  .btn-primary{background:var(--primary500); color:#fff; box-shadow:var(--e1);}
+  .btn-secondary{background:transparent; border:1.5px solid var(--primary500); color:var(--primary700);}
+  .btn-tertiary{color:var(--primary700); font-weight:700;}
+  .btn-danger{background:transparent; border:1.5px solid var(--danger); color:var(--danger);}
+  .btn-block{width:100%;}
+  .btn-sm{height:34px; border-radius:var(--rs); font-size:12px; padding:0 14px;}
+  .btn-icon{width:38px; height:38px; border-radius:var(--rf); background:rgba(255,255,255,.85); display:flex; align-items:center; justify-content:center; color:var(--textP); box-shadow:var(--e1);}
+  .btn-icon .ic{width:18px; height:18px;}
+  .dark .btn-primary{background:var(--dPrimary); color:var(--dBg);}
+  .dark .btn-icon{background:var(--dSurfaceVar); color:var(--dText);}
+
+  /* INPUTS */
+  .field{display:flex; flex-direction:column; gap:5px;}
+  .field-label{font-size:10px; font-weight:600; color:var(--textP);}
+  .input{height:44px; border:1.5px solid var(--border); border-radius:var(--rs); background:var(--surface); display:flex; align-items:center; gap:8px; padding:0 12px; font-size:12px; color:var(--textDis);}
+  .input.val{color:var(--textP);}
+  .input.focus{border:2px solid var(--primary500);}
+  .input.error{border:1.5px solid var(--danger);}
+  .input.area{height:62px; align-items:flex-start; padding-top:11px;}
+  .input .ic{width:16px; height:16px; color:var(--textS);}
+  .field-hint{font-size:10px; color:var(--textS);}
+  .field-err{font-size:10px; color:var(--danger); font-weight:600; display:flex; align-items:center; gap:4px;}
+  .field-err .ic{width:12px; height:12px;}
+
+  /* SEARCH */
+  .searchbar{height:42px; border-radius:var(--rf); background:var(--surface); display:flex; align-items:center; gap:9px; padding:0 14px; box-shadow:var(--e2); border:1px solid var(--border);}
+  .searchbar .ic{width:16px; height:16px; color:var(--textS);}
+  .searchbar .ph{font-size:11px; color:var(--textDis); flex:1;}
+  .searchbar .flt{width:18px; height:18px; color:var(--primary700); position:relative;}
+  .flt-dot{position:absolute; top:-2px; right:-2px; width:7px; height:7px; border-radius:50%; background:var(--primary500); border:1.5px solid #fff;}
+
+  /* CHIPS */
+  .chip{height:28px; border-radius:var(--rf); border:1.5px solid var(--border); background:var(--surface); display:inline-flex; align-items:center; gap:5px; padding:0 12px; font-size:11px; color:var(--textS); font-weight:600;}
+  .chip.active{border-color:var(--primary500); background:var(--primary50); color:var(--primary700); box-shadow:var(--e1);}
+  .dark .chip{background:var(--dSurfaceVar); border-color:var(--dBorder); color:var(--dTextS);}
+  .dark .chip.active{background:rgba(79,181,133,.18); border-color:var(--dPrimary); color:var(--dPrimary);}
+
+  /* SEVERITY BADGE (color + icon + text) */
+  .sev{height:20px; border-radius:var(--rf); display:inline-flex; align-items:center; gap:4px; padding:0 8px; font-size:9.5px; font-weight:700; color:#fff;}
+  .sev .ic{width:11px; height:11px;}
+  .sev.low{background:var(--sevLow);}
+  .sev.med{background:var(--sevMed); color:#3a2400;}
+  .sev.high{background:var(--sevHigh);}
+
+  /* STATUS BADGE */
+  .st{height:20px; border-radius:var(--rf); display:inline-flex; align-items:center; gap:4px; padding:0 8px; font-size:9.5px; font-weight:700; border:1.3px solid;}
+  .st .dot{width:6px; height:6px; border-radius:50%;}
+  .st.activa{color:var(--info); border-color:var(--info); background:rgba(36,86,200,.08);} .st.activa .dot{background:var(--info);}
+  .st.verif{color:var(--success); border-color:var(--success); background:rgba(17,122,65,.08);} .st.verif .dot{background:var(--success);}
+  .st.camino{color:#8a5500; border-color:var(--warning); background:rgba(232,146,12,.12);} .st.camino .dot{background:var(--warning);}
+  .st.resuelta{color:#fff; border-color:var(--success); background:var(--success);} .st.resuelta .dot{background:#fff;}
+  .st.falsa{color:var(--danger); border-color:var(--danger); background:rgba(214,40,40,.08);} .st.falsa .dot{background:var(--danger);}
+
+  /* CARDS */
+  .card{background:var(--surface); border:1px solid var(--border); border-radius:var(--rm); padding:12px; box-shadow:var(--e1);}
+  .dark .card{background:var(--dSurface); border-color:var(--dBorder); box-shadow:none;}
+  .alertcard{display:flex; gap:10px; align-items:center;}
+  .alertcard.mine{border-left:3px solid var(--primary500);}
+
+  /* IMG */
+  .img{background:linear-gradient(135deg,#cfe0d8,#aeccbf); position:relative; display:flex; align-items:center; justify-content:center; color:rgba(13,56,38,.4); font-size:10px; overflow:hidden;}
+  .img::after{content:""; position:absolute; inset:0; background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.35), transparent 60%);}
+  .img .ic{width:26px; height:26px; color:rgba(13,56,38,.35); position:relative; z-index:1;}
+  .thumb{width:56px; height:56px; border-radius:var(--rs); flex:0 0 auto;}
+  .hero{width:100%; height:172px;}
+
+  /* AVATAR */
+  .avatar{border-radius:50%; background:var(--primary100); color:var(--primary700); display:flex; align-items:center; justify-content:center; font-weight:700; flex:0 0 auto;}
+  .av-sm{width:30px; height:30px; font-size:12px;} .av-md{width:44px; height:44px; font-size:16px;} .av-lg{width:64px; height:64px; font-size:22px;}
+
+  /* NAVBAR */
+  .navbar{height:56px; flex:0 0 auto; border-top:1px solid var(--border); display:flex; background:var(--surface);}
+  .navbar.dark{background:var(--dSurface); border-top-color:var(--dBorder);}
+  .nav-item{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; font-size:9px; color:var(--textDis); font-weight:500;}
+  .nav-item .ic{width:22px; height:22px;}
+  .nav-item.active{color:var(--primary500); font-weight:700;}
+  .navbar.dark .nav-item{color:var(--dTextS);}
+  .navbar.dark .nav-item.active{color:var(--dPrimary);}
+
+  /* FAB */
+  .fab{position:absolute; right:16px; bottom:72px; width:54px; height:54px; border-radius:var(--rf); background:var(--primary500); color:#fff; display:flex; align-items:center; justify-content:center; box-shadow:var(--e3); z-index:6;}
+  .fab .ic{width:24px; height:24px; stroke-width:2.4;}
+  .fab.disabled{background:var(--primary300);}
+  .fab.extended{width:auto; padding:0 18px; gap:7px; font-size:13px; font-weight:700;}
+
+  /* MAP */
+  .map{flex:1; position:relative; overflow:hidden; background:#E9EFEB;
+    background-image:
+      linear-gradient(rgba(180,200,190,.5) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(180,200,190,.5) 1px, transparent 1px);
+    background-size:36px 36px;}
+  .map .park{position:absolute; background:#D2E5D5; border-radius:10px;}
+  .map .road{position:absolute; background:#F4F7F5;}
+  .map.dark{background:#13201A; background-image:
+      linear-gradient(rgba(60,90,75,.5) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(60,90,75,.5) 1px, transparent 1px);}
+  .marker{position:absolute; width:28px; height:34px; transform:translate(-50%,-100%); z-index:3;}
+  .marker .pin{width:28px; height:28px; border-radius:50% 50% 50% 0; transform:rotate(-45deg); display:flex; align-items:center; justify-content:center; box-shadow:var(--e2); border:2px solid #fff;}
+  .marker .pin .ic{width:13px; height:13px; transform:rotate(45deg); color:#fff; stroke-width:2.4;}
+  .marker.high .pin{background:var(--sevHigh);}
+  .marker.med .pin{background:var(--sevMed);}
+  .marker.low .pin{background:var(--sevLow);}
+  .marker.mine .pin{background:var(--primary500);}
+  .marker.pulse::before{content:""; position:absolute; left:50%; top:14px; transform:translate(-50%,-50%); width:40px; height:40px; border-radius:50%; background:rgba(196,43,43,.25); animation:pulse 1.6s infinite;}
+  @keyframes pulse{0%{transform:translate(-50%,-50%) scale(.6); opacity:.7;}100%{transform:translate(-50%,-50%) scale(1.6); opacity:0;}}
+  .userdot{position:absolute; width:16px; height:16px; border-radius:50%; background:var(--secondary); border:2.5px solid #fff; box-shadow:0 0 0 5px rgba(14,124,134,.15); transform:translate(-50%,-50%); z-index:2;}
+
+  /* BANNERS */
+  .banner{padding:8px 14px; font-size:11px; font-weight:600; display:flex; align-items:center; gap:7px;}
+  .banner .ic{width:14px; height:14px; flex:0 0 auto;}
+  .banner.warn{background:#FCEFD6; color:#8a5500;}
+  .banner.err{background:var(--danger); color:#fff;}
+  .banner.info{background:var(--secondary100); color:#0a5a62;}
+  .banner .link{margin-left:auto; text-decoration:underline; font-weight:700;}
+
+  /* SKELETON */
+  .skel{background:linear-gradient(90deg,var(--surfaceVar) 25%,#e3eae6 50%,var(--surfaceVar) 75%); background-size:200% 100%; animation:shimmer 1.4s infinite; border-radius:6px;}
+  .dark .skel{background:linear-gradient(90deg,var(--dSurfaceVar) 25%,#2d3a34 50%,var(--dSurfaceVar) 75%); background-size:200% 100%;}
+  @keyframes shimmer{0%{background-position:200% 0;}100%{background-position:-200% 0;}}
+  .skel.line{height:11px;} .skel.sh{width:60%;}
+
+  /* EMPTY */
+  .empty{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:11px; text-align:center; padding:24px;}
+  .empty .ill{width:78px; height:78px; border-radius:50%; background:var(--primary50); display:flex; align-items:center; justify-content:center; color:var(--primary300);}
+  .empty .ill .ic{width:34px; height:34px;}
+  .dark .empty .ill{background:var(--dSurfaceVar); color:var(--dTextS);}
+
+  /* SHEET / MODAL */
+  .scrim{position:absolute; inset:0; background:rgba(8,20,15,.35); z-index:8; display:flex; align-items:flex-end;}
+  .scrim.soft{background:rgba(8,20,15,.12);}
+  .sheet{width:100%; background:var(--surface); border-radius:var(--rx) var(--rx) 0 0; box-shadow:var(--e4); padding:16px 14px; display:flex; flex-direction:column; gap:11px;}
+  .sheet.dark{background:var(--dSurface);}
+  .handle{width:40px; height:4px; border-radius:2px; background:var(--border); margin:0 auto 4px;}
+  .modal-wrap{position:absolute; inset:0; background:rgba(8,20,15,.4); z-index:9; display:flex; align-items:center; justify-content:center; padding:22px;}
+  .modal{width:100%; background:var(--surface); border-radius:var(--rl); padding:20px; display:flex; flex-direction:column; gap:12px; text-align:center; align-items:center; box-shadow:var(--e4);}
+  .modal .ring{width:54px; height:54px; border-radius:50%; display:flex; align-items:center; justify-content:center;}
+  .modal .ring .ic{width:26px; height:26px;}
+  .ring.ok{background:var(--primary50); color:var(--primary500);}
+  .ring.info{background:var(--secondary100); color:var(--secondary);}
+
+  /* MISC */
+  .stepper{display:flex; gap:5px; align-items:center;}
+  .step{width:22px; height:4px; border-radius:2px; background:var(--border);}
+  .step.on{background:var(--primary500);}
+  .row-between{display:flex; justify-content:space-between; align-items:center;}
+  .row-c{display:flex; align-items:center; gap:8px;}
+  .col{display:flex; flex-direction:column;}
+  .wrap{flex-wrap:wrap;}
+  .g4{gap:4px;}.g5{gap:5px;}.g6{gap:6px;}.g8{gap:8px;}.g10{gap:10px;}.g12{gap:12px;}.g14{gap:14px;}
+  .mt6{margin-top:6px;}.mt10{margin-top:10px;}.mta{margin-top:auto;}.f1{flex:1;}
+  .seg{display:flex; border:1.5px solid var(--border); border-radius:var(--rs); overflow:hidden; background:var(--surface);}
+  .seg div{flex:1; text-align:center; font-size:11px; padding:8px 0; color:var(--textS); font-weight:600;}
+  .seg div.on{background:var(--primary500); color:#fff;}
+  .dark .seg{background:var(--dSurfaceVar); border-color:var(--dBorder);}
+  .dark .seg div{color:var(--dTextS);}
+  .dark .seg div.on{background:var(--dPrimary); color:var(--dBg);}
+  .toggle{width:36px; height:20px; border-radius:var(--rf); background:var(--primary500); position:relative; flex:0 0 auto;}
+  .toggle::after{content:""; position:absolute; right:2px; top:2px; width:16px; height:16px; border-radius:50%; background:#fff; box-shadow:var(--e1);}
+  .toggle.off{background:var(--border);} .toggle.off::after{left:2px; right:auto;}
+  .slider{height:5px; background:var(--surfaceVar); border-radius:3px; position:relative;}
+  .slider .fill{position:absolute; left:0; top:0; height:100%; width:45%; background:var(--primary500); border-radius:3px;}
+  .slider .knob{position:absolute; left:45%; top:-7px; width:18px; height:18px; border-radius:50%; background:var(--primary500); border:3px solid #fff; box-shadow:var(--e2); transform:translateX(-50%);}
+  .bars{display:flex; align-items:flex-end; gap:8px; height:72px;}
+  .bars .b{flex:1; background:var(--primary300); border-radius:4px 4px 0 0;}
+  .bars .b.hi{background:var(--primary500);}
+  .toast{position:absolute; left:14px; right:14px; bottom:78px; background:var(--textP); color:#fff; border-radius:var(--rs); padding:10px 12px; font-size:11px; font-weight:600; display:flex; align-items:center; gap:8px; z-index:7; box-shadow:var(--e3);}
+  .toast .ic{width:15px;height:15px;}
+  .divider{height:1px; background:var(--border);}
+  .pphoto{height:150px; border-radius:var(--rm);}
+</style>
+</head>
+<body>
+
+<div class="board-title">HABITA — Mockup completo (alta fidelidad)</div>
+<div class="board-sub">
+  Capa visual final. Aplica el Design System (§5): color de marca <b style="color:#1A6B47;">#1A6B47</b>, tipografía Plus Jakarta Sans, componentes reales (§5.7), severity/status badges con color + ícono + texto, sombras y estados. Tema claro para ciudadano · tema oscuro operativo para autoridad. Cubre las mismas 51 pantallas del wireframe sin alterar la arquitectura. Importable a Figma con el plugin “HTML to Figma”.
+</div>
+<div class="legend">
+  <span><span class="sw" style="background:#1A6B47;"></span>Primary</span>
+  <span><span class="sw" style="background:#0B7A52;"></span>Sev. bajo</span>
+  <span><span class="sw" style="background:#E8920C;"></span>Sev. medio</span>
+  <span><span class="sw" style="background:#C42B2B;"></span>Sev. alto</span>
+  <span><span class="sw" style="background:#117A41;"></span>Success</span>
+  <span><span class="sw" style="background:#2456C8;"></span>Info</span>
+  <span><span class="sw" style="background:#0E1512;"></span>Dark (autoridad)</span>
+</div>
+
+<!-- ============ SECCIÓN A — ACCESO ============ -->
+<div class="section-head">A · Acceso inicial</div>
+<div class="section-desc">Splash → Onboarding (3 slides) → Mapa o Auth.</div>
+<div class="row">
+
+  <div class="frame">
+    <div class="frame-label">A1 · Splash</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content" style="align-items:center; justify-content:center; gap:14px; background:linear-gradient(160deg,#1A6B47,#0D3826);">
+        <div style="width:74px;height:74px;border-radius:20px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;">
+          <span class="ic" style="width:40px;height:40px;color:#fff;"><svg viewBox="0 0 24 24"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span>
+        </div>
+        <div class="display" style="color:#fff; font-size:30px;">Habita</div>
+        <div class="cap" style="color:rgba(255,255,255,.8);">Fauna urbana, en comunidad</div>
+        <div class="skel" style="width:54px;height:5px;position:absolute;bottom:46px;background:rgba(255,255,255,.3);"></div>
+      </div>
+    </div>
+    <div class="frame-note">Auto-redirect 2s.</div>
+  </div>
+
+  <div class="frame">
+    <div class="frame-label">A2 · Onboarding 1/3</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content pad col g12">
+        <div class="row-between"><span></span><span class="btn-tertiary" style="font-size:12px;">Saltar</span></div>
+        <div class="img pphoto" style="height:230px;"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/></svg></span></div>
+        <div class="display">Reportá fauna en segundos</div>
+        <div class="body">Sacá una foto, marcamos el lugar con GPS y avisamos a tus vecinos.</div>
+        <div class="row-c mta" style="justify-content:center; gap:5px;"><div class="step on" style="width:22px;"></div><div class="step"></div><div class="step"></div></div>
+        <div class="btn btn-primary btn-block">Siguiente</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="frame">
+    <div class="frame-label">A3 · Onboarding 2/3</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content pad col g12">
+        <div class="row-between"><span></span><span class="btn-tertiary" style="font-size:12px;">Saltar</span></div>
+        <div class="img pphoto" style="height:230px;"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span></div>
+        <div class="display">Confirmá lo que ven otros</div>
+        <div class="body">El mapa en tiempo real evita reportes duplicados y suma confianza.</div>
+        <div class="row-c mta" style="justify-content:center; gap:5px;"><div class="step"></div><div class="step on" style="width:22px;"></div><div class="step"></div></div>
+        <div class="btn btn-primary btn-block">Siguiente</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="frame">
+    <div class="frame-label">A4 · Onboarding 3/3</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content pad col g10">
+        <div class="img pphoto mt6" style="height:220px;"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span></div>
+        <div class="display">Las autoridades responden</div>
+        <div class="body">Sabés si alguien fue a atender tu reporte. Cerramos el ciclo.</div>
+        <div class="row-c mta" style="justify-content:center; gap:5px;"><div class="step"></div><div class="step"></div><div class="step on" style="width:22px;"></div></div>
+        <div class="btn btn-primary btn-block">Reportar sin cuenta</div>
+        <div class="btn btn-secondary btn-block">Crear cuenta</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============ SECCIÓN B — AUTH ============ -->
+<div class="section-head">B · Autenticación</div>
+<div class="section-desc">Login · Registro 2 pasos · Recuperar 3 pasos. F5–F7.</div>
+<div class="row">
+
+  <div class="frame">
+    <div class="frame-label">B1 · Login</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content pad col g14">
+        <div style="width:52px;height:52px;border-radius:14px;background:var(--primary50);display:flex;align-items:center;justify-content:center;margin-top:6px;"><span class="ic" style="width:28px;height:28px;color:var(--primary500);"><svg viewBox="0 0 24 24"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span></div>
+        <div class="display">Iniciar sesión</div>
+        <div class="field"><span class="field-label">Email</span><div class="input val">vecino@email.com</div></div>
+        <div class="field"><span class="field-label">Contraseña</span><div class="input val">••••••••</div></div>
+        <span class="btn-tertiary" style="align-self:flex-end; font-size:12px;">¿Olvidaste tu contraseña?</span>
+        <div class="btn btn-primary btn-block">Entrar</div>
+        <div class="row-c" style="justify-content:center;"><span class="cap">¿No tenés cuenta?</span><span class="btn-tertiary" style="font-size:12px;">Registrate</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="frame">
+    <div class="frame-label">B2 · Login (error)</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content pad col g14">
+        <div style="width:52px;height:52px;border-radius:14px;background:var(--primary50);display:flex;align-items:center;justify-content:center;margin-top:6px;"><span class="ic" style="width:28px;height:28px;color:var(--primary500);"><svg viewBox="0 0 24 24"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span></div>
+        <div class="display">Iniciar sesión</div>
+        <div class="field"><span class="field-label">Email</span><div class="input val focus">vecino@email.com</div></div>
+        <div class="field"><span class="field-label">Contraseña</span><div class="input val error">••••••</div>
+          <span class="field-err"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg></span>Email o contraseña incorrectos · te quedan 2 intentos</span></div>
+        <div class="btn btn-primary btn-block">Entrar</div>
+      </div>
+    </div>
+    <div class="frame-note">3 intentos → bloqueo 5 min (F6).</div>
+  </div>
+
+  <div class="frame">
+    <div class="frame-label">B3 · Registro 1/2</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content pad col g12">
+        <div class="row-c"><span class="ic" style="width:22px;height:22px;color:var(--textP);"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></span><div class="stepper"><div class="step on" style="width:30px;"></div><div class="step" style="width:30px;"></div></div></div>
+        <div class="display">Creá tu cuenta</div>
+        <div class="field"><span class="field-label">Email</span><div class="input val focus">tu@email.com</div></div>
+        <div class="field"><span class="field-label">Contraseña</span><div class="input">Mínimo 8 caracteres</div>
+          <span class="field-hint" style="color:var(--success);">✓ 8+ caracteres · ○ 1 número</span></div>
+        <div class="btn btn-primary btn-block mt6">Continuar</div>
+      </div>
+    </div>
+    <div class="frame-note">Validación inline (F5).</div>
+  </div>
+
+  <div class="frame">
+    <div class="frame-label">B4 · Registro 2/2</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content pad col g12">
+        <div class="row-c"><span class="ic" style="width:22px;height:22px;"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></span><div class="stepper"><div class="step on" style="width:30px;"></div><div class="step on" style="width:30px;"></div></div></div>
+        <div class="display">Contanos de vos</div>
+        <div class="field"><span class="field-label">Nombre</span><div class="input">Tu nombre</div></div>
+        <div class="field"><span class="field-label">Zona / barrio (opcional)</span><div class="input">Ej. Barrio Belgrano</div></div>
+        <div class="btn btn-primary btn-block mt6">Crear cuenta</div>
+        <div class="cap" style="text-align:center;">Te enviaremos un email de verificación</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="frame">
+    <div class="frame-label">B5 · Recuperar 1/3</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content pad col g12">
+        <span class="ic" style="width:22px;height:22px;"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></span>
+        <div class="display mt6">¿Olvidaste tu contraseña?</div>
+        <div class="body">Ingresá tu email y te enviamos un código para restablecerla.</div>
+        <div class="field"><span class="field-label">Email</span><div class="input">tu@email.com</div></div>
+        <div class="btn btn-primary btn-block mt6">Enviar código</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="frame">
+    <div class="frame-label">B6 · Recuperar 2/3</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content pad col g12">
+        <span class="ic" style="width:22px;height:22px;"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></span>
+        <div class="display mt6">Confirmá el código</div>
+        <div class="body">Revisá tu casilla. Ingresá el código de 6 dígitos.</div>
+        <div class="row-c g6 mt6">
+          <div class="input val focus" style="width:38px;justify-content:center;padding:0;">4</div>
+          <div class="input val" style="width:38px;justify-content:center;padding:0;">8</div>
+          <div class="input" style="width:38px;justify-content:center;padding:0;">_</div>
+          <div class="input" style="width:38px;justify-content:center;padding:0;">_</div>
+          <div class="input" style="width:38px;justify-content:center;padding:0;">_</div>
+          <div class="input" style="width:38px;justify-content:center;padding:0;">_</div>
+        </div>
+        <span class="btn-tertiary mt6" style="font-size:12px;">Reenviar código (00:45)</span>
+        <div class="btn btn-primary btn-block mt6">Verificar</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="frame">
+    <div class="frame-label">B7 · Recuperar 3/3</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content pad col g12">
+        <span class="ic" style="width:22px;height:22px;"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></span>
+        <div class="display mt6">Nueva contraseña</div>
+        <div class="field"><span class="field-label">Nueva contraseña</span><div class="input val">••••••••</div></div>
+        <div class="field"><span class="field-label">Repetir contraseña</span><div class="input val">••••••••</div></div>
+        <div class="btn btn-primary btn-block mt6">Guardar y entrar</div>
+      </div>
+    </div>
+    <div class="frame-note">Éxito → login automático (F7).</div>
+  </div>
+
+</div>
+
+<!-- ============ SECCIÓN C — MAPA CIUDADANO ============ -->
+<div class="section-head">C · Ciudadano — Mapa principal (Tab 1) y estados §4.4.1</div>
+<div class="section-desc">Loading · cargado · sin alertas · error · offline · GPS no disp. + Filtros + Preview.</div>
+<div class="row">
+
+  <!-- helper navbar citizen reused inline -->
+  <div class="frame">
+    <div class="frame-label">C1 · Mapa (Loading)</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content">
+        <div class="pad" style="padding-bottom:0;"><div class="searchbar"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg></span><span class="ph">Buscar zona o animal</span><span class="ic flt"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg></span></div></div>
+        <div class="map" style="display:flex;align-items:center;justify-content:center;">
+          <div class="skel" style="width:44px;height:44px;border-radius:50%;"></div>
+        </div>
+      </div>
+      <div class="navbar"><div class="nav-item active"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2zM9 6v14M15 4v14"/></svg></span>Mapa</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg></span>Alertas</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Perfil</div></div>
+      <div class="fab"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></div>
+    </div>
+    <div class="frame-note">Skeleton + spinner.</div>
+  </div>
+
+  <div class="frame">
+    <div class="frame-label">C2 · Mapa (Cargado)</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content">
+        <div class="pad" style="padding-bottom:0;position:absolute;left:0;right:0;top:26px;z-index:4;"><div class="searchbar"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg></span><span class="ph">Buscar zona o animal</span><span class="ic flt"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg></span></div></div>
+        <div class="map">
+          <div class="park" style="left:8%; top:14%; width:90px; height:70px;"></div>
+          <div class="park" style="right:6%; bottom:22%; width:70px; height:90px;"></div>
+          <div class="road" style="left:0; top:46%; width:100%; height:10px;"></div>
+          <div class="road" style="left:45%; top:0; width:10px; height:100%;"></div>
+          <div class="marker high pulse" style="left:38%; top:30%;"><div class="pin"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z"/></svg></span></div></div>
+          <div class="marker med" style="left:66%; top:44%;"><div class="pin"></div></div>
+          <div class="marker mine" style="left:48%; top:64%;"><div class="pin"></div></div>
+          <div class="userdot" style="left:50%; top:78%;"></div>
+        </div>
+      </div>
+      <div class="navbar"><div class="nav-item active"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2zM9 6v14M15 4v14"/></svg></span>Mapa</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z"/></svg></span>Alertas</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Perfil</div></div>
+      <div class="fab"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></div>
+    </div>
+    <div class="frame-note">Markers por severidad · pulse en recientes · marker propio en primary.</div>
+  </div>
+
+  <div class="frame">
+    <div class="frame-label">C3 · Mapa (Sin alertas)</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content">
+        <div class="pad" style="padding-bottom:0;position:absolute;left:0;right:0;top:26px;z-index:4;"><div class="searchbar"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg></span><span class="ph">Buscar zona o animal</span><span class="ic flt"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg></span></div></div>
+        <div class="map" style="display:flex;align-items:center;justify-content:center;">
+          <div class="card" style="text-align:center;"><div class="h3">Todo tranquilo por acá</div><div class="cap mt6">No hay alertas activas en tu zona</div></div>
+          <div class="userdot" style="left:50%; top:74%;"></div>
+        </div>
+      </div>
+      <div class="navbar"><div class="nav-item active"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2z"/></svg></span>Mapa</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z"/></svg></span>Alertas</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Perfil</div></div>
+      <div class="fab"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></div>
+    </div>
+  </div>
+
+  <div class="frame">
+    <div class="frame-label">C4 · Mapa (Error)</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>📶 0%</span></div>
+      <div class="content">
+        <div class="banner err"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg></span>Sin conexión al servidor<span class="link">Reintentar</span></div>
+        <div class="map" style="display:flex;align-items:center;justify-content:center;"><span class="cap">Mapa no disponible</span></div>
+      </div>
+      <div class="navbar"><div class="nav-item active"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2z"/></svg></span>Mapa</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z"/></svg></span>Alertas</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Perfil</div></div>
+      <div class="fab"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></div>
+    </div>
+  </div>
+
+  <div class="frame">
+    <div class="frame-label">C5 · Mapa (Offline)</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>📶 0%</span></div>
+      <div class="content">
+        <div class="banner warn"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="4"/></svg></span>Sin conexión · datos pueden estar desactualizados</div>
+        <div class="map">
+          <div class="park" style="left:10%; top:18%; width:80px; height:60px;"></div>
+          <div class="marker high" style="left:40%; top:40%;"><div class="pin"></div></div>
+          <div class="marker low" style="left:62%; top:56%;"><div class="pin"></div></div>
+        </div>
+      </div>
+      <div class="navbar"><div class="nav-item active"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2z"/></svg></span>Mapa</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z"/></svg></span>Alertas</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Perfil</div></div>
+      <div class="fab disabled"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></div>
+    </div>
+    <div class="frame-note">FAB deshabilitado con tooltip.</div>
+  </div>
+
+  <div class="frame">
+    <div class="frame-label">C6 · Mapa (GPS no disp.)</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content">
+        <div class="banner warn"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="4"/><path d="M4 4l16 16"/></svg></span>No pudimos ubicarte · markers visibles</div>
+        <div class="map">
+          <div class="marker high" style="left:45%; top:38%;"><div class="pin"></div></div>
+          <div class="marker med" style="left:64%; top:55%;"><div class="pin"></div></div>
+        </div>
+      </div>
+      <div class="navbar"><div class="nav-item active"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2z"/></svg></span>Mapa</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z"/></svg></span>Alertas</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Perfil</div></div>
+      <div class="fab"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></div>
+    </div>
+    <div class="frame-note">Sin punto de usuario.</div>
+  </div>
+
+  <div class="frame">
+    <div class="frame-label">C7 · Filtros (Bottom Sheet)</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content"><div class="map"><div class="park" style="left:12%;top:16%;width:80px;height:60px;"></div></div></div>
+      <div class="navbar"><div class="nav-item active"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2z"/></svg></span>Mapa</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z"/></svg></span>Alertas</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Perfil</div></div>
+      <div class="scrim">
+        <div class="sheet">
+          <div class="handle"></div>
+          <div class="row-between"><div class="title">Filtros</div><span class="btn-tertiary" style="font-size:12px;">Limpiar</span></div>
+          <span class="tag">Categoría de fauna</span>
+          <div class="row-c wrap g6"><div class="chip active">Yacaré</div><div class="chip">Mono</div><div class="chip">Carpincho</div><div class="chip">Serpiente</div><div class="chip">Ave</div></div>
+          <span class="tag mt6">Nivel de peligro</span>
+          <div class="row-c g6"><div class="chip">Bajo</div><div class="chip active">Medio</div><div class="chip active">Alto</div></div>
+          <span class="tag mt6">Estado</span>
+          <div class="row-c g6"><div class="chip active">Activa</div><div class="chip">Verificada</div></div>
+          <div class="btn btn-primary btn-block mt6">Aplicar</div>
+        </div>
+      </div>
+    </div>
+    <div class="frame-note">Sheet separado del header (card sorting).</div>
+  </div>
+
+  <div class="frame">
+    <div class="frame-label">C8 · Alert Preview (Sheet)</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content"><div class="map"><div class="marker high" style="left:50%;top:32%;"><div class="pin"></div></div></div></div>
+      <div class="navbar"><div class="nav-item active"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2z"/></svg></span>Mapa</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z"/></svg></span>Alertas</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Perfil</div></div>
+      <div class="scrim soft">
+        <div class="sheet">
+          <div class="handle"></div>
+          <div class="alertcard" style="border:none; box-shadow:none; padding:0;">
+            <div class="img thumb"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-7 7"/></svg></span></div>
+            <div class="col f1 g5">
+              <div class="row-c"><div class="title" style="font-size:16px;">Yacaré</div><span class="sev high"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z"/></svg></span>Alto</span></div>
+              <span class="cap">a 320 m · hace 12 min · 4 confirmaciones</span>
+            </div>
+          </div>
+          <div class="btn btn-primary btn-block">Ver más</div>
+        </div>
+      </div>
+    </div>
+    <div class="frame-note">Tap marker → preview → Ver más → Detalle (E).</div>
+  </div>
+
+</div>
+
+<!-- ============ SECCIÓN D — CREAR ALERTA ============ -->
+<div class="section-head">D · Ciudadano — Crear alerta (CreateAlertBottomSheet + estados §4.4.3)</div>
+<div class="section-desc">3 pasos · estados de GPS y publicación · modales de éxito, sugerencia y permiso.</div>
+<div class="row">
+
+  <div class="frame">
+    <div class="frame-label">D1 · Origen de foto</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content"><div class="map"></div></div>
+      <div class="navbar"><div class="nav-item active"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2z"/></svg></span>Mapa</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z"/></svg></span>Alertas</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Perfil</div></div>
+      <div class="scrim">
+        <div class="sheet">
+          <div class="handle"></div>
+          <div class="title">¿Desde dónde agregás la foto?</div>
+          <div class="btn btn-secondary btn-block"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12" r="3.2"/></svg></span>Cámara</div>
+          <div class="btn btn-secondary btn-block"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-7 7"/></svg></span>Galería</div>
+          <span class="btn-tertiary" style="text-align:center; font-size:12px;">Continuar sin foto</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="frame">
+    <div class="frame-label">D2 · Crear 1/3 · Foto</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content"><div class="map"></div></div>
+      <div class="navbar"><div class="nav-item active"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2z"/></svg></span>Mapa</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z"/></svg></span>Alertas</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Perfil</div></div>
+      <div class="scrim">
+        <div class="sheet" style="height:62%;">
+          <div class="handle"></div>
+          <div class="row-between"><div class="title">Nueva alerta</div><div class="stepper"><div class="step on"></div><div class="step"></div><div class="step"></div></div></div>
+          <span class="field-label">Foto del animal</span>
+          <div class="img" style="height:150px; border-radius:var(--rm);"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-7 7"/></svg></span></div>
+          <div class="btn btn-primary btn-block mta">Siguiente</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="frame">
+    <div class="frame-label">D3 · Crear 2/3 · Tipo y nivel</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content"><div class="map"></div></div>
+      <div class="navbar"><div class="nav-item active"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2z"/></svg></span>Mapa</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z"/></svg></span>Alertas</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Perfil</div></div>
+      <div class="scrim">
+        <div class="sheet" style="height:72%;">
+          <div class="handle"></div>
+          <div class="row-between"><div class="title">¿Qué animal es?</div><div class="stepper"><div class="step on"></div><div class="step on"></div><div class="step"></div></div></div>
+          <div class="row-c wrap g8" style="justify-content:space-between;">
+            <div class="col" style="align-items:center; gap:4px; width:28%;"><div style="width:48px;height:48px;border-radius:var(--rm);background:var(--primary50);border:2px solid var(--primary500);display:flex;align-items:center;justify-content:center;color:var(--primary500);"><span class="ic" style="width:24px;height:24px;"><svg viewBox="0 0 24 24"><path d="M2 12h20M6 12c0-3 3-5 6-5s6 2 6 5"/></svg></span></div><span class="cap">Yacaré</span></div>
+            <div class="col" style="align-items:center; gap:4px; width:28%;"><div style="width:48px;height:48px;border-radius:var(--rm);background:var(--surface);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--textS);"><span class="ic" style="width:24px;height:24px;"><svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="5"/><path d="M9 19l3-3 3 3"/></svg></span></div><span class="cap">Mono</span></div>
+            <div class="col" style="align-items:center; gap:4px; width:28%;"><div style="width:48px;height:48px;border-radius:var(--rm);background:var(--surface);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--textS);"><span class="ic" style="width:24px;height:24px;"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="13" rx="7" ry="5"/><circle cx="9" cy="11" r="1"/></svg></span></div><span class="cap">Carpincho</span></div>
+            <div class="col" style="align-items:center; gap:4px; width:28%;"><div style="width:48px;height:48px;border-radius:var(--rm);background:var(--surface);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--textS);"><span class="ic" style="width:24px;height:24px;"><svg viewBox="0 0 24 24"><path d="M5 18c4-1 4-6 0-7s-4-6 0-7"/></svg></span></div><span class="cap">Serpiente</span></div>
+            <div class="col" style="align-items:center; gap:4px; width:28%;"><div style="width:48px;height:48px;border-radius:var(--rm);background:var(--surface);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--textS);"><span class="ic" style="width:24px;height:24px;"><svg viewBox="0 0 24 24"><path d="M16 7c-4 0-8 3-12 11 6-2 10-4 12-7"/></svg></span></div><span class="cap">Ave</span></div>
+            <div class="col" style="align-items:center; gap:4px; width:28%;"><div style="width:48px;height:48px;border-radius:var(--rm);background:var(--surface);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--textS);"><span class="ic" style="width:24px;height:24px;"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg></span></div><span class="cap">Otro</span></div>
+          </div>
+          <span class="field-label mt6">Nivel de peligro</span>
+          <div class="row-c g6"><div class="chip"><span style="width:8px;height:8px;border-radius:50%;background:var(--sevLow);"></span>Bajo</div><div class="chip active" style="border-color:var(--sevMed); background:#FCEFD6; color:#8a5500;"><span style="width:8px;height:8px;border-radius:50%;background:var(--sevMed);"></span>Medio</div><div class="chip"><span style="width:8px;height:8px;border-radius:50%;background:var(--sevHigh);"></span>Alto</div></div>
+          <div class="btn btn-primary btn-block mta">Siguiente</div>
+        </div>
+      </div>
+    </div>
+    <div class="frame-note">Selector visual · 0 campos de texto obligatorios.</div>
+  </div>
+
+  <div class="frame">
+    <div class="frame-label">D4 · Crear 3/3 · GPS</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content"><div class="map"></div></div>
+      <div class="navbar"><div class="nav-item active"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2z"/></svg></span>Mapa</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z"/></svg></span>Alertas</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Perfil</div></div>
+      <div class="scrim">
+        <div class="sheet" style="height:72%;">
+          <div class="handle"></div>
+          <div class="row-between"><div class="title">Ubicación</div><div class="stepper"><div class="step on"></div><div class="step on"></div><div class="step on"></div></div></div>
+          <div class="card row-c g8"><span class="ic" style="width:20px;height:20px;color:var(--success);"><svg viewBox="0 0 24 24"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span><div class="col"><div class="h3">Av. Sarmiento 1240</div><span class="cap" style="color:var(--success);">Ubicación confirmada</span></div><span class="btn-tertiary" style="margin-left:auto; font-size:12px;">Editar</span></div>
+          <div class="field"><span class="field-label">Descripción (opcional)</span><div class="input area">Detalle libre…</div></div>
+          <div class="row-between"><span class="bodyMed">Avisar a vecinos (500 m)</span><div class="toggle"></div></div>
+          <div class="btn btn-primary btn-block mta">Publicar alerta</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="frame">
+    <div class="frame-label">D5 · GPS obteniendo</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content"><div class="map"></div></div>
+      <div class="navbar"><div class="nav-item active"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2z"/></svg></span>Mapa</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z"/></svg></span>Alertas</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Perfil</div></div>
+      <div class="scrim">
+        <div class="sheet" style="height:72%;">
+          <div class="handle"></div>
+          <div class="title">Ubicación</div>
+          <div class="card row-c g8"><div class="skel" style="width:20px;height:20px;border-radius:50%;"></div><span class="bodyMed" style="color:var(--primary500);">Obteniendo ubicación…</span></div>
+          <div class="btn btn-primary btn-block mta" style="opacity:.45;">Publicar alerta</div>
+        </div>
+      </div>
+    </div>
+    <div class="frame-note">GPS en background desde el primer tap.</div>
+  </div>
+
+  <div class="frame">
+    <div class="frame-label">D6 · GPS fallido</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content"><div class="map"></div></div>
+      <div class="navbar"><div class="nav-item active"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2z"/></svg></span>Mapa</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z"/></svg></span>Alertas</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Perfil</div></div>
+      <div class="scrim">
+        <div class="sheet" style="height:72%;">
+          <div class="handle"></div>
+          <div class="title">Ubicación</div>
+          <div class="banner warn" style="border-radius:var(--rs);"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg></span>No pudimos ubicarte · ingresá la dirección</div>
+          <div class="field"><span class="field-label">Dirección</span><div class="input focus val">Calle y número</div></div>
+          <div class="btn btn-primary btn-block mta">Publicar alerta</div>
+        </div>
+      </div>
+    </div>
+    <div class="frame-note">Fallback manual · nunca bloquea.</div>
+  </div>
+
+  <div class="frame">
+    <div class="frame-label">D7 · Publicando</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content"><div class="map"></div></div>
+      <div class="navbar"><div class="nav-item active"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2z"/></svg></span>Mapa</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z"/></svg></span>Alertas</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Perfil</div></div>
+      <div class="scrim">
+        <div class="sheet" style="height:72%;">
+          <div class="handle"></div>
+          <div class="title">Ubicación</div>
+          <div class="skel line"></div><div class="skel line sh"></div>
+          <div class="btn btn-primary btn-block mta" style="opacity:.85;"><div class="skel" style="width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.5);"></div>Publicando…</div>
+        </div>
+      </div>
+    </div>
+    <div class="frame-note">Bloquea doble envío.</div>
+  </div>
+
+  <div class="frame">
+    <div class="frame-label">D8 · Modal éxito</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content"><div class="map"><div class="marker mine" style="left:50%;top:44%;"><div class="pin"></div></div></div></div>
+      <div class="navbar"><div class="nav-item active"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2z"/></svg></span>Mapa</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z"/></svg></span>Alertas</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Perfil</div></div>
+      <div class="modal-wrap">
+        <div class="modal">
+          <div class="ring ok"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span></div>
+          <div class="title">¡Alerta enviada!</div>
+          <div class="body">Avisamos a vecinos en 500 m.</div>
+        </div>
+      </div>
+    </div>
+    <div class="frame-note">Auto-cierre 2s → Mapa.</div>
+  </div>
+
+  <div class="frame">
+    <div class="frame-label">D9 · Sugerencia registro</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content"><div class="map"><div class="marker mine" style="left:50%;top:44%;"><div class="pin"></div></div></div></div>
+      <div class="navbar"><div class="nav-item active"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2z"/></svg></span>Mapa</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z"/></svg></span>Alertas</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Perfil</div></div>
+      <div class="modal-wrap">
+        <div class="modal">
+          <div class="ring info"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6 4.4 2.3 7.2L12 16.6 5.7 21l2.3-7.2-6-4.4h7.6z"/></svg></span></div>
+          <div class="title">Seguí tu reporte</div>
+          <div class="body">Creá una cuenta para ver el estado, sumar reputación y recibir avisos.</div>
+          <div class="btn btn-primary btn-block">Crear cuenta</div>
+          <span class="btn-tertiary" style="font-size:12px;">Ahora no</span>
+        </div>
+      </div>
+    </div>
+    <div class="frame-note">Descartable · 1 vez por sesión (F4).</div>
+  </div>
+
+  <div class="frame">
+    <div class="frame-label">D10 · Permiso (Rationale)</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content"><div class="map"></div></div>
+      <div class="navbar"><div class="nav-item active"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2z"/></svg></span>Mapa</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z"/></svg></span>Alertas</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Perfil</div></div>
+      <div class="modal-wrap">
+        <div class="modal">
+          <div class="ring info"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span></div>
+          <div class="title">Necesitamos tu ubicación</div>
+          <div class="body">Para colocar la alerta en el mapa de forma precisa.</div>
+          <div class="btn btn-primary btn-block">Permitir ubicación</div>
+          <span class="btn-tertiary" style="font-size:12px;">Ingresar dirección a mano</span>
+        </div>
+      </div>
+    </div>
+    <div class="frame-note">Patrón para cámara, galería y notificaciones (§4.5).</div>
+  </div>
+
+</div>
+
+<!-- ============ SECCIÓN E — DETALLE ============ -->
+<div class="section-head">E · Ciudadano — Detalle de alerta (AlertDetail compartido)</div>
+<div class="section-desc">Anónimo (lectura) · registrado (validar/seguir) · ya validada · no disponible.</div>
+<div class="row">
+
+  <div class="frame">
+    <div class="frame-label">E1 · Detalle [anónimo]</div>
+    <div class="phone tall">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content">
+        <div style="position:relative;">
+          <div class="img hero"><span class="ic" style="width:34px;height:34px;"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-7 7"/></svg></span></div>
+          <div class="btn-icon" style="position:absolute; top:10px; left:10px;"><span class="ic"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></span></div>
+        </div>
+        <div class="pad col g10 f1">
+          <div class="row-between"><div class="row-c"><div class="display">Yacaré</div><span class="sev high"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z"/></svg></span>Alto</span></div><span class="st activa"><span class="dot"></span>Activa</span></div>
+          <div class="card row-c g8"><span class="ic" style="width:18px;height:18px;color:var(--primary500);"><svg viewBox="0 0 24 24"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span><div class="col"><div class="h3">Av. Sarmiento 1240</div><span class="cap">a 320 m · hace 12 min</span></div></div>
+          <div class="row-c g8"><div class="avatar av-sm">U</div><div class="col"><span class="cap">Reportado por Vecino</span><span class="cap" style="color:var(--success); font-weight:600;">Reputación: Confiable</span></div><span class="cap" style="margin-left:auto;">4 confirmaciones</span></div>
+          <div class="body">Visto cerca del desagüe, se desplaza lento hacia el arroyo.</div>
+          <div class="btn btn-secondary btn-block mta"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 12v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8"/><path d="M16 6l-4-4-4 4M12 2v14"/></svg></span>Compartir</div>
+        </div>
+      </div>
+    </div>
+    <div class="frame-note">Sin validación (F2).</div>
+  </div>
+
+  <div class="frame">
+    <div class="frame-label">E2 · Detalle [registrado]</div>
+    <div class="phone tall">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content">
+        <div style="position:relative;">
+          <div class="img hero"><span class="ic" style="width:34px;height:34px;"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-7 7"/></svg></span></div>
+          <div class="btn-icon" style="position:absolute; top:10px; left:10px;"><span class="ic"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></span></div>
+          <div class="btn-icon" style="position:absolute; top:10px; right:10px; color:var(--primary500);"><span class="ic"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></span></div>
+        </div>
+        <div class="pad col g10 f1">
+          <div class="row-c"><div class="display">Yacaré</div><span class="sev high"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z"/></svg></span>Alto</span></div>
+          <div class="card row-c g8"><span class="ic" style="width:18px;height:18px;color:var(--primary500);"><svg viewBox="0 0 24 24"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span><div class="col"><div class="h3">Av. Sarmiento 1240</div><span class="cap">a 320 m · hace 12 min</span></div></div>
+          <div class="row-c g8"><div class="avatar av-sm">U</div><span class="cap">Vecino · <b style="color:var(--success);">Confiable</b></span><span class="cap" style="margin-left:auto;">4 confirm.</span></div>
+          <div class="bodyMed">¿Seguís viendo al animal en el lugar?</div>
+          <div class="row-c g8 mta">
+            <div class="btn btn-primary f1"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span>Lo confirmé</div>
+            <div class="btn btn-danger f1"><span class="ic"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></span>Es falsa</div>
+          </div>
+          <div class="btn btn-secondary btn-block"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 12v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8"/><path d="M16 6l-4-4-4 4M12 2v14"/></svg></span>Compartir</div>
+        </div>
+      </div>
+    </div>
+    <div class="frame-note">Confirmar / falsa / seguir / compartir (F9, F10).</div>
+  </div>
+
+  <div class="frame">
+    <div class="frame-label">E3 · Detalle (ya validada)</div>
+    <div class="phone tall">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content">
+        <div class="img hero"><span class="ic" style="width:34px;height:34px;"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-7 7"/></svg></span></div>
+        <div class="pad col g10 f1">
+          <div class="row-between"><div class="row-c"><div class="display">Yacaré</div><span class="sev high"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z"/></svg></span>Alto</span></div><span class="st verif"><span class="dot"></span>Verificada</span></div>
+          <div class="card row-c g8"><span class="ic" style="width:18px;height:18px;color:var(--primary500);"><svg viewBox="0 0 24 24"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span><div class="h3">Av. Sarmiento 1240</div></div>
+          <div class="card row-c g8" style="background:var(--primary50); border-color:var(--primary100);"><span class="ic" style="width:18px;height:18px;color:var(--primary500);"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span><span class="bodyMed" style="color:var(--primary700);">Ya confirmaste esta alerta</span></div>
+          <div class="btn btn-secondary btn-block mta"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 12v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8"/><path d="M16 6l-4-4-4 4M12 2v14"/></svg></span>Compartir</div>
+        </div>
+      </div>
+    </div>
+    <div class="frame-note">Una validación por sesión.</div>
+  </div>
+
+  <div class="frame">
+    <div class="frame-label">E4 · Detalle (no disponible)</div>
+    <div class="phone tall">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content">
+        <div class="pad" style="padding-bottom:0;"><div class="btn-icon" style="box-shadow:none; background:var(--surfaceVar);"><span class="ic"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></span></div></div>
+        <div class="empty">
+          <div class="ill"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/></svg></span></div>
+          <div class="title">Esta alerta ya no está disponible</div>
+          <div class="body">Fue marcada como falsa o resuelta.</div>
+          <div class="btn btn-secondary btn-sm">Volver al mapa</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============ SECCIÓN F — ALERTAS TAB ============ -->
+<div class="section-head">F · Ciudadano — Alertas (Tab 2) y estados §4.4.2</div>
+<div class="section-desc">Loading · cercanas · seguidas · vacío.</div>
+<div class="row">
+
+  <div class="frame">
+    <div class="frame-label">F1 · Alertas (Loading)</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content pad col g10">
+        <div class="display">Alertas</div>
+        <div class="card row-c g10"><div class="skel thumb"></div><div class="col f1 g6"><div class="skel line"></div><div class="skel line sh"></div></div></div>
+        <div class="card row-c g10"><div class="skel thumb"></div><div class="col f1 g6"><div class="skel line"></div><div class="skel line sh"></div></div></div>
+        <div class="card row-c g10"><div class="skel thumb"></div><div class="col f1 g6"><div class="skel line"></div><div class="skel line sh"></div></div></div>
+      </div>
+      <div class="navbar"><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2z"/></svg></span>Mapa</div><div class="nav-item active"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z"/></svg></span>Alertas</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Perfil</div></div>
+    </div>
+  </div>
+
+  <div class="frame">
+    <div class="frame-label">F2 · Alertas (Cercanas)</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content pad col g10">
+        <div class="display">Alertas</div>
+        <div class="seg"><div class="on">Cercanas</div><div>Seguidas</div></div>
+        <div class="card alertcard mine"><div class="img thumb"><span class="ic" style="width:20px;height:20px;"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-7 7"/></svg></span></div><div class="col f1 g4"><div class="row-c"><div class="title" style="font-size:14px;">Yacaré</div><span class="sev high"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/></svg></span>Alto</span></div><span class="cap">a 320 m · hace 12 min</span></div><span class="st activa"><span class="dot"></span>Activa</span></div>
+        <div class="card alertcard"><div class="img thumb"><span class="ic" style="width:20px;height:20px;"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-7 7"/></svg></span></div><div class="col f1 g4"><div class="row-c"><div class="title" style="font-size:14px;">Mono carayá</div><span class="sev med">Medio</span></div><span class="cap">a 800 m · hace 1 h</span></div><span class="st verif"><span class="dot"></span>Verif.</span></div>
+        <div class="card alertcard"><div class="img thumb"><span class="ic" style="width:20px;height:20px;"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-7 7"/></svg></span></div><div class="col f1 g4"><div class="row-c"><div class="title" style="font-size:14px;">Carpincho</div><span class="sev low">Bajo</span></div><span class="cap">a 1,2 km · hace 3 h</span></div><span class="st activa"><span class="dot"></span>Activa</span></div>
+      </div>
+      <div class="navbar"><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2z"/></svg></span>Mapa</div><div class="nav-item active"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z"/></svg></span>Alertas</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Perfil</div></div>
+    </div>
+    <div class="frame-note">Borde izq. = alerta propia.</div>
+  </div>
+
+  <div class="frame">
+    <div class="frame-label">F3 · Alertas (Seguidas)</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content pad col g10">
+        <div class="display">Alertas</div>
+        <div class="seg"><div>Cercanas</div><div class="on">Seguidas</div></div>
+        <div class="card alertcard"><div class="img thumb"><span class="ic" style="width:20px;height:20px;"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-7 7"/></svg></span></div><div class="col f1 g4"><div class="row-c"><div class="title" style="font-size:14px;">Serpiente</div><span class="sev high">Alto</span></div><span class="cap">hace 2 h</span></div><span class="st camino"><span class="dot"></span>En camino</span></div>
+        <div class="card alertcard"><div class="img thumb"><span class="ic" style="width:20px;height:20px;"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-7 7"/></svg></span></div><div class="col f1 g4"><div class="row-c"><div class="title" style="font-size:14px;">Yacaré</div><span class="sev high">Alto</span></div><span class="cap">hace 5 h</span></div><span class="st resuelta"><span class="dot"></span>Resuelta</span></div>
+      </div>
+      <div class="navbar"><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2z"/></svg></span>Mapa</div><div class="nav-item active"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z"/></svg></span>Alertas</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Perfil</div></div>
+    </div>
+    <div class="frame-note">Push al cambiar estado (F10).</div>
+  </div>
+
+  <div class="frame">
+    <div class="frame-label">F4 · Alertas (Vacío)</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content pad col g10">
+        <div class="display">Alertas</div>
+        <div class="seg"><div class="on">Cercanas</div><div>Seguidas</div></div>
+        <div class="empty">
+          <div class="ill"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z"/></svg></span></div>
+          <div class="title">Ninguna alerta en tu zona</div>
+          <div class="body">Cuando haya fauna cerca, aparecerá acá.</div>
+          <div class="btn btn-secondary btn-sm">Ir al mapa</div>
+        </div>
+      </div>
+      <div class="navbar"><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2z"/></svg></span>Mapa</div><div class="nav-item active"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z"/></svg></span>Alertas</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Perfil</div></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============ SECCIÓN G — PERFIL ============ -->
+<div class="section-head">G · Ciudadano — Perfil (Tab 3) [registrado]</div>
+<div class="section-desc">Datos + reputación · editar · historial · configuración. F12–F14.</div>
+<div class="row">
+
+  <div class="frame">
+    <div class="frame-label">G1 · Perfil</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content pad col g12">
+        <div class="row-between"><div class="display">Mi perfil</div><span class="ic" style="width:22px;height:22px;color:var(--textS);"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1l-.3-2.5H9.5L9.2 5a7 7 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.3 2.5h4.9l.3-2.5a7 7 0 0 0 1.7-1l2.4 1 2-3.4-2-1.6a7 7 0 0 0 .1-1z"/></svg></span></div>
+        <div class="row-c g12"><div class="avatar av-lg">L</div><div class="col"><div class="title">Lucas</div><span class="cap">Barrio Belgrano</span></div></div>
+        <div class="card col g6">
+          <div class="row-between"><span class="h3">Reputación</span><span class="st verif"><span class="dot"></span>Confiable</span></div>
+          <div class="row-between"><span class="cap">112 puntos</span><span class="cap">Próximo: Referente (151)</span></div>
+          <div class="slider"><div class="fill" style="width:72%;"></div><div class="knob" style="left:72%;"></div></div>
+        </div>
+        <div class="card row-between"><span class="bodyMed">Mis reportes</span><span class="cap">12 ›</span></div>
+        <div class="card row-between"><span class="bodyMed">Configuración</span><span class="cap">›</span></div>
+        <span class="btn-tertiary mta" style="text-align:center; color:var(--danger);">Cerrar sesión</span>
+      </div>
+      <div class="navbar"><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2z"/></svg></span>Mapa</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z"/></svg></span>Alertas</div><div class="nav-item active"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Perfil</div></div>
+    </div>
+    <div class="frame-note">Niveles: Nuevo · Vecino activo · Confiable · Referente (F14).</div>
+  </div>
+
+  <div class="frame">
+    <div class="frame-label">G2 · Editar perfil</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content pad col g12">
+        <div class="row-c"><span class="ic" style="width:22px;height:22px;"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></span><div class="display">Editar perfil</div></div>
+        <div class="col" style="align-items:center; gap:6px;"><div class="avatar av-lg">L</div><span class="btn-tertiary" style="font-size:12px;">Cambiar foto</span></div>
+        <div class="field"><span class="field-label">Nombre</span><div class="input val">Lucas</div></div>
+        <div class="field"><span class="field-label">Zona / barrio</span><div class="input val">Barrio Belgrano</div></div>
+        <div class="btn btn-primary btn-block mt6">Guardar</div>
+      </div>
+      <div class="navbar"><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2z"/></svg></span>Mapa</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z"/></svg></span>Alertas</div><div class="nav-item active"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Perfil</div></div>
+    </div>
+  </div>
+
+  <div class="frame">
+    <div class="frame-label">G3 · Historial</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content pad col g10">
+        <div class="row-c"><span class="ic" style="width:22px;height:22px;"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></span><div class="display">Mis reportes</div></div>
+        <div class="row-c g6"><div class="chip active">Todas</div><div class="chip">Activa</div><div class="chip">Resuelta</div><div class="chip">Falsa</div></div>
+        <div class="card alertcard"><div class="img thumb"><span class="ic" style="width:20px;height:20px;"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-7 7"/></svg></span></div><div class="col f1 g4"><div class="title" style="font-size:14px;">Yacaré</div><span class="cap">12 mar · 4 confirm.</span></div><span class="st activa"><span class="dot"></span>Activa</span></div>
+        <div class="card alertcard"><div class="img thumb"><span class="ic" style="width:20px;height:20px;"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-7 7"/></svg></span></div><div class="col f1 g4"><div class="title" style="font-size:14px;">Carpincho</div><span class="cap">8 mar</span></div><span class="st resuelta"><span class="dot"></span>Resuelta</span></div>
+        <div class="card alertcard"><div class="img thumb"><span class="ic" style="width:20px;height:20px;"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-7 7"/></svg></span></div><div class="col f1 g4"><div class="title" style="font-size:14px;">Mono</div><span class="cap">2 mar</span></div><span class="st falsa"><span class="dot"></span>Falsa</span></div>
+      </div>
+      <div class="navbar"><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2z"/></svg></span>Mapa</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z"/></svg></span>Alertas</div><div class="nav-item active"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Perfil</div></div>
+    </div>
+    <div class="frame-note">Tap ítem → Detalle (F12).</div>
+  </div>
+
+  <div class="frame">
+    <div class="frame-label">G4 · Configuración</div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content pad col g10">
+        <div class="row-c"><span class="ic" style="width:22px;height:22px;"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></span><div class="display">Configuración</div></div>
+        <span class="tag">Notificaciones</span>
+        <div class="card col g6"><span class="h3">Radio de avisos</span><span class="cap" style="color:var(--primary500); font-weight:600;">2 km</span><div class="slider"><div class="fill" style="width:45%;"></div><div class="knob"></div></div><div class="row-between"><span class="cap">100 m</span><span class="cap">5 km</span></div></div>
+        <span class="tag mt6">Tipos de fauna a notificar</span>
+        <div class="card col g8">
+          <div class="row-between"><span class="bodyMed">Yacaré</span><div class="toggle"></div></div>
+          <div class="row-between"><span class="bodyMed">Serpiente</span><div class="toggle"></div></div>
+          <div class="row-between"><span class="bodyMed">Mono carayá</span><div class="toggle off"></div></div>
+        </div>
+        <div class="card row-between mt6"><span class="bodyMed">Privacidad</span><span class="cap">›</span></div>
+      </div>
+      <div class="navbar"><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2z"/></svg></span>Mapa</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z"/></svg></span>Alertas</div><div class="nav-item active"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Perfil</div></div>
+    </div>
+    <div class="frame-note">Radio 100m–5km (F13).</div>
+  </div>
+
+</div>
+
+<!-- ============ SECCIÓN H — AUTORIDAD DASHBOARD (dark) ============ -->
+<div class="section-head">H · Autoridad — Dashboard (Tab 1) · tema oscuro</div>
+<div class="section-desc">Loading · cargado · sin alertas. §4.4.5, F15.</div>
+<div class="row">
+
+  <div class="frame">
+    <div class="frame-label">H1 · Dashboard (Loading)</div>
+    <div class="phone dark">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content pad col g10 dark">
+        <div class="skel line" style="width:55%;"></div>
+        <div class="row-c g8"><div class="skel" style="flex:1;height:62px;"></div><div class="skel" style="flex:1;height:62px;"></div><div class="skel" style="flex:1;height:62px;"></div></div>
+        <div class="skel" style="height:54px;"></div>
+        <div class="skel" style="height:54px;"></div>
+      </div>
+      <div class="navbar dark"><div class="nav-item active"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg></span>Inicio</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z"/></svg></span>Alertas</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2z"/></svg></span>Mapa</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M7 14l3-3 3 3 4-5"/></svg></span>Stats</div></div>
+    </div>
+  </div>
+
+  <div class="frame">
+    <div class="frame-label">H2 · Dashboard (Cargado)</div>
+    <div class="phone dark">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content pad col g10 dark">
+        <div class="display">Hola, Zoonosis</div>
+        <div class="row-c g8">
+          <div class="card col"><span class="display" style="color:var(--dText);">8</span><span class="cap">Activas</span></div>
+          <div class="card col" style="border-color:var(--sevHigh);"><span class="display" style="color:var(--sevHigh);">3</span><span class="cap">Urgentes</span></div>
+          <div class="card col"><span class="display" style="color:var(--dPrimary);">15</span><span class="cap">Resueltas hoy</span></div>
+        </div>
+        <span class="tag">Urgentes ahora</span>
+        <div class="card alertcard"><div class="img thumb"><span class="ic" style="width:20px;height:20px;"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-7 7"/></svg></span></div><div class="col f1 g4"><div class="row-c"><div class="h3" style="font-size:14px;">Yacaré</div><span class="sev high">Alto</span></div><span class="cap">Av. Sarmiento · 4 confirm.</span></div><span class="ic" style="width:16px;height:16px;color:var(--dTextS);"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div>
+        <div class="card alertcard"><div class="img thumb"><span class="ic" style="width:20px;height:20px;"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-7 7"/></svg></span></div><div class="col f1 g4"><div class="row-c"><div class="h3" style="font-size:14px;">Serpiente</div><span class="sev high">Alto</span></div><span class="cap">B° Belgrano · 2 confirm.</span></div><span class="ic" style="width:16px;height:16px;color:var(--dTextS);"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div>
+      </div>
+      <div class="navbar dark"><div class="nav-item active"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg></span>Inicio</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z"/></svg></span>Alertas</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2z"/></svg></span>Mapa</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M7 14l3-3 3 3 4-5"/></svg></span>Stats</div></div>
+    </div>
+    <div class="frame-note">Urgentes → Detalle operativo (I).</div>
+  </div>
+
+  <div class="frame">
+    <div class="frame-label">H3 · Dashboard (Sin alertas)</div>
+    <div class="phone dark">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content pad col g10 dark">
+        <div class="display">Hola, Zoonosis</div>
+        <div class="row-c g8">
+          <div class="card col"><span class="display" style="color:var(--dText);">0</span><span class="cap">Activas</span></div>
+          <div class="card col"><span class="display" style="color:var(--dText);">0</span><span class="cap">Urgentes</span></div>
+        </div>
+        <div class="empty"><div class="ill"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span></div><div class="title">Sin alertas activas ahora</div></div>
+      </div>
+      <div class="navbar dark"><div class="nav-item active"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg></span>Inicio</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z"/></svg></span>Alertas</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2z"/></svg></span>Mapa</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M7 14l3-3 3 3 4-5"/></svg></span>Stats</div></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============ SECCIÓN I — AUTORIDAD ALERTAS ============ -->
+<div class="section-head">I · Autoridad — Alertas (Tab 2) y detalle operativo</div>
+<div class="section-desc">Lista por urgencia · detalle operativo · cambiar estado · filtros. F16, F17.</div>
+<div class="row">
+
+  <div class="frame">
+    <div class="frame-label">I1 · Alertas activas</div>
+    <div class="phone dark">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content pad col g10 dark">
+        <div class="row-between"><div class="display">Alertas</div><div class="btn-icon" style="background:var(--dSurfaceVar); color:var(--dText);"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg></span></div></div>
+        <span class="cap">Ordenadas por nivel de peligro</span>
+        <div class="card alertcard"><div class="img thumb"><span class="ic" style="width:20px;height:20px;"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-7 7"/></svg></span></div><div class="col f1 g4"><div class="row-c"><div class="h3" style="font-size:14px;">Yacaré</div><span class="sev high">Alto</span></div><span class="cap">Av. Sarmiento · hace 12 min</span></div><span class="st activa"><span class="dot"></span>Activa</span></div>
+        <div class="card alertcard"><div class="img thumb"><span class="ic" style="width:20px;height:20px;"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-7 7"/></svg></span></div><div class="col f1 g4"><div class="row-c"><div class="h3" style="font-size:14px;">Serpiente</div><span class="sev high">Alto</span></div><span class="cap">B° Belgrano · hace 40 min</span></div><span class="st camino"><span class="dot"></span>En camino</span></div>
+        <div class="card alertcard"><div class="img thumb"><span class="ic" style="width:20px;height:20px;"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-7 7"/></svg></span></div><div class="col f1 g4"><div class="row-c"><div class="h3" style="font-size:14px;">Mono</div><span class="sev med">Medio</span></div><span class="cap">Centro · hace 2 h</span></div><span class="st activa"><span class="dot"></span>Activa</span></div>
+      </div>
+      <div class="navbar dark"><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg></span>Inicio</div><div class="nav-item active"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z"/></svg></span>Alertas</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2z"/></svg></span>Mapa</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M7 14l3-3 3 3 4-5"/></svg></span>Stats</div></div>
+    </div>
+    <div class="frame-note">Orden por peligro = default permanente.</div>
+  </div>
+
+  <div class="frame">
+    <div class="frame-label">I2 · Detalle Operativo</div>
+    <div class="phone tall dark">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content dark">
+        <div style="position:relative;"><div class="img hero" style="height:150px;"><span class="ic" style="width:30px;height:30px;"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-7 7"/></svg></span></div><div class="btn-icon" style="position:absolute;top:10px;left:10px;background:var(--dSurfaceVar);color:var(--dText);"><span class="ic"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></span></div></div>
+        <div class="pad col g8 f1">
+          <div class="row-between"><div class="row-c"><div class="display">Yacaré</div><span class="sev high">Alto</span></div><span class="st activa"><span class="dot"></span>Activa</span></div>
+          <div class="card row-c g8"><span class="ic" style="width:18px;height:18px;color:var(--dPrimary);"><svg viewBox="0 0 24 24"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span><div class="col"><div class="h3">Av. Sarmiento 1240</div><span class="cap">-27.45, -58.98 · ver mapa</span></div></div>
+          <div class="row-c g8"><div class="avatar av-sm" style="background:var(--dSurfaceVar); color:var(--dText);">U</div><span class="cap">Reporter: <b style="color:var(--dPrimary);">Confiable</b></span><span class="cap" style="margin-left:auto;">4 confirmaciones</span></div>
+          <div class="body" style="color:var(--dTextS);">Cerca del desagüe, se desplaza al arroyo.</div>
+          <span class="btn-tertiary" style="color:var(--dPrimary); font-size:12px; align-self:flex-start;">+ Agregar nota interna</span>
+          <div class="btn btn-primary btn-block mta">Cambiar estado</div>
+        </div>
+      </div>
+    </div>
+    <div class="frame-note">Datos + acción SIN scroll (Fitts + thumb zone).</div>
+  </div>
+
+  <div class="frame">
+    <div class="frame-label">I3 · Cambiar estado (Sheet)</div>
+    <div class="phone tall dark">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content dark"><div class="img hero" style="height:150px;"><span class="ic" style="width:30px;height:30px;"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/></svg></span></div><div class="pad"><span class="cap">…detalle operativo…</span></div></div>
+      <div class="scrim">
+        <div class="sheet dark">
+          <div class="handle"></div>
+          <div class="title">Cambiar estado</div>
+          <div class="card row-c g8" style="background:var(--dSurfaceVar);"><span class="ic" style="width:18px;height:18px;color:var(--warning);"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="bodyMed">En camino</span><span class="cap" style="margin-left:auto;">notifica al vecino</span></div>
+          <div class="card row-c g8" style="background:var(--dSurfaceVar);"><span class="ic" style="width:18px;height:18px;color:var(--success);"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span><div class="col"><span class="bodyMed">Resuelto</span><span class="cap">requiere nota interna</span></div></div>
+          <div class="card row-c g8" style="background:var(--dSurfaceVar);"><span class="ic" style="width:18px;height:18px;color:var(--danger);"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></span><div class="col"><span class="bodyMed">Falsa</span><span class="cap">requiere motivo · penaliza reputación</span></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="frame-note">Nota obligatoria solo en “Resuelto” (F17).</div>
+  </div>
+
+  <div class="frame">
+    <div class="frame-label">I4 · Filtros autoridad (Sheet)</div>
+    <div class="phone dark">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content dark"></div>
+      <div class="navbar dark"><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg></span>Inicio</div><div class="nav-item active"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z"/></svg></span>Alertas</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2z"/></svg></span>Mapa</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M7 14l3-3 3 3 4-5"/></svg></span>Stats</div></div>
+      <div class="scrim">
+        <div class="sheet dark">
+          <div class="handle"></div>
+          <div class="row-between"><div class="title">Filtros</div><span class="btn-tertiary" style="color:var(--dPrimary); font-size:12px;">Limpiar</span></div>
+          <span class="tag">Nivel</span>
+          <div class="row-c g6"><div class="chip">Bajo</div><div class="chip active">Medio</div><div class="chip active">Alto</div></div>
+          <span class="tag mt6">Zona</span>
+          <div class="row-c g6"><div class="chip">Centro</div><div class="chip">Belgrano</div></div>
+          <span class="tag mt6">Estado</span>
+          <div class="row-c g6"><div class="chip active">Activa</div><div class="chip">En camino</div></div>
+          <div class="btn btn-primary btn-block mt6">Aplicar</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============ SECCIÓN J — AUTORIDAD MAPA ============ -->
+<div class="section-head">J · Autoridad — Mapa (Tab 3) · solo lectura</div>
+<div class="section-desc">Vista de alertas activas → Detalle operativo. Sin FAB.</div>
+<div class="row">
+
+  <div class="frame">
+    <div class="frame-label">J1 · Mapa autoridad</div>
+    <div class="phone dark">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content">
+        <div class="map dark">
+          <div class="marker high" style="left:35%; top:30%;"><div class="pin"></div></div>
+          <div class="marker high" style="left:62%; top:45%;"><div class="pin"></div></div>
+          <div class="marker med" style="left:48%; top:64%;"><div class="pin"></div></div>
+        </div>
+      </div>
+      <div class="navbar dark"><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg></span>Inicio</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z"/></svg></span>Alertas</div><div class="nav-item active"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2z"/></svg></span>Mapa</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M7 14l3-3 3 3 4-5"/></svg></span>Stats</div></div>
+    </div>
+    <div class="frame-note">Sin FAB · tap marker → Detalle operativo.</div>
+  </div>
+
+</div>
+
+<!-- ============ SECCIÓN K — AUTORIDAD STATS ============ -->
+<div class="section-head">K · Autoridad — Estadísticas (Tab 4)</div>
+<div class="section-desc">Heatmap + período + gráficos + exportar PDF. F18, §4.4.7.</div>
+<div class="row">
+
+  <div class="frame">
+    <div class="frame-label">K1 · Stats (Cargado)</div>
+    <div class="phone tall dark">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content pad col g10 dark">
+        <div class="row-between"><div class="display">Estadísticas</div><div class="btn-icon" style="background:var(--dSurfaceVar); color:var(--dText);"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 12v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8"/><path d="M16 6l-4-4-4 4M12 2v14"/></svg></span></div></div>
+        <div class="seg"><div class="on">Semana</div><div>Mes</div><div>Año</div></div>
+        <span class="tag">Mapa de calor</span>
+        <div class="card" style="padding:0; overflow:hidden; height:118px; position:relative; background:#13201A;">
+          <div style="position:absolute;left:20%;top:30%;width:60px;height:60px;border-radius:50%;background:radial-gradient(circle,rgba(196,43,43,.8),transparent 70%);"></div>
+          <div style="position:absolute;left:55%;top:45%;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle,rgba(232,146,12,.7),transparent 70%);"></div>
+          <div style="position:absolute;left:40%;top:15%;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle,rgba(79,181,133,.6),transparent 70%);"></div>
+        </div>
+        <span class="tag">Alertas por tipo de fauna</span>
+        <div class="card"><div class="bars"><div class="b hi" style="height:80%;"></div><div class="b" style="height:55%;"></div><div class="b" style="height:35%;"></div><div class="b" style="height:65%;"></div><div class="b" style="height:25%;"></div></div></div>
+        <div class="btn btn-primary btn-block"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span>Exportar PDF</div>
+      </div>
+      <div class="navbar dark"><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg></span>Inicio</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z"/></svg></span>Alertas</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2z"/></svg></span>Mapa</div><div class="nav-item active"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M7 14l3-3 3 3 4-5"/></svg></span>Stats</div></div>
+    </div>
+    <div class="frame-note">Exportar PDF → share sheet (card sorting · Rodrigo).</div>
+  </div>
+
+  <div class="frame">
+    <div class="frame-label">K2 · Stats (Sin datos)</div>
+    <div class="phone dark">
+      <div class="statusbar"><span>9:41</span><span>📶 100%</span></div>
+      <div class="content pad col g10 dark">
+        <div class="display">Estadísticas</div>
+        <div class="seg"><div class="on">Semana</div><div>Mes</div><div>Año</div></div>
+        <div class="empty"><div class="ill"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M7 14l3-3 3 3 4-5"/></svg></span></div><div class="title">Sin alertas en este período</div></div>
+      </div>
+      <div class="navbar dark"><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg></span>Inicio</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M10.3 3.9a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3z"/></svg></span>Alertas</div><div class="nav-item"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 20l-6-2V4l6 2 6-2 6 2v14l-6-2-6 2z"/></svg></span>Mapa</div><div class="nav-item active"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M7 14l3-3 3 3 4-5"/></svg></span>Stats</div></div>
+    </div>
+  </div>
+
+</div>
+
+<div style="margin-top:40px; font-size:11px; color:#3d4a44; border-top:1px solid #bbb; padding-top:14px; max-width:920px; line-height:1.6;">
+  <b>Cobertura:</b> 51 frames de alta fidelidad · Design System §5 aplicado (color, Plus Jakarta Sans, componentes §5.7, severity/status con color+ícono+texto, sombras). Tema claro (ciudadano) y oscuro (autoridad). Arquitectura UX intacta.<br>
+  <b>Importar a Figma:</b> abrir este HTML en Chrome → plugin “HTML to Figma” → Import from Chrome tab. La fuente Plus Jakarta Sans se carga desde Google Fonts (requiere internet al abrir).
+</div>
+
+</body>
+</html>
