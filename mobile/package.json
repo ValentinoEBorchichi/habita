@@ -3,6 +3,7 @@
   "main": "expo-router/entry",
   "version": "1.0.0",
   "dependencies": {
+    "@expo-google-fonts/plus-jakarta-sans": "^0.4.2",
     "@expo/ui": "~56.0.16",
     "@hookform/resolvers": "^5.4.0",
     "@microsoft/signalr": "^10.0.0",

@@ -65,7 +65,7 @@ export default function LoginScreen() {
             name="password"
             label="Contraseña"
             placeholder="••••••••"
-            secureTextEntry
+            type="password"
             editable={!isLocked}
           />
 

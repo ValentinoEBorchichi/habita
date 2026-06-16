@@ -102,6 +102,28 @@ Al abrir la app sin sesión, se pide automáticamente un token de **invitado**
 `(citizen)` o `(authority)` según el rol (la autoridad usa el tema oscuro).
 Login de prueba con la autoridad: `autoridad@habita.com` / `Admin1234!`.
 
+### Biblioteca de UI (Design System)
+
+Los tokens y componentes reutilizables viven en `mobile/src`:
+
+- **`theme/tokens.ts`** — tokens exactos de `agt.md §6` (colores claro/oscuro,
+  espaciado, radios, tipografía) con tipado fuerte.
+- **`theme/ThemeProvider.tsx` + `useTheme()`** — resuelven el tema por rol
+  (ciudadano = claro, autoridad = oscuro). Acepta `mode` para forzar un tema.
+- **`theme/fonts.ts`** — carga **Plus Jakarta Sans** (400/500/600/700/800) con
+  `expo-font`; el splash se mantiene hasta que las fuentes estén listas.
+- **`constants/icons.ts`** — mapeo de íconos **Lucide** (Foundations §7.5) +
+  helper `getCategoryIcon` / `resolveCategoryIconKey` para las categorías de fauna.
+- **`components/ui/`** — biblioteca de componentes (Foundations §8). Importá
+  desde el barrel: `import { Button, AlertCard, … } from '@/components/ui'`.
+
+Para ver **todos los componentes en ambos temas**, abrí la pantalla temporal
+**kitchen sink** (`app/kitchen-sink.tsx`): hay un link "Ver biblioteca de UI"
+en las pantallas de ciudadano y autoridad, o navegá a la ruta `/kitchen-sink`.
+
+Reglas del DS: usar siempre tokens (nunca hex sueltos), targets táctiles ≥48px,
+y el color **nunca va solo** (severidad/estado = color + ícono + texto).
+
 ---
 
 ## Correr todo junto en desarrollo

@@ -1,3 +1,4 @@
+import { Link } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -20,6 +21,9 @@ export default function AuthorityHome() {
         <Text style={{ color: colors.textSecondary }}>
           {user?.displayName} · Rol: {user?.role}
         </Text>
+        <Link href="/kitchen-sink" style={[styles.link, { color: colors.secondary }]}>
+          Ver biblioteca de UI (kitchen sink)
+        </Link>
         <Button title="Cerrar sesión" variant="secondary" onPress={() => signOut()} />
       </View>
     </SafeAreaView>
@@ -30,4 +34,5 @@ const styles = StyleSheet.create({
   safe: { flex: 1 },
   content: { flex: 1, justifyContent: 'center' },
   title: { fontSize: 28, fontWeight: '700' },
+  link: { fontSize: 14, fontWeight: '600' },
 });

@@ -22,6 +22,10 @@ export default function CitizenHome() {
           Rol: {user?.role} · Ciudadano
         </Text>
 
+        <Link href="/kitchen-sink" style={[styles.link, { color: colors.secondary }]}>
+          Ver biblioteca de UI (kitchen sink)
+        </Link>
+
         {isAnonymous ? (
           <View style={[styles.banner, { backgroundColor: colors.primary50, borderRadius: 12, padding: spacing.md, gap: spacing.sm }]}>
             <Text style={{ color: colors.textPrimary }}>

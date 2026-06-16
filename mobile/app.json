@@ -4,18 +4,14 @@
     "slug": "habita",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/icon.png",
     "scheme": "habita",
     "userInterfaceStyle": "automatic",
-    "ios": {
-      "icon": "./assets/expo.icon"
-    },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "backgroundColor": "#1A6B47",
+        "foregroundImage": "./assets/images/logo/adaptive-foreground.png",
+        "monochromeImage": "./assets/images/logo/adaptive-foreground.png"
       },
       "predictiveBackGestureEnabled": false
     },
@@ -28,11 +24,10 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
-          "android": {
-            "image": "./assets/images/splash-icon.png",
-            "imageWidth": 76
-          }
+          "image": "./assets/images/logo/splash-isotipo.png",
+          "imageWidth": 140,
+          "resizeMode": "contain",
+          "backgroundColor": "#1A6B47"
         }
       ],
       "expo-secure-store"

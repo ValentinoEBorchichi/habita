@@ -1,44 +1,77 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
+import type { TextStyle } from 'react-native';
 
 import { useAuth } from '@/features/auth/AuthProvider';
 
+import { fontFamily } from './fonts';
 import {
   darkColors,
   lightColors,
   radius,
   spacing,
+  typography,
   type ColorTokens,
+  type Radius,
+  type Spacing,
+  type TypeStyle,
+  type Typography,
+  type TypeVariant,
 } from './tokens';
 
-type ThemeMode = 'light' | 'dark';
+export type ThemeMode = 'light' | 'dark';
 
 interface ThemeContextValue {
   mode: ThemeMode;
   colors: ColorTokens;
-  spacing: typeof spacing;
-  radius: typeof radius;
+  spacing: Spacing;
+  radius: Radius;
+  typography: Typography;
+  /** Ready-to-spread RN text style for a typography variant. */
+  font: (variant: TypeVariant) => TextStyle;
 }
 
-const ThemeContext = createContext<ThemeContextValue>({
-  mode: 'light',
-  colors: lightColors,
-  spacing,
-  radius,
-});
+function buildFont(variant: TypeVariant): TextStyle {
+  const t: TypeStyle = typography[variant];
+  const style: TextStyle = {
+    fontFamily: fontFamily[t.weight],
+    fontSize: t.fontSize,
+    lineHeight: t.lineHeight,
+  };
+  if (t.letterSpacing) style.letterSpacing = t.letterSpacing;
+  if (t.uppercase) style.textTransform = 'uppercase';
+  return style;
+}
 
-// Theme by role (agt.md §4.4): authority = dark, everyone else = light.
-export function ThemeProvider({ children }: { children: ReactNode }) {
+function makeValue(mode: ThemeMode): ThemeContextValue {
+  return {
+    mode,
+    colors: mode === 'dark' ? darkColors : lightColors,
+    spacing,
+    radius,
+    typography,
+    font: buildFont,
+  };
+}
+
+const ThemeContext = createContext<ThemeContextValue>(makeValue('light'));
+
+/**
+ * Theme by role (agt.md §4.4): authority = dark, everyone else = light.
+ * Pass `mode` to force a theme (used by the kitchen-sink dev screen).
+ */
+export function ThemeProvider({
+  children,
+  mode: forcedMode,
+}: {
+  children: ReactNode;
+  mode?: ThemeMode;
+}) {
   const { role } = useAuth();
 
   const value = useMemo<ThemeContextValue>(() => {
-    const mode: ThemeMode = role === 'authority' ? 'dark' : 'light';
-    return {
-      mode,
-      colors: mode === 'dark' ? darkColors : lightColors,
-      spacing,
-      radius,
-    };
-  }, [role]);
+    const mode: ThemeMode = forcedMode ?? (role === 'authority' ? 'dark' : 'light');
+    return makeValue(mode);
+  }, [role, forcedMode]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

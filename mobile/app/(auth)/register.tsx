@@ -85,14 +85,14 @@ export default function RegisterScreen() {
                 name="password"
                 label="Contraseña"
                 placeholder="Mínimo 8 caracteres"
-                secureTextEntry
+                type="password"
               />
               <ControlledTextField
                 control={step1.control}
                 name="confirmPassword"
                 label="Repetir contraseña"
                 placeholder="••••••••"
-                secureTextEntry
+                type="password"
               />
               <Button title="Continuar" onPress={onStep1} />
             </>
@@ -118,7 +118,7 @@ export default function RegisterScreen() {
                 onPress={onStep2}
                 loading={step2.formState.isSubmitting}
               />
-              <Button title="Volver" variant="ghost" onPress={() => setStep(1)} />
+              <Button title="Volver" variant="tertiary" onPress={() => setStep(1)} />
             </>
           )}
 
