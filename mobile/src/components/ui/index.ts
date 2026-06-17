@@ -18,6 +18,7 @@ export {
   type NotificationKind,
 } from './NotificationItem';
 export { SearchBar, type SearchBarProps } from './SearchBar';
+export { Slider, type SliderProps } from './Slider';
 export { SeverityBadge, type SeverityBadgeProps } from './SeverityBadge';
 export { Skeleton, SkeletonLines, type SkeletonProps } from './Skeleton';
 export { StatCard, type StatCardProps } from './StatCard';

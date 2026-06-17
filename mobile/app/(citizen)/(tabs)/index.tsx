@@ -16,6 +16,7 @@ import {
   useToast,
 } from '@/components/ui';
 import type { AlertStatusKey, SeverityLevel } from '@/constants/badges';
+import { AlertPreviewSheet } from '@/features/alerts/components/AlertPreviewSheet';
 import { useAlerts } from '@/features/alerts/hooks/useAlerts';
 import { toSeverity } from '@/features/alerts/mappers';
 import { useCategories } from '@/features/categories/hooks/useCategories';
@@ -47,6 +48,7 @@ export default function CitizenMapScreen() {
 
   const [filters, setFilters] = useState<AlertFilters>({});
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [previewId, setPreviewId] = useState<string | null>(null);
 
   const queryFilters = useMemo<AlertFilters>(
     () => ({ ...filters, lat: location.coords?.latitude, lng: location.coords?.longitude }),
@@ -59,13 +61,16 @@ export default function CitizenMapScreen() {
   const offline = alerts.isError && isNetworkError(alerts.error) && data.length > 0;
   const activeFilters = (filters.categoryId ? 1 : 0) + (filters.level ? 1 : 0) + (filters.status ? 1 : 0);
 
+  // Tap a marker → preview sheet (C8); "Ver más" opens the full detail.
   const markers: MapMarkerPoint[] = data.slice(0, SPREAD.length).map((a, i) => ({
     id: a.id,
     level: toSeverity(a.dangerLevel) as SeverityLevel,
     x: SPREAD[i].x,
     y: SPREAD[i].y,
-    onPress: () => router.push(`/alert/${a.id}`),
+    onPress: () => setPreviewId(a.id),
   }));
+
+  const previewAlert = data.find((a) => a.id === previewId) ?? null;
 
   const reportSoon = () =>
     toast.show({ tone: 'info', message: 'Crear alerta llega en la próxima fase.' });
@@ -74,7 +79,7 @@ export default function CitizenMapScreen() {
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.bg }]} edges={['top']}>
       <View style={[styles.searchWrap, { padding: spacing.md }]}>
         <SearchBar
-          placeholder="Buscar zona o fauna…"
+          placeholder="Buscar zona o animal"
           onFilterPress={() => setFiltersOpen(true)}
           activeFilters={activeFilters}
         />
@@ -139,6 +144,16 @@ export default function CitizenMapScreen() {
         filters={filters}
         onChange={setFilters}
         categories={(categories.data ?? []).map((c) => ({ id: c.id, name: c.name }))}
+      />
+
+      <AlertPreviewSheet
+        alert={previewAlert}
+        onClose={() => setPreviewId(null)}
+        onSeeMore={() => {
+          const id = previewId;
+          setPreviewId(null);
+          if (id) router.push(`/alert/${id}`);
+        }}
       />
     </SafeAreaView>
   );

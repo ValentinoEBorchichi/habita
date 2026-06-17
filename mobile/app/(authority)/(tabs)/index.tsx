@@ -57,15 +57,18 @@ export default function AuthorityDashboardScreen() {
   }
 
   const s = stats.data;
+  const urgentCount = data.filter(
+    (a) => a.dangerLevel === 'High' && (a.status === 'Pending' || a.status === 'InProgress'),
+  ).length;
   const isEmpty = (s?.totalActive ?? 0) === 0 && urgent.length === 0;
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.bg }]} edges={['top']}>
       <ScrollView contentContainerStyle={{ padding: spacing.md, gap: spacing.md }}>
         <View>
-          <Typography variant="h1">Panel</Typography>
+          <Typography variant="h1">Hola, {user?.displayName ?? 'autoridad'}</Typography>
           <Typography variant="body" color="secondary">
-            {user?.displayName} · Resumen del día
+            Resumen del día
           </Typography>
         </View>
 
@@ -76,7 +79,7 @@ export default function AuthorityDashboardScreen() {
             <StatCard label="Activas" value={s?.totalActive ?? 0} icon="alerts" />
           </View>
           <View style={styles.statCol}>
-            <StatCard label="Pendientes" value={s?.pending ?? 0} icon="time" />
+            <StatCard label="Urgentes" value={urgentCount} icon="warning" valueColor={colors.severityHigh} />
           </View>
           <View style={styles.statCol}>
             <StatCard label="Resueltas hoy" value={s?.resolvedToday ?? 0} icon="resolved" trend="+ hoy" trendDirection="up" />

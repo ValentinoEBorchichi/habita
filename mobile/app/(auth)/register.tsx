@@ -7,6 +7,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/Button';
 import { ControlledTextField } from '@/components/ui/ControlledTextField';
+import { Icon } from '@/components/ui/Icon';
+import { Typography } from '@/components/ui/Typography';
 import { useAuth } from '@/features/auth/AuthProvider';
 import {
   registerStep1Schema,
@@ -33,6 +35,9 @@ export default function RegisterScreen() {
     resolver: zodResolver(registerStep2Schema),
     defaultValues: { displayName: '', zone: '' },
   });
+
+  // Live password rules (B3): ✓ 8+ caracteres · ○ 1 número.
+  const password = step1.watch('password') ?? '';
 
   const onStep1 = step1.handleSubmit((values) => {
     setCredentials(values);
@@ -87,6 +92,10 @@ export default function RegisterScreen() {
                 placeholder="Mínimo 8 caracteres"
                 type="password"
               />
+              <View style={styles.rules}>
+                <PasswordRule met={password.length >= 8} label="8+ caracteres" />
+                <PasswordRule met={/\d/.test(password)} label="1 número" />
+              </View>
               <ControlledTextField
                 control={step1.control}
                 name="confirmPassword"
@@ -131,6 +140,22 @@ export default function RegisterScreen() {
   );
 }
 
+function PasswordRule({ met, label }: { met: boolean; label: string }) {
+  const { colors } = useTheme();
+  return (
+    <View style={styles.rule}>
+      {met ? (
+        <Icon name="confirm" size={14} color={colors.success} />
+      ) : (
+        <View style={[styles.ruleDot, { borderColor: colors.textDisabled }]} />
+      )}
+      <Typography variant="caption" colorValue={met ? colors.success : colors.textSecondary}>
+        {label}
+      </Typography>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   flex: { flex: 1 },
@@ -139,4 +164,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 28, fontWeight: '700' },
   notice: { fontSize: 13, fontWeight: '500' },
   link: { fontSize: 14, fontWeight: '600', textAlign: 'center', marginTop: 8 },
+  rules: { flexDirection: 'row', gap: 16, marginTop: -4 },
+  rule: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  ruleDot: { width: 14, height: 14, borderRadius: 7, borderWidth: 1.5 },
 });

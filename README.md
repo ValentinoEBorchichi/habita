@@ -149,6 +149,11 @@ app/
   permiso de **GPS** real (`expo-location`) y muestra el banner cuando no está.
 - **Deep links:** `habita://alert/{id}` → detalle ciudadano ·
   `habita://authority/alert/{id}` → detalle operativo (autoridad).
+- **Reputación (F14):** `features/profile/reputation.ts` resuelve el nivel
+  (Nuevo/Vecino activo/Confiable/Referente) por umbral de puntos; se ve en el
+  Perfil (badge + progreso) y en el reporter del detalle de alerta.
+- **Perfil:** Editar (nombre/zona/foto) y **Configuración** separadas (G2/G4); la
+  Configuración tiene el slider de radio de avisos (100 m–5 km) + tipos de fauna.
 
 > **Backend de alertas/stats pendiente (Fase 4+):** `AlertsController` y
 > `StatsController` de `agt.md §11` todavía no existen. Mientras tanto, los

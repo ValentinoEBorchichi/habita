@@ -14,10 +14,12 @@ export interface StatCardProps {
   /** Optional delta caption, e.g. "+12% esta semana". */
   trend?: string;
   trendDirection?: 'up' | 'down' | 'flat';
+  /** Override the value color (e.g. severity red for "Urgentes"). */
+  valueColor?: string;
 }
 
 /** Authority dashboard KPI tile (Foundations §8 · Statistic Card). */
-export function StatCard({ label, value, icon, trend, trendDirection = 'flat' }: StatCardProps) {
+export function StatCard({ label, value, icon, trend, trendDirection = 'flat', valueColor }: StatCardProps) {
   const { colors } = useTheme();
 
   const trendColor =
@@ -35,7 +37,9 @@ export function StatCard({ label, value, icon, trend, trendDirection = 'flat' }:
         </Typography>
         {icon ? <Icon name={icon} size={18} color={colors.primary500} /> : null}
       </View>
-      <Typography variant="h1">{String(value)}</Typography>
+      <Typography variant="h1" colorValue={valueColor}>
+        {String(value)}
+      </Typography>
       {trend ? (
         <Typography variant="caption" colorValue={trendColor}>
           {trend}

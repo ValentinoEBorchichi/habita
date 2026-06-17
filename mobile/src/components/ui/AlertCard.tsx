@@ -71,8 +71,11 @@ export function AlertCard({
   return (
     <Card
       onPress={onPress}
+      accessibilityLabel={state === 'propia' ? 'Tu reporte' : undefined}
       style={[
         state === 'reciente' && { borderColor: colors.primary500, borderWidth: 1.5 },
+        // Own alert: left-border accent (mockup F2) instead of a "Tuya" tag.
+        state === 'propia' && { borderLeftColor: colors.primary500, borderLeftWidth: 4 },
         isResolved && { opacity: 0.7 },
       ]}
     >
@@ -104,13 +107,6 @@ export function AlertCard({
             </Typography>
             {state === 'reciente' ? (
               <View style={[styles.pulseDot, { backgroundColor: colors.primary500 }]} />
-            ) : null}
-            {state === 'propia' ? (
-              <View style={[styles.ownTag, { backgroundColor: colors.secondary100 }]}>
-                <Typography variant="label" colorValue={colors.secondary}>
-                  Tuya
-                </Typography>
-              </View>
             ) : null}
           </View>
 
@@ -173,7 +169,6 @@ const styles = StyleSheet.create({
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   title: { flexShrink: 1 },
   pulseDot: { width: 8, height: 8, borderRadius: 4 },
-  ownTag: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: 999 },
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   metaRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 2 },
   metaItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
