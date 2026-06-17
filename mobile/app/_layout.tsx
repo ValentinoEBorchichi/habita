@@ -8,7 +8,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ToastProvider } from '@/components/ui';
 import { AuthProvider, useAuth } from '@/features/auth/AuthProvider';
-import { loadOnboardingSeen, onboardingSeenSync } from '@/features/onboarding/storage';
+import { loadOnboardingSeen } from '@/features/onboarding/storage';
 import { queryClient } from '@/lib/queryClient';
 import { useAppFonts } from '@/theme/fonts';
 import { ThemeProvider } from '@/theme/ThemeProvider';
@@ -59,21 +59,21 @@ function RootNavigator() {
   }, []);
 
   useEffect(() => {
-    if (isLoading || !role || !bootChecked) return;
+    if (isLoading || !bootChecked) return;
 
     const current = segments[0];
     // Dev-only design-system preview; never auto-redirect away from it.
     if (current === 'kitchen-sink') return;
-    // Onboarding screen drives its own completion → /(citizen).
-    if (current === 'onboarding') return;
-    // Guests may navigate into the auth screens to sign in or register.
-    if (role === 'anonymous' && current === '(auth)') return;
 
-    // First launch (guest, onboarding unseen) → intro slides (§3.1).
-    if (role === 'anonymous' && !onboardingSeenSync()) {
-      router.replace('/onboarding');
+    // No session → entry flow. The user decides at onboarding A4 ("Reportar sin
+    // cuenta" / "Crear cuenta"); auth screens are reachable from there too.
+    if (!role) {
+      if (current !== 'onboarding' && current !== '(auth)') router.replace('/onboarding');
       return;
     }
+
+    // Authenticated/guest: never show onboarding. Guests may still open (auth).
+    if (role === 'anonymous' && current === '(auth)') return;
 
     const targetGroup = role === 'authority' ? '(authority)' : '(citizen)';
     if (current !== targetGroup) {

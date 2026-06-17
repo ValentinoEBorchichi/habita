@@ -84,10 +84,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const signOut = useCallback(async () => {
+    // No auto-guest: a signed-out user returns to the entry decision (A4).
     await clearTokens();
     setUser(null);
-    await signInAsGuest();
-  }, [signInAsGuest]);
+  }, []);
 
   const refreshToken = useCallback(async (): Promise<boolean> => {
     const stored = await getRefreshToken();
@@ -102,37 +102,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [loadProfile]);
 
-  // Fall back to a guest session whenever a refresh ultimately fails.
+  // When a refresh ultimately fails, drop the session. The root navigator then
+  // routes back to the entry decision (A4) — no automatic guest fallback.
   useEffect(() => {
-    setOnAuthFailure(() => {
-      setUser(null);
-      // Swallow rejections (e.g. backend unreachable) so this never becomes an
-      // uncaught promise; the retry screen handles recovery.
-      void signInAsGuest().catch(() => undefined);
-    });
+    setOnAuthFailure(() => setUser(null));
     return () => setOnAuthFailure(null);
-  }, [signInAsGuest]);
+  }, []);
 
-  // Bootstrap: restore the session or open a guest one (App task #2).
+  // Bootstrap: only RESTORE an existing session. The guest session is opened
+  // explicitly from onboarding A4 ("Reportar sin cuenta"), never automatically.
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
         const token = await getAccessToken();
-        if (token) {
-          try {
-            await loadProfile();
-          } catch {
-            // Access token rejected and refresh failed → start a guest session.
-            if (!cancelled) await signInAsGuest();
-          }
-        } else {
-          await signInAsGuest();
-        }
+        // With a stored token, load the profile; on failure (expired/network)
+        // stay unauthenticated → onboarding decision.
+        if (token) await loadProfile();
       } catch {
-        // Backend unreachable / network error: stay unauthenticated. The landing
-        // screen shows a "reintentar" action instead of crashing with an
-        // uncaught promise rejection.
+        // No usable session; the entry flow (onboarding) takes over.
       } finally {
         if (!cancelled) setIsLoading(false);
       }
@@ -140,7 +128,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [loadProfile, signInAsGuest]);
+  }, [loadProfile]);
 
   const role = user ? toRole(user.role) : null;
 

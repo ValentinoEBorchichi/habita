@@ -28,9 +28,6 @@ export default function CitizenProfileScreen() {
             actionLabel="Crear cuenta"
             onAction={() => router.push('/(auth)/register')}
           />
-          <View style={{ paddingHorizontal: spacing.xl, marginTop: spacing.sm }}>
-            <Button title="Ya tengo cuenta" variant="tertiary" onPress={() => router.push('/(auth)/login')} />
-          </View>
         </View>
       </SafeAreaView>
     );
