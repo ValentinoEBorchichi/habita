@@ -81,7 +81,7 @@ export const alertsService = {
 function filterMock(filters: AlertFilters): AlertListItemDto[] {
   return MOCK_ALERTS.filter((a) => {
     if (filters.categoryId && a.categoryId !== filters.categoryId) return false;
-    if (filters.level && a.dangerLevel !== filters.level) return false;
+    if (filters.priority && a.priority !== filters.priority) return false;
     if (filters.status && a.status !== filters.status) return false;
     return true;
   });

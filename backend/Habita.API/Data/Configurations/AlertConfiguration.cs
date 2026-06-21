@@ -11,7 +11,7 @@ public class AlertConfiguration : IEntityTypeConfiguration<Alert>
         builder.ToTable("Alerts");
         builder.HasKey(a => a.Id);
 
-        builder.Property(a => a.DangerLevel).HasConversion<string>().HasMaxLength(16);
+        builder.Property(a => a.Priority).HasConversion<string>().HasMaxLength(16);
         builder.Property(a => a.Status).HasConversion<string>().HasMaxLength(16);
         builder.Property(a => a.Address).IsRequired().HasMaxLength(300);
         builder.Property(a => a.Description).HasMaxLength(1000);

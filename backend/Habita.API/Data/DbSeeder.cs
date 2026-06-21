@@ -42,7 +42,7 @@ public static class DbSeeder
                 new Alert
                 {
                     Id = Guid.NewGuid(), ReporterId = citizen.Id, CategoryId = 4,
-                    DangerLevel = DangerLevel.High, Status = AlertStatus.Verified,
+                    Priority = Priority.High, Status = AlertStatus.Verified,
                     Latitude = -27.4512, Longitude = -58.9866,
                     Address = "Av. 9 de Julio 1200, Resistencia",
                     Description = "Serpiente grande cerca de la plaza central.",
@@ -51,7 +51,7 @@ public static class DbSeeder
                 new Alert
                 {
                     Id = Guid.NewGuid(), ReporterId = citizen.Id, CategoryId = 2,
-                    DangerLevel = DangerLevel.Medium, Status = AlertStatus.Pending,
+                    Priority = Priority.Medium, Status = AlertStatus.Pending,
                     Latitude = -27.4602, Longitude = -58.9750,
                     Address = "Barrio Güiraldes, Resistencia",
                     Description = "Mono carayá entre los árboles de la vereda.",
@@ -60,7 +60,7 @@ public static class DbSeeder
                 new Alert
                 {
                     Id = Guid.NewGuid(), ReporterId = citizen.Id, CategoryId = 3,
-                    DangerLevel = DangerLevel.Low, Status = AlertStatus.InProgress,
+                    Priority = Priority.Low, Status = AlertStatus.InProgress,
                     Latitude = -27.4400, Longitude = -58.9900,
                     Address = "Costanera, Resistencia",
                     Description = "Carpincho cruzando la calle hacia el río.",

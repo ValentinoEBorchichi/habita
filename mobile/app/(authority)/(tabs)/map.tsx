@@ -28,7 +28,7 @@ export default function AuthorityMapScreen() {
 
   const markers: MapMarkerPoint[] = data.slice(0, SPREAD.length).map((a, i) => ({
     id: a.id,
-    level: toSeverity(a.dangerLevel),
+    level: toSeverity(a.priority),
     x: SPREAD[i].x,
     y: SPREAD[i].y,
     onPress: () => router.push(`/authority/alert/${a.id}`),

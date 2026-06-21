@@ -42,11 +42,6 @@ namespace Habita.API.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("DangerLevel")
-                        .IsRequired()
-                        .HasMaxLength(16)
-                        .HasColumnType("character varying(16)");
-
                     b.Property<string>("Description")
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
@@ -66,6 +61,11 @@ namespace Habita.API.Migrations
                     b.Property<string>("PhotoUrl")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
+
+                    b.Property<string>("Priority")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
 
                     b.Property<string>("ReporterId")
                         .IsRequired()
@@ -231,29 +231,119 @@ namespace Habita.API.Migrations
                     b.HasData(
                         new
                         {
+                            Id = 7,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 10,
+                            IconKey = "dog",
+                            IsActive = true,
+                            Name = "Perro",
+                            Slug = "perro"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 11,
+                            IconKey = "cat",
+                            IsActive = true,
+                            Name = "Gato",
+                            Slug = "gato"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 12,
+                            IconKey = "rabbit",
+                            IsActive = true,
+                            Name = "Conejo",
+                            Slug = "conejo"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 13,
+                            IconKey = "egg",
+                            IsActive = true,
+                            Name = "Gallina",
+                            Slug = "gallina"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 14,
+                            IconKey = "bird",
+                            IsActive = true,
+                            Name = "Pájaro doméstico",
+                            Slug = "pajaro-domestico"
+                        },
+                        new
+                        {
+                            Id = 12,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 20,
+                            IconKey = "paw-print",
+                            IsActive = true,
+                            Name = "Caballo",
+                            Slug = "caballo"
+                        },
+                        new
+                        {
+                            Id = 13,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 21,
+                            IconKey = "milk",
+                            IsActive = true,
+                            Name = "Vaca",
+                            Slug = "vaca"
+                        },
+                        new
+                        {
+                            Id = 14,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 22,
+                            IconKey = "piggy-bank",
+                            IsActive = true,
+                            Name = "Chancho",
+                            Slug = "chancho"
+                        },
+                        new
+                        {
+                            Id = 15,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 23,
+                            IconKey = "paw-print",
+                            IsActive = true,
+                            Name = "Cabra",
+                            Slug = "cabra"
+                        },
+                        new
+                        {
+                            Id = 16,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 24,
+                            IconKey = "paw-print",
+                            IsActive = true,
+                            Name = "Oveja",
+                            Slug = "oveja"
+                        },
+                        new
+                        {
                             Id = 1,
                             CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            DisplayOrder = 1,
-                            IconKey = "turtle",
+                            DisplayOrder = 30,
+                            IconKey = "fish",
                             IsActive = true,
                             Name = "Yacaré",
                             Slug = "yacare"
                         },
                         new
                         {
-                            Id = 2,
-                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            DisplayOrder = 2,
-                            IconKey = "squirrel",
-                            IsActive = true,
-                            Name = "Mono carayá",
-                            Slug = "mono-caraya"
-                        },
-                        new
-                        {
                             Id = 3,
                             CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            DisplayOrder = 3,
+                            DisplayOrder = 31,
                             IconKey = "rat",
                             IsActive = true,
                             Name = "Carpincho",
@@ -261,9 +351,19 @@ namespace Habita.API.Migrations
                         },
                         new
                         {
+                            Id = 2,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 32,
+                            IconKey = "squirrel",
+                            IsActive = true,
+                            Name = "Mono carayá",
+                            Slug = "mono-caraya"
+                        },
+                        new
+                        {
                             Id = 4,
                             CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            DisplayOrder = 4,
+                            DisplayOrder = 33,
                             IconKey = "worm",
                             IsActive = true,
                             Name = "Serpiente",
@@ -271,19 +371,89 @@ namespace Habita.API.Migrations
                         },
                         new
                         {
+                            Id = 17,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 34,
+                            IconKey = "paw-print",
+                            IsActive = true,
+                            Name = "Lagarto (overo)",
+                            Slug = "lagarto"
+                        },
+                        new
+                        {
+                            Id = 18,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 35,
+                            IconKey = "paw-print",
+                            IsActive = true,
+                            Name = "Zorro",
+                            Slug = "zorro"
+                        },
+                        new
+                        {
+                            Id = 19,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 36,
+                            IconKey = "mouse",
+                            IsActive = true,
+                            Name = "Comadreja",
+                            Slug = "comadreja"
+                        },
+                        new
+                        {
                             Id = 5,
                             CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            DisplayOrder = 5,
-                            IconKey = "bird",
+                            DisplayOrder = 37,
+                            IconKey = "feather",
                             IsActive = true,
-                            Name = "Ave",
-                            Slug = "ave"
+                            Name = "Ave silvestre",
+                            Slug = "ave-silvestre"
+                        },
+                        new
+                        {
+                            Id = 20,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 38,
+                            IconKey = "turtle",
+                            IsActive = true,
+                            Name = "Tortuga",
+                            Slug = "tortuga"
+                        },
+                        new
+                        {
+                            Id = 21,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 39,
+                            IconKey = "paw-print",
+                            IsActive = true,
+                            Name = "Murciélago",
+                            Slug = "murcielago"
+                        },
+                        new
+                        {
+                            Id = 22,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 40,
+                            IconKey = "bug",
+                            IsActive = true,
+                            Name = "Insecto",
+                            Slug = "insecto"
+                        },
+                        new
+                        {
+                            Id = 23,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 41,
+                            IconKey = "bug",
+                            IsActive = true,
+                            Name = "Alacrán",
+                            Slug = "alacran"
                         },
                         new
                         {
                             Id = 6,
                             CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            DisplayOrder = 6,
+                            DisplayOrder = 90,
                             IconKey = "paw-print",
                             IsActive = true,
                             Name = "Otro",

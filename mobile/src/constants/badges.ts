@@ -1,6 +1,6 @@
 import type { IconKey } from './icons';
 
-/** Danger levels (mirrors backend DangerLevel: Low/Medium/High). */
+/** Priority levels (mirrors backend Priority: Low/Medium/High). Same traffic-light. */
 export type SeverityLevel = 'low' | 'med' | 'high';
 
 /** Alert lifecycle (UI labels in voseo; maps to backend AlertStatus). */

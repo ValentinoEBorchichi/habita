@@ -16,7 +16,7 @@ public class Alert
     public int? OrganizationId { get; set; }
     public Organization? Organization { get; set; }
 
-    public DangerLevel DangerLevel { get; set; }
+    public Priority Priority { get; set; }
     public AlertStatus Status { get; set; } = AlertStatus.Pending;
 
     public double Latitude { get; set; }

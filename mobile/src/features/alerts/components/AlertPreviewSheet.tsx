@@ -38,7 +38,7 @@ export function AlertPreviewSheet({ alert, onClose, onSeeMore }: AlertPreviewShe
             <View style={{ flex: 1, gap: 6 }}>
               <Typography variant="h3">{alert.categoryName}</Typography>
               <View style={styles.badges}>
-                <SeverityBadge level={toSeverity(alert.dangerLevel)} size="sm" />
+                <SeverityBadge level={toSeverity(alert.priority)} size="sm" />
                 <StatusBadge status={toStatusKey(alert.status)} size="sm" />
               </View>
               <View style={styles.meta}>

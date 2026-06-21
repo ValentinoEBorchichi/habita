@@ -16,7 +16,7 @@ export function AlertListItem({ alert, mode, onPress }: AlertListItemProps) {
       mode={mode}
       category={alert.categoryName}
       categoryIconKey={alert.categoryIconKey}
-      level={toSeverity(alert.dangerLevel)}
+      level={toSeverity(alert.priority)}
       status={toStatusKey(alert.status)}
       timeAgo={timeAgo(alert.createdAt)}
       distance={formatDistance(alert.distanceMeters)}

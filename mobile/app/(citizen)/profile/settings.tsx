@@ -92,10 +92,10 @@ function SettingsForm({ initial }: { initial: UserMe }) {
         </Card>
       </View>
 
-      {/* Tipos de fauna a notificar */}
+      {/* Tipos de animal a notificar */}
       <View style={{ gap: spacing.sm }}>
         <Typography variant="label" color="secondary">
-          Tipos de fauna a notificar
+          Tipos de animal a notificar
         </Typography>
         <Card>
           <View style={{ gap: spacing.sm }}>

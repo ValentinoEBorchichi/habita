@@ -146,7 +146,7 @@ export function AlertDetailView({ id, variant, mode = 'registered' }: AlertDetai
         )}
 
         <View style={styles.badges}>
-          <SeverityBadge level={toSeverity(alert.dangerLevel)} />
+          <SeverityBadge level={toSeverity(alert.priority)} />
           <StatusBadge status={toStatusKey(alert.status)} />
         </View>
 

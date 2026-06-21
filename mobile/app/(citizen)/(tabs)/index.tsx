@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { MapPlaceholder, type MapMarkerPoint } from '@/components/screens';
@@ -20,9 +20,10 @@ import { AlertPreviewSheet } from '@/features/alerts/components/AlertPreviewShee
 import { useAlerts } from '@/features/alerts/hooks/useAlerts';
 import { toSeverity } from '@/features/alerts/mappers';
 import { useCategories } from '@/features/categories/hooks/useCategories';
+import { filterCategories, groupCategories } from '@/features/categories/groups';
 import { useUserLocation } from '@/features/map/hooks/useUserLocation';
 import { isNetworkError } from '@/lib/network';
-import type { AlertFilters, DangerLevel } from '@/types/api';
+import type { AlertFilters, CategoryDto, Priority } from '@/types/api';
 import { useTheme } from '@/theme/ThemeProvider';
 
 // Deterministic spread of markers over the placeholder canvas.
@@ -34,10 +35,10 @@ const SPREAD: { x: number; y: number }[] = [
   { x: 0.2, y: 0.6 },
 ];
 
-const LEVELS: { key: DangerLevel; label: string }[] = [
-  { key: 'High', label: 'Alto' },
-  { key: 'Medium', label: 'Medio' },
-  { key: 'Low', label: 'Bajo' },
+const LEVELS: { key: Priority; label: string }[] = [
+  { key: 'High', label: 'Alta' },
+  { key: 'Medium', label: 'Media' },
+  { key: 'Low', label: 'Baja' },
 ];
 
 export default function CitizenMapScreen() {
@@ -59,12 +60,12 @@ export default function CitizenMapScreen() {
 
   const data = alerts.data ?? [];
   const offline = alerts.isError && isNetworkError(alerts.error) && data.length > 0;
-  const activeFilters = (filters.categoryId ? 1 : 0) + (filters.level ? 1 : 0) + (filters.status ? 1 : 0);
+  const activeFilters = (filters.categoryId ? 1 : 0) + (filters.priority ? 1 : 0) + (filters.status ? 1 : 0);
 
   // Tap a marker → preview sheet (C8); "Ver más" opens the full detail.
   const markers: MapMarkerPoint[] = data.slice(0, SPREAD.length).map((a, i) => ({
     id: a.id,
-    level: toSeverity(a.dangerLevel) as SeverityLevel,
+    level: toSeverity(a.priority) as SeverityLevel,
     x: SPREAD[i].x,
     y: SPREAD[i].y,
     onPress: () => setPreviewId(a.id),
@@ -143,7 +144,7 @@ export default function CitizenMapScreen() {
         onClose={() => setFiltersOpen(false)}
         filters={filters}
         onChange={setFilters}
-        categories={(categories.data ?? []).map((c) => ({ id: c.id, name: c.name }))}
+        categories={categories.data ?? []}
       />
 
       <AlertPreviewSheet
@@ -175,35 +176,50 @@ function FiltersSheet({
   onClose: () => void;
   filters: AlertFilters;
   onChange: (f: AlertFilters) => void;
-  categories: { id: number; name: string }[];
+  categories: CategoryDto[];
 }) {
   const { spacing } = useTheme();
+  const [query, setQuery] = useState('');
 
   const set = (patch: Partial<AlertFilters>) => onChange({ ...filters, ...patch });
+  // Closed list from GET /api/categories, grouped by DisplayOrder + quick search.
+  const groups = useMemo(() => groupCategories(filterCategories(categories, query)), [categories, query]);
 
   return (
-    <BottomSheet visible={visible} onClose={onClose} title="Filtros" heightRatio={0.7}>
-      <View style={{ gap: spacing.md, paddingTop: spacing.sm }}>
-        <Typography variant="bodyMed">Categoría de fauna</Typography>
-        <View style={styles.chips}>
-          {categories.map((c) => (
-            <FilterChip
-              key={c.id}
-              label={c.name}
-              selected={filters.categoryId === c.id}
-              onPress={() => set({ categoryId: filters.categoryId === c.id ? undefined : c.id })}
-            />
-          ))}
-        </View>
+    <BottomSheet visible={visible} onClose={onClose} title="Filtros" heightRatio={0.85}>
+      <ScrollView
+        contentContainerStyle={{ gap: spacing.md, paddingTop: spacing.sm, paddingBottom: spacing.md }}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        <Typography variant="bodyMed">Animal</Typography>
+        <SearchBar placeholder="Buscar animal" value={query} onChangeText={setQuery} />
+        {groups.map((g) => (
+          <View key={g.key} style={{ gap: 4 }}>
+            <Typography variant="caption" color="secondary">
+              {g.label}
+            </Typography>
+            <View style={styles.chips}>
+              {g.categories.map((c) => (
+                <FilterChip
+                  key={c.id}
+                  label={c.name}
+                  selected={filters.categoryId === c.id}
+                  onPress={() => set({ categoryId: filters.categoryId === c.id ? undefined : c.id })}
+                />
+              ))}
+            </View>
+          </View>
+        ))}
 
-        <Typography variant="bodyMed">Nivel de peligro</Typography>
+        <Typography variant="bodyMed">Nivel de prioridad</Typography>
         <View style={styles.chips}>
           {LEVELS.map((l) => (
             <FilterChip
               key={l.key}
               label={l.label}
-              selected={filters.level === l.key}
-              onPress={() => set({ level: filters.level === l.key ? undefined : l.key })}
+              selected={filters.priority === l.key}
+              onPress={() => set({ priority: filters.priority === l.key ? undefined : l.key })}
             />
           ))}
         </View>
@@ -219,14 +235,22 @@ function FiltersSheet({
             />
           ))}
         </View>
+      </ScrollView>
 
-        <View style={{ flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm }}>
-          <View style={{ flex: 1 }}>
-            <Button title="Limpiar" variant="tertiary" onPress={() => onChange({})} fullWidth />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Button title="Aplicar" onPress={onClose} fullWidth />
-          </View>
+      <View style={{ flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm }}>
+        <View style={{ flex: 1 }}>
+          <Button
+            title="Limpiar"
+            variant="tertiary"
+            onPress={() => {
+              onChange({});
+              setQuery('');
+            }}
+            fullWidth
+          />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Button title="Aplicar" onPress={onClose} fullWidth />
         </View>
       </View>
     </BottomSheet>

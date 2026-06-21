@@ -44,8 +44,8 @@ export interface ProblemDetails {
 
 // --- Domain enums (mirror backend §7) ----------------------------------------
 
-/** Backend DangerLevel. UI maps to SeverityLevel (low/med/high). */
-export type DangerLevel = 'Low' | 'Medium' | 'High';
+/** Backend Priority (ex-DangerLevel · Camino A). UI maps to SeverityLevel (low/med/high). */
+export type Priority = 'Low' | 'Medium' | 'High';
 
 /** Backend AlertStatus. UI maps to AlertStatusKey. */
 export type AlertStatus = 'Pending' | 'Verified' | 'False' | 'InProgress' | 'Resolved';
@@ -70,7 +70,7 @@ export interface AlertListItemDto {
   categoryId: number;
   categoryName: string;
   categoryIconKey: string;
-  dangerLevel: DangerLevel;
+  priority: Priority;
   status: AlertStatus;
   latitude: number;
   longitude: number;
@@ -102,7 +102,7 @@ export interface AlertFilters {
   lng?: number;
   radius?: number;
   categoryId?: number;
-  level?: DangerLevel;
+  priority?: Priority;
   status?: AlertStatus;
 }
 

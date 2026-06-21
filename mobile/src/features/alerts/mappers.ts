@@ -1,8 +1,8 @@
 import type { AlertStatusKey, SeverityLevel } from '@/constants/badges';
-import type { AlertDetailDto, AlertListItemDto, AlertStatus, DangerLevel } from '@/types/api';
+import type { AlertDetailDto, AlertListItemDto, AlertStatus, Priority } from '@/types/api';
 
-/** Backend DangerLevel → UI severity level. */
-export function toSeverity(level: DangerLevel): SeverityLevel {
+/** Backend Priority → UI severity level (same traffic-light). */
+export function toSeverity(level: Priority): SeverityLevel {
   switch (level) {
     case 'Low':
       return 'low';
@@ -64,9 +64,9 @@ export function formatDistance(meters: number | null | undefined): string | unde
   return `${(meters / 1000).toFixed(1).replace('.', ',')} km`;
 }
 
-/** Sort key for the authority list: higher danger + newer first. */
+/** Sort key for the authority list: higher priority + newer first. */
 export function urgencyScore(a: AlertListItemDto | AlertDetailDto): number {
-  const levelWeight = a.dangerLevel === 'High' ? 3 : a.dangerLevel === 'Medium' ? 2 : 1;
+  const levelWeight = a.priority === 'High' ? 3 : a.priority === 'Medium' ? 2 : 1;
   const statusWeight = a.status === 'Pending' ? 2 : a.status === 'InProgress' ? 1 : 0;
   return levelWeight * 10 + statusWeight;
 }

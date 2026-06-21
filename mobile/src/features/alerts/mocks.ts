@@ -14,14 +14,25 @@ import type {
 
 const minutesAgo = (m: number) => new Date(Date.now() - m * 60_000).toISOString();
 
-/** Fallback category list (real source is GET /api/categories, seeded ×6). */
+/**
+ * Fallback category list (real source is GET /api/categories). Mirrors a slice of
+ * the Camino A seed across the 4 DisplayOrder groups so the grouped selector works
+ * even on the dev fallback.
+ */
 export const MOCK_CATEGORIES: CategoryDto[] = [
-  { id: 1, name: 'Yacaré', slug: 'yacare', iconKey: 'paw-print', displayOrder: 1 },
-  { id: 2, name: 'Tortuga', slug: 'tortuga', iconKey: 'turtle', displayOrder: 2 },
-  { id: 3, name: 'Ave', slug: 'ave', iconKey: 'bird', displayOrder: 3 },
-  { id: 4, name: 'Roedor', slug: 'roedor', iconKey: 'rat', displayOrder: 4 },
-  { id: 5, name: 'Serpiente', slug: 'serpiente', iconKey: 'worm', displayOrder: 5 },
-  { id: 6, name: 'Comadreja', slug: 'comadreja', iconKey: 'squirrel', displayOrder: 6 },
+  // mascotas (10s)
+  { id: 7, name: 'Perro', slug: 'perro', iconKey: 'dog', displayOrder: 10 },
+  { id: 8, name: 'Gato', slug: 'gato', iconKey: 'cat', displayOrder: 11 },
+  // granja / ruta (20s)
+  { id: 12, name: 'Caballo', slug: 'caballo', iconKey: 'paw-print', displayOrder: 20 },
+  { id: 13, name: 'Vaca', slug: 'vaca', iconKey: 'milk', displayOrder: 21 },
+  // silvestres (30s-40s)
+  { id: 1, name: 'Yacaré', slug: 'yacare', iconKey: 'fish', displayOrder: 30 },
+  { id: 4, name: 'Serpiente', slug: 'serpiente', iconKey: 'worm', displayOrder: 33 },
+  { id: 5, name: 'Ave silvestre', slug: 'ave-silvestre', iconKey: 'feather', displayOrder: 37 },
+  { id: 20, name: 'Tortuga', slug: 'tortuga', iconKey: 'turtle', displayOrder: 38 },
+  // otro (90)
+  { id: 6, name: 'Otro', slug: 'otro', iconKey: 'paw-print', displayOrder: 90 },
 ];
 
 export const MOCK_ALERTS: AlertListItemDto[] = [
@@ -30,7 +41,7 @@ export const MOCK_ALERTS: AlertListItemDto[] = [
     categoryId: 1,
     categoryName: 'Yacaré',
     categoryIconKey: 'paw-print',
-    dangerLevel: 'High',
+    priority: 'High',
     status: 'Pending',
     latitude: -27.4512,
     longitude: -58.9866,
@@ -50,7 +61,7 @@ export const MOCK_ALERTS: AlertListItemDto[] = [
     categoryId: 5,
     categoryName: 'Serpiente',
     categoryIconKey: 'worm',
-    dangerLevel: 'Medium',
+    priority: 'Medium',
     status: 'Verified',
     latitude: -27.4601,
     longitude: -58.9842,
@@ -70,7 +81,7 @@ export const MOCK_ALERTS: AlertListItemDto[] = [
     categoryId: 3,
     categoryName: 'Ave',
     categoryIconKey: 'bird',
-    dangerLevel: 'Low',
+    priority: 'Low',
     status: 'InProgress',
     latitude: -27.4555,
     longitude: -58.9901,
@@ -90,7 +101,7 @@ export const MOCK_ALERTS: AlertListItemDto[] = [
     categoryId: 2,
     categoryName: 'Tortuga',
     categoryIconKey: 'turtle',
-    dangerLevel: 'Low',
+    priority: 'Low',
     status: 'Resolved',
     latitude: -27.4489,
     longitude: -58.9799,

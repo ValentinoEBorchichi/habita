@@ -14,8 +14,9 @@ export interface SeverityBadgeProps {
 }
 
 /**
- * Communicates danger level with color + icon + text together (Foundations §8 /
- * regla: el color nunca va solo). Defaults to all three.
+ * Communicates priority with color + icon + text together (Foundations §8 /
+ * regla: el color nunca va solo). Defaults to all three. Kept the internal name
+ * SeverityBadge; the user-facing concept is "Prioridad" (Camino A).
  */
 export function SeverityBadge({ level, size = 'md', showText = true }: SeverityBadgeProps) {
   const { colors, radius } = useTheme();
@@ -27,7 +28,7 @@ export function SeverityBadge({ level, size = 'md', showText = true }: SeverityB
   return (
     <View
       accessibilityRole="text"
-      accessibilityLabel={`Peligro ${meta.label}`}
+      accessibilityLabel={`Prioridad ${meta.label}`}
       style={[
         styles.badge,
         {

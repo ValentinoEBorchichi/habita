@@ -9,13 +9,13 @@ import { AlertListItem } from '@/features/alerts/components/AlertListItem';
 import { useAlerts } from '@/features/alerts/hooks/useAlerts';
 import { timeAgo, urgencyScore } from '@/features/alerts/mappers';
 import { isNetworkError } from '@/lib/network';
-import type { AlertFilters, DangerLevel } from '@/types/api';
+import type { AlertFilters, Priority } from '@/types/api';
 import { useTheme } from '@/theme/ThemeProvider';
 
-const LEVELS: { key: DangerLevel; label: string }[] = [
-  { key: 'High', label: 'Alto' },
-  { key: 'Medium', label: 'Medio' },
-  { key: 'Low', label: 'Bajo' },
+const LEVELS: { key: Priority; label: string }[] = [
+  { key: 'High', label: 'Alta' },
+  { key: 'Medium', label: 'Media' },
+  { key: 'Low', label: 'Baja' },
 ];
 
 const STATUSES: { value: AlertFilters['status']; label: string }[] = [
@@ -38,7 +38,7 @@ export default function AuthorityAlertsScreen() {
 
   const offline = query.isError && isNetworkError(query.error) && data.length > 0;
   const lastUpdated = query.dataUpdatedAt ? timeAgo(new Date(query.dataUpdatedAt).toISOString()) : undefined;
-  const activeFilters = (filters.level ? 1 : 0) + (filters.status ? 1 : 0);
+  const activeFilters = (filters.priority ? 1 : 0) + (filters.status ? 1 : 0);
 
   const header = (
     <View style={{ gap: spacing.md, marginBottom: spacing.sm }}>
@@ -72,7 +72,7 @@ export default function AuthorityAlertsScreen() {
             <AlertListItem alert={item} mode="authority" onPress={() => router.push(`/authority/alert/${item.id}`)} />
           )}
           ListEmptyComponent={
-            <EmptyState icon="resolved" title="Sin alertas para estos filtros" message="Probá ajustar el nivel o el estado." />
+            <EmptyState icon="resolved" title="Sin alertas para estos filtros" message="Probá ajustar la prioridad o el estado." />
           }
           refreshing={query.isFetching && data.length > 0}
           onRefresh={() => query.refetch()}
@@ -81,14 +81,14 @@ export default function AuthorityAlertsScreen() {
 
       <BottomSheet visible={open} onClose={() => setOpen(false)} title="Filtros" heightRatio={0.6}>
         <View style={{ gap: spacing.md, paddingTop: spacing.sm }}>
-          <Typography variant="bodyMed">Nivel</Typography>
+          <Typography variant="bodyMed">Prioridad</Typography>
           <View style={styles.chips}>
             {LEVELS.map((l) => (
               <FilterChip
                 key={l.key}
                 label={l.label}
-                selected={filters.level === l.key}
-                onPress={() => setFilters((f) => ({ ...f, level: f.level === l.key ? undefined : l.key }))}
+                selected={filters.priority === l.key}
+                onPress={() => setFilters((f) => ({ ...f, priority: f.priority === l.key ? undefined : l.key }))}
               />
             ))}
           </View>

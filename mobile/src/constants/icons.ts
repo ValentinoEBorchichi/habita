@@ -5,22 +5,32 @@ import {
   Bell,
   Bird,
   Bookmark,
+  Bug,
   Camera,
+  Cat,
   Check,
   CheckCircle,
   ChevronLeft,
   ChevronRight,
   Clock,
+  Dog,
   Download,
+  Egg,
+  Feather,
+  Fish,
   Image as ImageIcon,
   Info,
   LayoutDashboard,
   LogOut,
   Map,
   MapPin,
+  Milk,
+  Mouse,
   PawPrint,
   Pencil,
+  PiggyBank,
   Plus,
+  Rabbit,
   Rat,
   Search,
   Settings,
@@ -74,12 +84,26 @@ export const icons = {
   close: X,
   info: Info,
   time: Clock,
-  // categorías de fauna (FaunaCategory.IconKey seed — §7 modelo de datos)
-  turtle: Turtle,
-  squirrel: Squirrel,
-  rat: Rat,
-  worm: Worm,
+  // categorías de animales (FaunaCategory.IconKey seed — §7 / Camino A).
+  // Mascotas
+  dog: Dog,
+  cat: Cat,
+  rabbit: Rabbit,
+  egg: Egg, // Gallina (⚠️ fallback: no hay gallina en Lucide)
   bird: Bird,
+  // Granja / ruta
+  milk: Milk, // Vaca (⚠️ fallback: no hay vaca)
+  'piggy-bank': PiggyBank, // Chancho (⚠️ con forma de cerdo)
+  // Silvestres
+  fish: Fish, // Yacaré (⚠️ fallback: animal de agua)
+  rat: Rat,
+  squirrel: Squirrel, // Mono carayá (⚠️ fallback)
+  worm: Worm, // Serpiente (⚠️ fallback)
+  mouse: Mouse, // Comadreja (⚠️ fallback)
+  feather: Feather, // Ave silvestre (◑)
+  turtle: Turtle,
+  bug: Bug, // Insecto / Alacrán
+  // Genérico / fallback
   'paw-print': PawPrint,
 } as const satisfies Record<string, LucideIcon>;
 

@@ -58,7 +58,7 @@ export default function AuthorityDashboardScreen() {
 
   const s = stats.data;
   const urgentCount = data.filter(
-    (a) => a.dangerLevel === 'High' && (a.status === 'Pending' || a.status === 'InProgress'),
+    (a) => a.priority === 'High' && (a.status === 'Pending' || a.status === 'InProgress'),
   ).length;
   const isEmpty = (s?.totalActive ?? 0) === 0 && urgent.length === 0;
 
