@@ -8,11 +8,11 @@ namespace Habita.API.DTOs.Alerts;
 /// The free-text of the "Otro" category goes into <see cref="Description"/>.
 /// </summary>
 public record CreateAlertRequest(
-    [property: Required] int CategoryId,
-    [property: Required] Priority Priority,
-    [property: Required, Range(-90, 90)] double Latitude,
-    [property: Required, Range(-180, 180)] double Longitude,
-    [property: Required, MaxLength(300)] string Address,
-    [property: MaxLength(1000)] string? Description,
-    [property: MaxLength(500)] string? PhotoUrl,
+    [Required] int CategoryId,
+    [Required] Priority Priority,
+    [Required, Range(-90, 90)] double Latitude,
+    [Required, Range(-180, 180)] double Longitude,
+    [Required, MaxLength(300)] string Address,
+    [MaxLength(1000)] string? Description,
+    [MaxLength(500)] string? PhotoUrl,
     int? OrganizationId);

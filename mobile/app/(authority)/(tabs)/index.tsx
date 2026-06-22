@@ -1,9 +1,10 @@
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { OfflineNotice, ScreenError } from '@/components/screens';
-import { AlertCard, EmptyState, Skeleton, StatCard, Typography } from '@/components/ui';
+import { AlertCard, BottomSheet, Button, EmptyState, Skeleton, StatCard, Typography } from '@/components/ui';
 import { AlertListItem } from '@/features/alerts/components/AlertListItem';
 import { useAlerts } from '@/features/alerts/hooks/useAlerts';
 import { timeAgo, urgencyScore } from '@/features/alerts/mappers';
@@ -15,7 +16,8 @@ import { useTheme } from '@/theme/ThemeProvider';
 export default function AuthorityDashboardScreen() {
   const { colors, spacing } = useTheme();
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
+  const [accountOpen, setAccountOpen] = useState(false);
   const stats = useStatsSummary('week');
   const alerts = useAlerts({});
 
@@ -65,11 +67,19 @@ export default function AuthorityDashboardScreen() {
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.bg }]} edges={['top']}>
       <ScrollView contentContainerStyle={{ padding: spacing.md, gap: spacing.md }}>
-        <View>
-          <Typography variant="h1">Hola, {user?.displayName ?? 'autoridad'}</Typography>
-          <Typography variant="body" color="secondary">
-            Resumen del día
-          </Typography>
+        <View style={styles.header}>
+          <View style={{ flex: 1 }}>
+            <Typography variant="h1">Hola, {user?.displayName ?? 'autoridad'}</Typography>
+            <Typography variant="body" color="secondary">
+              Resumen del día
+            </Typography>
+          </View>
+          <Button
+            variant="icon"
+            icon="settings"
+            onPress={() => setAccountOpen(true)}
+            accessibilityLabel="Cuenta y ajustes"
+          />
         </View>
 
         {offline ? <OfflineNotice lastUpdated={lastSync} /> : null}
@@ -103,12 +113,42 @@ export default function AuthorityDashboardScreen() {
           </View>
         )}
       </ScrollView>
+
+      <BottomSheet
+        visible={accountOpen}
+        onClose={() => setAccountOpen(false)}
+        title="Cuenta"
+        heightRatio={0.34}
+      >
+        <View style={{ gap: spacing.lg }}>
+          <View style={{ gap: spacing.xs }}>
+            <Typography variant="h3">{user?.displayName ?? 'Organismo'}</Typography>
+            {user?.email ? (
+              <Typography variant="body" color="secondary">
+                {user.email}
+              </Typography>
+            ) : null}
+          </View>
+
+          <Button
+            title="Cerrar sesión"
+            variant="destructive"
+            iconLeft="logout"
+            fullWidth
+            onPress={() => {
+              setAccountOpen(false);
+              void signOut();
+            }}
+          />
+        </View>
+      </BottomSheet>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   statsRow: { flexDirection: 'row', gap: 8 },
   statCol: { flex: 1 },
 });

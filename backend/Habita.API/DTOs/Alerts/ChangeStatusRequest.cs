@@ -9,8 +9,8 @@ namespace Habita.API.DTOs.Alerts;
 /// <see cref="Models.AlertStatusLog.InternalNote"/>.
 /// </summary>
 public record ChangeStatusRequest(
-    [property: Required] AlertStatus Status,
-    [property: MaxLength(1000)] string? InternalNote) : IValidatableObject
+    [Required] AlertStatus Status,
+    [MaxLength(1000)] string? InternalNote) : IValidatableObject
 {
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {

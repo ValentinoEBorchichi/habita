@@ -7,7 +7,7 @@ namespace Habita.API.DTOs.Users;
 /// provided ones are updated. Anonymous tokens cannot edit a profile.
 /// </summary>
 public record UpdateUserRequest(
-    [property: MaxLength(80)] string? DisplayName,
-    [property: MaxLength(80)] string? Zone,
-    [property: MaxLength(500)] string? AvatarUrl,
-    [property: Range(100, 5000)] int? NotificationRadiusMeters);
+    [MaxLength(80)] string? DisplayName,
+    [MaxLength(80)] string? Zone,
+    [MaxLength(500)] string? AvatarUrl,
+    [Range(100, 5000)] int? NotificationRadiusMeters);
