@@ -7,7 +7,7 @@ Monorepo con dos proyectos:
 - **`/backend`** — C# ASP.NET Core Web API (.NET 10) + EF Core + PostgreSQL + Identity/JWT + SignalR.
 - **`/mobile`** — React Native + Expo (SDK 56) con expo-router.
 
-La fuente de verdad del proyecto es [`agt.md`](./agt.md).
+
 
 ---
 
