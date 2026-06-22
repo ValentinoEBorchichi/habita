@@ -56,14 +56,19 @@ export function useValidateAlert(id: string) {
   });
 }
 
-/** Citizen: follow / unfollow an alert. */
+/**
+ * Citizen: toggle follow on an alert. Pass the current `isFollowing` so the mutation
+ * knows whether to follow (POST) or unfollow (DELETE).
+ */
 export function useFollowAlert(id: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: () => alertsService.follow(id),
+    mutationFn: (isFollowing: boolean) =>
+      isFollowing ? alertsService.unfollow(id) : alertsService.follow(id),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: alertKeys.detail(id) });
       void qc.invalidateQueries({ queryKey: alertKeys.followed() });
+      void qc.invalidateQueries({ queryKey: alertKeys.all });
     },
   });
 }

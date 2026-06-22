@@ -122,7 +122,7 @@ export function AlertDetailView({ id, variant, mode = 'registered' }: AlertDetai
   };
 
   const onFollow = () => {
-    follow.mutate(undefined, {
+    follow.mutate(alert.isFollowing, {
       onSuccess: () =>
         toast.show({ tone: 'success', message: alert.isFollowing ? 'Dejaste de seguir la alerta.' : 'Siguiendo la alerta.' }),
       onError: () => toast.show({ tone: 'danger', message: 'No se pudo actualizar el seguimiento.' }),
