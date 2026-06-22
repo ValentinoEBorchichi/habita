@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json.Serialization;
 using Habita.API.Configuration;
 using Habita.API.Data;
 using Habita.API.Hubs;
@@ -81,7 +82,11 @@ builder.Services.AddCors(options =>
               .AllowAnyMethod());
 });
 
-builder.Services.AddControllers();
+builder.Services
+    .AddControllers()
+    .AddJsonOptions(options =>
+        // Enums travel as strings ('High', 'Pending', 'Confirm') to match the client contract.
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddSignalR();
 builder.Services.AddOpenApi();
 
@@ -92,8 +97,13 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 // Application services
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<IAlertService, AlertService>();
+builder.Services.AddScoped<IReputationService, ReputationService>();
 builder.Services.AddSingleton<ITokenService, TokenService>();
 builder.Services.AddSingleton<IEmailSender, MockEmailSender>();
+// TODO(Firebase): swap the stub for a real Firebase Admin SDK implementation (§8/§14).
+builder.Services.AddSingleton<IStorageService, FirebaseStorageStub>();
 
 var app = builder.Build();
 

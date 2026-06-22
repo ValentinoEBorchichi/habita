@@ -1,0 +1,45 @@
+using Habita.API.Services;
+
+namespace Habita.Tests;
+
+public class ReputationServiceTests
+{
+    [Fact]
+    public async Task Awards_and_penalties_use_the_section_7_values()
+    {
+        using var fx = new TestDb();
+        var user = fx.AddUser("Vecino", reputation: 100);
+        var sut = new ReputationService(fx.Db);
+
+        await sut.AwardAlertResolvedAsync(user.Id);            // +15
+        await sut.AwardAlertVerifiedAsync(user.Id);            // +10
+        await sut.AwardValidationCastAsync(user.Id);           // +5
+        await sut.PenalizeAlertFalseByCommunityAsync(user.Id); // −3
+        await sut.PenalizeAlertFalseByAuthorityAsync(user.Id); // −5
+
+        Assert.Equal(100 + 15 + 10 + 5 - 3 - 5, fx.ReputationOf(user.Id));
+    }
+
+    [Fact]
+    public async Task Reputation_never_drops_below_zero()
+    {
+        using var fx = new TestDb();
+        var user = fx.AddUser("Vecino", reputation: 2);
+        var sut = new ReputationService(fx.Db);
+
+        await sut.PenalizeAlertFalseByAuthorityAsync(user.Id); // −5 → clamps to 0
+
+        Assert.Equal(0, fx.ReputationOf(user.Id));
+    }
+
+    [Fact]
+    public async Task Unknown_or_null_user_is_a_no_op()
+    {
+        using var fx = new TestDb();
+        var sut = new ReputationService(fx.Db);
+
+        // Must not throw (guest reporters have no DB row).
+        await sut.AwardAlertVerifiedAsync(null);
+        await sut.AwardAlertVerifiedAsync("does-not-exist");
+    }
+}

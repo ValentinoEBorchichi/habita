@@ -22,9 +22,11 @@ public class AlertConfiguration : IEntityTypeConfiguration<Alert>
         builder.HasIndex(a => a.CreatedAt);
         builder.HasIndex(a => a.ReporterId);
 
+        // Optional: guest-created alerts have no reporter row (Fase 5).
         builder.HasOne(a => a.Reporter)
             .WithMany()
             .HasForeignKey(a => a.ReporterId)
+            .IsRequired(false)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(a => a.Category)

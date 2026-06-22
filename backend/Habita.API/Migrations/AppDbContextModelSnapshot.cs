@@ -68,7 +68,6 @@ namespace Habita.API.Migrations
                         .HasColumnType("character varying(16)");
 
                     b.Property<string>("ReporterId")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("Status")
@@ -867,8 +866,7 @@ namespace Habita.API.Migrations
                     b.HasOne("Habita.API.Models.User", "Reporter")
                         .WithMany()
                         .HasForeignKey("ReporterId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Category");
 

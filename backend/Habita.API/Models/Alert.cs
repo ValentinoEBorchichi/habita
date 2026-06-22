@@ -6,8 +6,10 @@ public class Alert
 {
     public Guid Id { get; set; }
 
-    public string ReporterId { get; set; } = string.Empty;
-    public User Reporter { get; set; } = null!;
+    // Nullable: anonymous (guest) reporters have no AspNetUsers row, so their
+    // alerts are stored with a null reporter (Fase 5). Registered reporters always set it.
+    public string? ReporterId { get; set; }
+    public User? Reporter { get; set; }
 
     public int CategoryId { get; set; }
     public FaunaCategory Category { get; set; } = null!;

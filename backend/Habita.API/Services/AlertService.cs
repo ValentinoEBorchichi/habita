@@ -1,0 +1,216 @@
+using Habita.API.Data;
+using Habita.API.DTOs.Alerts;
+using Habita.API.Infrastructure;
+using Habita.API.Models;
+using Habita.API.Models.Enums;
+using Microsoft.EntityFrameworkCore;
+
+namespace Habita.API.Services;
+
+/// <summary>
+/// Alert domain logic (agt.md §11): create, query (incl. nearby filter), validate with
+/// automatic status thresholds (§7), authority status changes, and follows. Reputation
+/// events are delegated to <see cref="IReputationService"/>. Read-side methods live in
+/// the AlertService.Queries partial.
+/// </summary>
+public partial class AlertService : IAlertService
+{
+    // Automatic transition thresholds (agt.md §7).
+    private const int VerifyThreshold = 3;        // ≥3 confirmations → Verified
+    private const int FalseRejectThreshold = 2;   // ≥2 rejects (and <1 confirm) → False
+
+    private readonly AppDbContext _db;
+    private readonly IReputationService _reputation;
+
+    public AlertService(AppDbContext db, IReputationService reputation)
+    {
+        _db = db;
+        _reputation = reputation;
+    }
+
+    public async Task<AlertDetailDto> CreateAsync(
+        CreateAlertRequest request, string? reporterId, CancellationToken ct = default)
+    {
+        var category = await _db.FaunaCategories.FirstOrDefaultAsync(c => c.Id == request.CategoryId, ct);
+        if (category is null || !category.IsActive)
+            throw AppException.BadRequest("La categoría no existe o no está activa.");
+
+        if (request.OrganizationId is int orgId &&
+            !await _db.Organizations.AnyAsync(o => o.Id == orgId && o.IsActive, ct))
+            throw AppException.BadRequest("El organismo indicado no existe o no está activo.");
+
+        var now = DateTime.UtcNow;
+        var alert = new Alert
+        {
+            Id = Guid.NewGuid(),
+            ReporterId = reporterId, // null for guest reporters
+            CategoryId = request.CategoryId,
+            OrganizationId = request.OrganizationId,
+            Priority = request.Priority,
+            Status = AlertStatus.Pending,
+            Latitude = request.Latitude,
+            Longitude = request.Longitude,
+            Address = request.Address,
+            Description = request.Description,
+            PhotoUrl = request.PhotoUrl,
+            CreatedAt = now,
+            UpdatedAt = now,
+        };
+
+        _db.Alerts.Add(alert);
+        await _db.SaveChangesAsync(ct);
+
+        // hook(Fase 7): emit SignalR NewAlertNearby to clients within the reporter's area.
+
+        return (await GetByIdAsync(alert.Id, reporterId ?? string.Empty, ct))!;
+    }
+
+    public async Task<AlertDetailDto> ValidateAsync(
+        Guid id, ValidateAlertRequest request, string citizenId, CancellationToken ct = default)
+    {
+        var alert = await _db.Alerts.FirstOrDefaultAsync(a => a.Id == id, ct)
+            ?? throw AppException.NotFound("La alerta no existe.");
+
+        // One validation per user (UNIQUE(AlertId, UserId)). Friendly pre-check; the unique
+        // index is the authoritative guard (see the catch below).
+        if (await _db.AlertValidations.AnyAsync(v => v.AlertId == id && v.UserId == citizenId, ct))
+            throw AppException.Conflict("Ya validaste esta alerta.");
+
+        _db.AlertValidations.Add(new AlertValidation
+        {
+            Id = Guid.NewGuid(),
+            AlertId = id,
+            UserId = citizenId,
+            Vote = request.Vote,
+            CreatedAt = DateTime.UtcNow,
+        });
+
+        try
+        {
+            await _db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException)
+        {
+            // Lost the race against the UNIQUE(AlertId, UserId) index.
+            throw AppException.Conflict("Ya validaste esta alerta.");
+        }
+
+        // Recompute counts and evaluate the automatic transition (only from Pending).
+        alert.ConfirmationsCount = await _db.AlertValidations
+            .CountAsync(v => v.AlertId == id && v.Vote == ValidationVote.Confirm, ct);
+        alert.FalseCount = await _db.AlertValidations
+            .CountAsync(v => v.AlertId == id && v.Vote == ValidationVote.Reject, ct);
+        alert.UpdatedAt = DateTime.UtcNow;
+
+        var becameVerified = false;
+        var becameFalse = false;
+        if (alert.Status == AlertStatus.Pending)
+        {
+            if (alert.ConfirmationsCount >= VerifyThreshold)
+            {
+                alert.Status = AlertStatus.Verified;
+                becameVerified = true;
+            }
+            else if (alert.FalseCount >= FalseRejectThreshold && alert.ConfirmationsCount < 1)
+            {
+                alert.Status = AlertStatus.False;
+                becameFalse = true;
+            }
+        }
+
+        await _db.SaveChangesAsync(ct); // persist counts/status regardless of reputation no-ops
+
+        // Reputation: validator always; reporter on the auto-transition.
+        await _reputation.AwardValidationCastAsync(citizenId, ct);
+        if (becameVerified)
+            await _reputation.AwardAlertVerifiedAsync(alert.ReporterId, ct);
+        else if (becameFalse)
+            await _reputation.PenalizeAlertFalseByCommunityAsync(alert.ReporterId, ct);
+
+        // hook(Fase 7): emit SignalR AlertConfirmationsUpdated (+ AlertStatusChanged if it changed).
+
+        return (await GetByIdAsync(id, citizenId, ct))!;
+    }
+
+    public async Task<AlertDetailDto> ChangeStatusAsync(
+        Guid id, ChangeStatusRequest request, string authorityId, CancellationToken ct = default)
+    {
+        var alert = await _db.Alerts.FirstOrDefaultAsync(a => a.Id == id, ct)
+            ?? throw AppException.NotFound("La alerta no existe.");
+
+        if (alert.Status is AlertStatus.Resolved or AlertStatus.False)
+            throw AppException.Conflict("La alerta ya está cerrada (resuelta o falsa) y no puede cambiar de estado.");
+
+        var previous = alert.Status;
+        alert.Status = request.Status;
+        alert.UpdatedAt = DateTime.UtcNow;
+
+        _db.AlertStatusLogs.Add(new AlertStatusLog
+        {
+            Id = Guid.NewGuid(),
+            AlertId = id,
+            AuthorityId = authorityId,
+            NewStatus = request.Status,
+            InternalNote = request.InternalNote,
+            CreatedAt = DateTime.UtcNow,
+        });
+        await _db.SaveChangesAsync(ct);
+
+        // Reputation on first entry into the new state.
+        if (request.Status != previous)
+        {
+            switch (request.Status)
+            {
+                case AlertStatus.Resolved:
+                    await _reputation.AwardAlertResolvedAsync(alert.ReporterId, ct);
+                    break;
+                case AlertStatus.False:
+                    await _reputation.PenalizeAlertFalseByAuthorityAsync(alert.ReporterId, ct);
+                    break;
+                case AlertStatus.Verified:
+                    await _reputation.AwardAlertVerifiedAsync(alert.ReporterId, ct);
+                    break;
+            }
+        }
+
+        // hook(Fase 7): emit SignalR AlertStatusChanged to the alert's followers.
+
+        return (await GetByIdAsync(id, authorityId, ct))!;
+    }
+
+    public async Task FollowAsync(Guid id, string citizenId, CancellationToken ct = default)
+    {
+        if (!await _db.Alerts.AnyAsync(a => a.Id == id, ct))
+            throw AppException.NotFound("La alerta no existe.");
+
+        if (await IsFollowingAsync(id, citizenId, ct))
+            return; // idempotent
+
+        _db.AlertFollows.Add(new AlertFollow
+        {
+            Id = Guid.NewGuid(),
+            AlertId = id,
+            UserId = citizenId,
+            CreatedAt = DateTime.UtcNow,
+        });
+        try
+        {
+            await _db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException)
+        {
+            // Already following (raced the UNIQUE index) — treat as success.
+        }
+    }
+
+    public async Task UnfollowAsync(Guid id, string citizenId, CancellationToken ct = default)
+    {
+        var follow = await _db.AlertFollows
+            .FirstOrDefaultAsync(f => f.AlertId == id && f.UserId == citizenId, ct);
+        if (follow is null)
+            return; // idempotent
+
+        _db.AlertFollows.Remove(follow);
+        await _db.SaveChangesAsync(ct);
+    }
+}

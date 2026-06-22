@@ -27,6 +27,7 @@ public class GlobalExceptionHandler : IExceptionHandler
         var (status, title, detail) = exception switch
         {
             AuthException auth => (auth.StatusCode, auth.Title, auth.Message == auth.Title ? null : auth.Message),
+            AppException app => (app.StatusCode, app.Title, app.Message == app.Title ? null : app.Message),
             _ => (StatusCodes.Status500InternalServerError, "Ocurrió un error inesperado.", (string?)null),
         };
 
