@@ -106,6 +106,34 @@ export interface AlertFilters {
   status?: AlertStatus;
 }
 
+/** Body for POST /api/alerts (mirror of backend CreateAlertRequest). */
+export interface CreateAlertRequest {
+  categoryId: number;
+  priority: Priority;
+  latitude: number;
+  longitude: number;
+  /** Backend requires it; the client resolves it (reverse-geocode / manual / fallback). */
+  address: string;
+  /** Includes the "Otro" free text. */
+  description?: string | null;
+  photoUrl?: string | null;
+  organizationId?: number | null;
+}
+
+// --- Storage (POST /api/storage/upload-token — Firebase stub, Fase 5/6) ------
+
+export interface UploadTokenRequest {
+  contentType?: string;
+  fileExtension?: string;
+}
+
+export interface UploadTokenResponse {
+  uploadUrl: string;
+  token: string;
+  objectPath: string;
+  expiresAtUtc: string;
+}
+
 // --- Stats (GET /api/stats/summary — authority, backend pendiente) -----------
 
 export type StatsPeriod = 'week' | 'month' | 'year';

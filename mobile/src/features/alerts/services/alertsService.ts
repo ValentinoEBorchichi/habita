@@ -4,6 +4,7 @@ import type {
   AlertFilters,
   AlertListItemDto,
   AlertStatus,
+  CreateAlertRequest,
   ValidationVote,
 } from '@/types/api';
 
@@ -29,6 +30,12 @@ export const alertsService = {
 
   async getById(id: string): Promise<AlertDetailDto> {
     const { data } = await apiClient.get<AlertDetailDto>(`/alerts/${id}`);
+    return data;
+  },
+
+  /** Create an alert (any token, incl. anonymous). Returns the created detail. */
+  async create(request: CreateAlertRequest): Promise<AlertDetailDto> {
+    const { data } = await apiClient.post<AlertDetailDto>('/alerts', request);
     return data;
   },
 

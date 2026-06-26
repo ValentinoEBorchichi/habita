@@ -3,7 +3,6 @@ import { useMemo, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { MapPlaceholder, type MapMarkerPoint } from '@/components/screens';
 import {
   Banner,
   BottomSheet,
@@ -13,27 +12,19 @@ import {
   FilterChip,
   SearchBar,
   Typography,
-  useToast,
 } from '@/components/ui';
-import type { AlertStatusKey, SeverityLevel } from '@/constants/badges';
+import type { AlertStatusKey } from '@/constants/badges';
 import { AlertPreviewSheet } from '@/features/alerts/components/AlertPreviewSheet';
-import { useAlerts } from '@/features/alerts/hooks/useAlerts';
-import { toSeverity } from '@/features/alerts/mappers';
+import { CreateAlertBottomSheet } from '@/features/alerts/components/createAlert/CreateAlertBottomSheet';
+import { AlertMapView } from '@/features/map/components/AlertMapView';
+import { useAlertMap } from '@/features/map/hooks/useAlertMap';
+import { useNearbyAlerts } from '@/features/map/hooks/useNearbyAlerts';
 import { useCategories } from '@/features/categories/hooks/useCategories';
 import { filterCategories, groupCategories } from '@/features/categories/groups';
 import { useUserLocation } from '@/features/map/hooks/useUserLocation';
 import { isNetworkError } from '@/lib/network';
 import type { AlertFilters, CategoryDto, Priority } from '@/types/api';
 import { useTheme } from '@/theme/ThemeProvider';
-
-// Deterministic spread of markers over the placeholder canvas.
-const SPREAD: { x: number; y: number }[] = [
-  { x: 0.3, y: 0.35 },
-  { x: 0.62, y: 0.5 },
-  { x: 0.45, y: 0.68 },
-  { x: 0.75, y: 0.28 },
-  { x: 0.2, y: 0.6 },
-];
 
 const LEVELS: { key: Priority; label: string }[] = [
   { key: 'High', label: 'Alta' },
@@ -44,37 +35,30 @@ const LEVELS: { key: Priority; label: string }[] = [
 export default function CitizenMapScreen() {
   const { colors, spacing } = useTheme();
   const router = useRouter();
-  const toast = useToast();
   const location = useUserLocation();
 
   const [filters, setFilters] = useState<AlertFilters>({});
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [previewId, setPreviewId] = useState<string | null>(null);
+  const [createOpen, setCreateOpen] = useState(false);
+  // Bumped on each open so the create sheet remounts with a fresh draft.
+  const [createKey, setCreateKey] = useState(0);
 
   const queryFilters = useMemo<AlertFilters>(
     () => ({ ...filters, lat: location.coords?.latitude, lng: location.coords?.longitude }),
     [filters, location.coords],
   );
-  const alerts = useAlerts(queryFilters);
+  const alerts = useNearbyAlerts(queryFilters);
   const categories = useCategories();
 
   const data = alerts.data ?? [];
   const offline = alerts.isError && isNetworkError(alerts.error) && data.length > 0;
   const activeFilters = (filters.categoryId ? 1 : 0) + (filters.priority ? 1 : 0) + (filters.status ? 1 : 0);
 
-  // Tap a marker → preview sheet (C8); "Ver más" opens the full detail.
-  const markers: MapMarkerPoint[] = data.slice(0, SPREAD.length).map((a, i) => ({
-    id: a.id,
-    level: toSeverity(a.priority) as SeverityLevel,
-    x: SPREAD[i].x,
-    y: SPREAD[i].y,
-    onPress: () => setPreviewId(a.id),
-  }));
+  // Markers + initial region derived from the alerts and the user position.
+  const map = useAlertMap({ alerts: data, userCoords: location.coords });
 
   const previewAlert = data.find((a) => a.id === previewId) ?? null;
-
-  const reportSoon = () =>
-    toast.show({ tone: 'info', message: 'Crear alerta llega en la próxima fase.' });
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.bg }]} edges={['top']}>
@@ -103,40 +87,46 @@ export default function CitizenMapScreen() {
 
       <View style={styles.mapArea}>
         {alerts.status === 'pending' ? (
-          // Loading: skeleton map + central spinner (§4.4).
-          <MapPlaceholder>
-            <View style={styles.center}>
-              <ActivityIndicator color={colors.primary500} />
-            </View>
-          </MapPlaceholder>
+          // Loading: skeleton canvas + central spinner (§4.4).
+          <View style={[styles.mapFallback, { backgroundColor: colors.surfaceVar }]}>
+            <ActivityIndicator color={colors.primary500} />
+          </View>
         ) : alerts.status === 'error' && !offline ? (
-          <MapPlaceholder>
-            <View style={[styles.center, { padding: spacing.lg }]}>
-              <Banner
-                tone="danger"
-                title="No pudimos cargar el mapa"
-                message="Revisá tu conexión e intentá de nuevo."
-              />
-              <View style={{ height: spacing.sm }} />
-              <Button title="Reintentar" variant="secondary" onPress={() => alerts.refetch()} />
-            </View>
-          </MapPlaceholder>
-        ) : data.length === 0 ? (
-          <MapPlaceholder showUser={location.status === 'granted'}>
-            <View style={styles.center}>
-              <EmptyState
-                icon="map"
-                title="Todo tranquilo por acá"
-                message="No hay alertas activas en tu zona."
-              />
-            </View>
-          </MapPlaceholder>
+          <View style={[styles.mapFallback, { backgroundColor: colors.surfaceVar, padding: spacing.lg }]}>
+            <Banner
+              tone="danger"
+              title="No pudimos cargar el mapa"
+              message="Revisá tu conexión e intentá de nuevo."
+            />
+            <View style={{ height: spacing.sm }} />
+            <Button title="Reintentar" variant="secondary" onPress={() => alerts.refetch()} />
+          </View>
         ) : (
-          <MapPlaceholder markers={markers} showUser={location.status === 'granted'} />
+          // Real interactive map (Fase 6): markers por prioridad, pulse, punto del usuario.
+          <AlertMapView
+            markers={map.markers}
+            region={map.region}
+            userCoords={location.status === 'granted' ? location.coords : null}
+            onPressMarker={setPreviewId}
+          />
         )}
 
-        {/* FAB → Crear alerta (Fase 6). Disabled offline (§4.4). */}
-        <FAB icon="report" disabled={offline} onPress={reportSoon} />
+        {/* Empty state overlaid on the live map (§4.4 vacío). */}
+        {alerts.status === 'success' && data.length === 0 ? (
+          <View style={styles.center} pointerEvents="box-none">
+            <EmptyState icon="map" title="Todo tranquilo por acá" message="No hay alertas activas en tu zona." />
+          </View>
+        ) : null}
+
+        {/* FAB → Crear alerta. Disabled offline (§4.4). */}
+        <FAB
+          icon="report"
+          disabled={offline}
+          onPress={() => {
+            setCreateKey((k) => k + 1);
+            setCreateOpen(true);
+          }}
+        />
       </View>
 
       <FiltersSheet
@@ -155,6 +145,13 @@ export default function CitizenMapScreen() {
           setPreviewId(null);
           if (id) router.push(`/alert/${id}`);
         }}
+      />
+
+      <CreateAlertBottomSheet
+        key={createKey}
+        visible={createOpen}
+        onClose={() => setCreateOpen(false)}
+        initialCoords={location.status === 'granted' ? location.coords : null}
       />
     </SafeAreaView>
   );
@@ -261,6 +258,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1 },
   searchWrap: { paddingBottom: 8 },
   mapArea: { flex: 1, position: 'relative' },
+  mapFallback: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   center: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 });

@@ -96,11 +96,11 @@ En `.env`, `EXPO_PUBLIC_API_URL` debe apuntar al backend:
 - iOS simulator / web: `http://localhost:5000`
 - Dispositivo físico: `http://<IP-de-tu-PC>:5000` (misma red)
 
-Al abrir la app sin sesión, se pide automáticamente un token de **invitado**
-(`POST /api/auth/guest`) y se entra como ciudadano anónimo. Desde ahí se puede
-**registrar** o **iniciar sesión**: al cargar el perfil, el `_layout` rutea a
-`(citizen)` o `(authority)` según el rol (la autoridad usa el tema oscuro).
-Login de prueba con la autoridad: `autoridad@habita.com` / `Admin1234!`.
+La primera vez se muestra el **onboarding** (3 slides). En el último, el vecino
+elige: **"Reportar sin cuenta"** entra como invitado (`POST /api/auth/guest`) o
+**"Crear cuenta"** va al registro. Si ya hay una sesión guardada se restaura directo
+y el `_layout` rutea a `(citizen)` o `(authority)` según el rol (la autoridad usa el
+tema oscuro). Login de prueba con la autoridad: `autoridad@habita.com` / `Admin1234!`.
 
 ### Biblioteca de UI (Design System)
 
@@ -123,7 +123,7 @@ Para ver **todos los componentes en ambos temas**, abrí la pantalla temporal
 Reglas del DS: usar siempre tokens (nunca hex sueltos), targets táctiles ≥48px,
 y el color **nunca va solo** (severidad/estado = color + ícono + texto).
 
-### Pantallas y navegación (Fase 4)
+### Pantallas y navegación
 
 Toda la app es navegable con su data layer (`UI → hooks (TanStack Query) →
 services → API`). El árbol de rutas de **expo-router**:
@@ -142,8 +142,9 @@ app/
     └─ authority/alert/[id]          # detalle operativo
 ```
 
-- **Mapas:** placeholder estático (`components/screens/MapPlaceholder`). El mapa
-  interactivo (`react-native-maps`) llega en Fase 6, igual que **crear alerta**.
+- **Mapa del ciudadano (Fase 6):** mapa interactivo real con `react-native-maps`
+  —markers por prioridad, pulse en los recientes, tu posición— y **crear alerta**
+  desde el FAB (3 pasos, foto opcional). El mapa de la autoridad sigue como placeholder.
 - **Estados (`agt.md §4.4`):** cada pantalla maneja loading (Skeleton), cargado,
   vacío, error (+reintentar) y offline; el Mapa de ciudadano además resuelve
   permiso de **GPS** real (`expo-location`) y muestra el banner cuando no está.
@@ -155,13 +156,17 @@ app/
 - **Perfil:** Editar (nombre/zona/foto) y **Configuración** separadas (G2/G4); la
   Configuración tiene el slider de radio de avisos (100 m–5 km) + tipos de fauna.
 
-> **Backend de alertas/stats pendiente (Fase 4+):** `AlertsController` y
-> `StatsController` de `agt.md §11` todavía no existen. Mientras tanto, los
-> services (`features/alerts`, `features/authority`) pegan a los endpoints reales
-> y, ante un **404**, caen a **fixtures de desarrollo** (`features/alerts/mocks.ts`,
-> marcados con `TODO`) para que la app sea navegable con datos. Categorías
-> (`/api/categories`) y perfil (`/api/users/me`) usan **datos reales**. Los errores
-> de red **no** caen al mock: disparan el estado offline.
+> **Mapa en Android — leer antes de probar:** `react-native-maps` usa Google Maps en
+> Android, que necesita una API key real en `app.json` (`android.config.googleMaps.apiKey`).
+> Sin esa key el mapa sale **gris** en Android (emulador incluido); en iOS usa Apple Maps
+> y anda sin key. Hoy hay un placeholder a reemplazar. Por esto —y por la cámara/GPS— el
+> mapa requiere un **development build**, no Expo Go.
+
+> **Datos reales (Fase 5):** el `AlertsController` ya está (listar/crear/validar/seguir/
+> cambiar estado + `upload-token`), así que alertas, categorías y perfil pegan al backend
+> real. Lo único que sigue con **fixtures de dev** es **Stats** (`StatsController` llega en
+> Fase 9). La **foto** de las alertas usa el `FirebaseStorageStub`: se pide el `upload-token`
+> pero todavía no se sube el archivo real a Firebase (queda para cuando se configure Firebase).
 
 ---
 

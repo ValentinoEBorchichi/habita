@@ -11,6 +11,11 @@ export { FilterChip, type FilterChipProps } from './FilterChip';
 export { Icon, type IconProps } from './Icon';
 export { Input, type InputProps, type InputType } from './Input';
 export { Modal, type ModalProps, type ModalAction } from './Modal';
+export {
+  PermissionRationaleModal,
+  type PermissionRationaleModalProps,
+  type PermissionKind,
+} from './PermissionRationaleModal';
 export { NavBar, type NavBarProps, type NavTab } from './NavBar';
 export {
   NotificationItem,

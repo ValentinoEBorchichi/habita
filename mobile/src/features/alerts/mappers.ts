@@ -45,6 +45,11 @@ function minutesSince(iso: string): number {
   return (Date.now() - new Date(iso).getTime()) / 60000;
 }
 
+/** Whether an ISO timestamp is within `ms` of now (e.g. recent map markers ≤60s). */
+export function isWithinMs(iso: string, ms: number): boolean {
+  return Date.now() - new Date(iso).getTime() <= ms;
+}
+
 /** Relative time in voseo Spanish, e.g. "hace 5 min", "hace 2 h", "ayer". */
 export function timeAgo(iso: string): string {
   const mins = Math.max(0, Math.floor(minutesSince(iso)));

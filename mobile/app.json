@@ -13,7 +13,13 @@
         "foregroundImage": "./assets/images/logo/adaptive-foreground.png",
         "monochromeImage": "./assets/images/logo/adaptive-foreground.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "config": {
+        "googleMaps": {
+          "_comment_apiKey": "PENDIENTE (Fase 6): react-native-maps usa Google Maps en Android. SIN una key REAL acá el mapa sale GRIS en Android (emulador incluido). iOS usa Apple Maps y no necesita key. Reemplazá el placeholder por tu key de Google Cloud (Maps SDK for Android).",
+          "apiKey": "REPLACE_WITH_GOOGLE_MAPS_ANDROID_API_KEY"
+        }
+      }
     },
     "web": {
       "output": "static",
@@ -35,6 +41,14 @@
         "expo-location",
         {
           "locationWhenInUsePermission": "Habita usa tu ubicación para mostrarte alertas de fauna cerca tuyo y calcular distancias."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Habita accede a tus fotos para que puedas adjuntar una imagen del animal al reporte.",
+          "cameraPermission": "Habita usa la cámara para que puedas sacarle una foto al animal que estás reportando.",
+          "microphonePermission": false
         }
       ]
     ],
