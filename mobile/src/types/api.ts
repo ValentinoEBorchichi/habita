@@ -120,7 +120,7 @@ export interface CreateAlertRequest {
   organizationId?: number | null;
 }
 
-// --- Storage (POST /api/storage/upload-token — Firebase stub, Fase 5/6) ------
+// --- Storage (POST /api/storage/upload-token — Firebase signed URL, Fase 6) --
 
 export interface UploadTokenRequest {
   contentType?: string;
@@ -128,8 +128,10 @@ export interface UploadTokenRequest {
 }
 
 export interface UploadTokenResponse {
+  /** Signed URL to PUT the photo binary to. */
   uploadUrl: string;
-  token: string;
+  /** Permanent URL to store as Alert.photoUrl once the upload succeeds. */
+  publicUrl: string;
   objectPath: string;
   expiresAtUtc: string;
 }

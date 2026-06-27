@@ -8,6 +8,7 @@
     "scheme": "habita",
     "userInterfaceStyle": "automatic",
     "android": {
+      "package": "com.habita.app",
       "adaptiveIcon": {
         "backgroundColor": "#1A6B47",
         "foregroundImage": "./assets/images/logo/adaptive-foreground.png",

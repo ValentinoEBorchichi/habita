@@ -102,8 +102,14 @@ builder.Services.AddScoped<IAlertService, AlertService>();
 builder.Services.AddScoped<IReputationService, ReputationService>();
 builder.Services.AddSingleton<ITokenService, TokenService>();
 builder.Services.AddSingleton<IEmailSender, MockEmailSender>();
-// TODO(Firebase): swap the stub for a real Firebase Admin SDK implementation (§8/§14).
-builder.Services.AddSingleton<IStorageService, FirebaseStorageStub>();
+
+// Firebase Storage (signed upload URLs, §8/§14). Fail fast if misconfigured so a broken
+// setup surfaces at startup instead of on the first photo upload.
+var firebase = builder.Configuration.GetSection(FirebaseOptions.SectionName).Get<FirebaseOptions>()
+    ?? throw new InvalidOperationException("Missing 'Firebase' configuration section.");
+firebase.ResolveAndValidate(builder.Environment.ContentRootPath);
+builder.Services.Configure<FirebaseOptions>(builder.Configuration.GetSection(FirebaseOptions.SectionName));
+builder.Services.AddSingleton<IStorageService, FirebaseStorageService>();
 
 var app = builder.Build();
 

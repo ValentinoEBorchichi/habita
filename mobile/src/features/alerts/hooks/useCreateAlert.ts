@@ -59,7 +59,7 @@ function toOptimistic(input: CreateAlertInput): AlertListItemDto {
 }
 
 /**
- * Create-alert flow: "uploads" the photo (stub), posts the alert, shows it
+ * Create-alert flow: uploads the photo to Firebase Storage, posts the alert, shows it
  * optimistically on the map/list, and invalidates the alert queries so the new
  * report appears for real (§ task 4). A photoless alert is valid; the photo never
  * blocks the submit.
