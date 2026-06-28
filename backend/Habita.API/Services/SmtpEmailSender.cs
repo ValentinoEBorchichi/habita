@@ -31,12 +31,16 @@ public class SmtpEmailSender : IEmailSender
 
     private async Task SendAsync(string to, string subject, string body, CancellationToken ct)
     {
-        var from = string.IsNullOrWhiteSpace(_options.From) ? _options.User : _options.From;
-        using var message = new MailMessage(from, to, subject, body);
+        var fromEmail = string.IsNullOrWhiteSpace(_options.FromEmail) ? _options.Username : _options.FromEmail;
+        var from = string.IsNullOrWhiteSpace(_options.FromName)
+            ? new MailAddress(fromEmail)
+            : new MailAddress(fromEmail, _options.FromName);
+        using var message = new MailMessage { From = from, Subject = subject, Body = body };
+        message.To.Add(to);
         using var client = new SmtpClient(_options.Host, _options.Port)
         {
             EnableSsl = true,
-            Credentials = new NetworkCredential(_options.User, _options.Password),
+            Credentials = new NetworkCredential(_options.Username, _options.Password),
         };
 
         try

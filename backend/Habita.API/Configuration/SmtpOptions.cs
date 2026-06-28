@@ -11,11 +11,13 @@ public class SmtpOptions
 
     public string Host { get; set; } = string.Empty;
     public int Port { get; set; } = 587;
-    public string User { get; set; } = string.Empty;
+    public string Username { get; set; } = string.Empty;
     public string Password { get; set; } = string.Empty;
-    /// <summary>From address; defaults to <see cref="User"/> when empty.</summary>
-    public string From { get; set; } = string.Empty;
+    /// <summary>From address; defaults to <see cref="Username"/> when empty.</summary>
+    public string FromEmail { get; set; } = string.Empty;
+    /// <summary>Optional sender display name (e.g. "Habita").</summary>
+    public string FromName { get; set; } = string.Empty;
 
     public bool IsConfigured =>
-        !string.IsNullOrWhiteSpace(Host) && !string.IsNullOrWhiteSpace(User);
+        !string.IsNullOrWhiteSpace(Host) && !string.IsNullOrWhiteSpace(Username);
 }

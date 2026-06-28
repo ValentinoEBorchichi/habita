@@ -123,6 +123,11 @@ builder.Services.AddSingleton<IStorageService, FirebaseStorageService>();
 
 var app = builder.Build();
 
+// Surface which email sender is active so a misconfigured SMTP (→ silent mock) is obvious.
+app.Logger.LogInformation(
+    "Email sender: {Sender}",
+    smtp.IsConfigured ? $"SMTP ({smtp.Host})" : "Mock (dev — logs the code, no real email)");
+
 app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
