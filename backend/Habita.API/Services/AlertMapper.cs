@@ -1,5 +1,6 @@
 using Habita.API.DTOs.Alerts;
 using Habita.API.Models;
+using Habita.API.Models.Enums;
 
 namespace Habita.API.Services;
 
@@ -31,7 +32,8 @@ internal static class AlertMapper
             IsMine(a, callerId));
 
     public static AlertDetailDto ToDetail(
-        Alert a, string callerId, bool isFollowing, bool hasValidated, double? distanceMeters)
+        Alert a, string callerId, bool callerIsAuthority, bool isFollowing, bool hasValidated,
+        double? distanceMeters)
         => new(
             a.Id,
             a.CategoryId,
@@ -54,8 +56,22 @@ internal static class AlertMapper
             a.ReporterId ?? string.Empty,
             a.Reporter?.DisplayName ?? AnonymousReporterName,
             a.Reporter?.ReputationPoints ?? 0,
-            hasValidated);
+            hasValidated,
+            CanDelete(a, callerId, callerIsAuthority));
 
     private static bool IsMine(Alert a, string callerId)
         => !string.IsNullOrEmpty(callerId) && a.ReporterId == callerId;
+
+    /// <summary>
+    /// Whether the caller may soft-delete the alert: an Authority, or the owner (the Citizen
+    /// reporter or the guest who created it), AND the alert is still untouched (Pending, no
+    /// confirmations, no rejects). Mirrors the guard in <see cref="AlertService.CancelAsync"/>.
+    /// </summary>
+    public static bool CanDelete(Alert a, string callerId, bool callerIsAuthority)
+    {
+        var isOwner = !string.IsNullOrEmpty(callerId) &&
+            (a.ReporterId == callerId || a.AnonymousReporterId == callerId);
+        var eligible = a.Status == AlertStatus.Pending && a.ConfirmationsCount == 0 && a.FalseCount == 0;
+        return (callerIsAuthority || isOwner) && eligible;
+    }
 }

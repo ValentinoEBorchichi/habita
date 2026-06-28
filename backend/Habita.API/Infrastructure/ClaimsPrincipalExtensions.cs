@@ -15,4 +15,7 @@ public static class ClaimsPrincipalExtensions
 
     public static bool IsAnonymous(this ClaimsPrincipal user)
         => user.GetRole() == nameof(UserRole.Anonymous);
+
+    public static bool IsAuthority(this ClaimsPrincipal user)
+        => user.GetRole() == nameof(UserRole.Authority);
 }

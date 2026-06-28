@@ -174,6 +174,88 @@ public class AlertServiceTests
     }
 
     [Fact]
+    public async Task Owner_citizen_can_cancel_an_untouched_pending_alert()
+    {
+        using var fx = new TestDb();
+        var reporter = fx.AddUser("Reporter");
+        var alert = fx.AddAlert(reporter.Id);
+        var sut = NewService(fx);
+
+        await sut.CancelAsync(alert.Id, reporter.Id, callerIsAuthority: false);
+
+        Assert.Equal(AlertStatus.Cancelled, fx.StatusOf(alert.Id));
+        // Cancelled → invisible everywhere.
+        Assert.Null(await sut.GetByIdAsync(alert.Id, reporter.Id, callerIsAuthority: false));
+        Assert.Empty(await sut.MineAsync(reporter.Id));
+    }
+
+    [Fact]
+    public async Task Guest_can_cancel_their_own_alert_by_token_subject()
+    {
+        using var fx = new TestDb();
+        const string guestId = "guest-abc-123";
+        var alert = fx.AddAlert(reporterId: null, anonymousReporterId: guestId);
+        var sut = NewService(fx);
+
+        await sut.CancelAsync(alert.Id, guestId, callerIsAuthority: false);
+
+        Assert.Equal(AlertStatus.Cancelled, fx.StatusOf(alert.Id));
+    }
+
+    [Fact]
+    public async Task Authority_can_cancel_any_untouched_pending_alert()
+    {
+        using var fx = new TestDb();
+        var alert = fx.AddAlert(fx.AddUser("Reporter").Id);
+        var sut = NewService(fx);
+
+        await sut.CancelAsync(alert.Id, fx.AddUser("Authority").Id, callerIsAuthority: true);
+
+        Assert.Equal(AlertStatus.Cancelled, fx.StatusOf(alert.Id));
+    }
+
+    [Fact]
+    public async Task A_stranger_cannot_cancel_someone_elses_alert()
+    {
+        using var fx = new TestDb();
+        var alert = fx.AddAlert(fx.AddUser("Reporter").Id);
+        var sut = NewService(fx);
+
+        var ex = await Assert.ThrowsAsync<AppException>(() =>
+            sut.CancelAsync(alert.Id, fx.AddUser("Stranger").Id, callerIsAuthority: false));
+        Assert.Equal(403, ex.StatusCode);
+        Assert.Equal(AlertStatus.Pending, fx.StatusOf(alert.Id));
+    }
+
+    [Fact]
+    public async Task Cannot_cancel_once_the_alert_has_a_validation()
+    {
+        using var fx = new TestDb();
+        var reporter = fx.AddUser("Reporter");
+        var alert = fx.AddAlert(reporter.Id);
+        var sut = NewService(fx);
+        await sut.ValidateAsync(alert.Id, new ValidateAlertRequest(ValidationVote.Confirm), fx.AddUser("C1").Id);
+
+        var ex = await Assert.ThrowsAsync<AppException>(() =>
+            sut.CancelAsync(alert.Id, reporter.Id, callerIsAuthority: false));
+        Assert.Equal(409, ex.StatusCode);
+    }
+
+    [Fact]
+    public async Task Cancelling_an_already_cancelled_alert_returns_404()
+    {
+        using var fx = new TestDb();
+        var reporter = fx.AddUser("Reporter");
+        var alert = fx.AddAlert(reporter.Id);
+        var sut = NewService(fx);
+        await sut.CancelAsync(alert.Id, reporter.Id, callerIsAuthority: false);
+
+        var ex = await Assert.ThrowsAsync<AppException>(() =>
+            sut.CancelAsync(alert.Id, reporter.Id, callerIsAuthority: false));
+        Assert.Equal(404, ex.StatusCode);
+    }
+
+    [Fact]
     public async Task Guest_reported_alert_auto_verifies_without_crashing()
     {
         using var fx = new TestDb();

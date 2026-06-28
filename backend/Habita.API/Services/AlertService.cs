@@ -29,7 +29,8 @@ public partial class AlertService : IAlertService
     }
 
     public async Task<AlertDetailDto> CreateAsync(
-        CreateAlertRequest request, string? reporterId, CancellationToken ct = default)
+        CreateAlertRequest request, string? reporterId, string? anonymousReporterId,
+        CancellationToken ct = default)
     {
         var category = await _db.FaunaCategories.FirstOrDefaultAsync(c => c.Id == request.CategoryId, ct);
         if (category is null || !category.IsActive)
@@ -44,6 +45,7 @@ public partial class AlertService : IAlertService
         {
             Id = Guid.NewGuid(),
             ReporterId = reporterId, // null for guest reporters
+            AnonymousReporterId = anonymousReporterId, // guest token subject (null for registered)
             CategoryId = request.CategoryId,
             OrganizationId = request.OrganizationId,
             Priority = request.Priority,
@@ -62,7 +64,9 @@ public partial class AlertService : IAlertService
 
         // hook(Fase 7): emit SignalR NewAlertNearby to clients within the reporter's area.
 
-        return (await GetByIdAsync(alert.Id, reporterId ?? string.Empty, ct))!;
+        // The creator is the reporter (registered) or the guest; never an authority here.
+        return (await GetByIdAsync(
+            alert.Id, reporterId ?? anonymousReporterId ?? string.Empty, callerIsAuthority: false, ct))!;
     }
 
     public async Task<AlertDetailDto> ValidateAsync(
@@ -129,7 +133,7 @@ public partial class AlertService : IAlertService
 
         // hook(Fase 7): emit SignalR AlertConfirmationsUpdated (+ AlertStatusChanged if it changed).
 
-        return (await GetByIdAsync(id, citizenId, ct))!;
+        return (await GetByIdAsync(id, citizenId, callerIsAuthority: false, ct))!;
     }
 
     public async Task<AlertDetailDto> ChangeStatusAsync(
@@ -175,7 +179,7 @@ public partial class AlertService : IAlertService
 
         // hook(Fase 7): emit SignalR AlertStatusChanged to the alert's followers.
 
-        return (await GetByIdAsync(id, authorityId, ct))!;
+        return (await GetByIdAsync(id, authorityId, callerIsAuthority: true, ct))!;
     }
 
     public async Task FollowAsync(Guid id, string citizenId, CancellationToken ct = default)
@@ -212,5 +216,29 @@ public partial class AlertService : IAlertService
 
         _db.AlertFollows.Remove(follow);
         await _db.SaveChangesAsync(ct);
+    }
+
+    public async Task CancelAsync(
+        Guid id, string callerId, bool callerIsAuthority, CancellationToken ct = default)
+    {
+        // Already-cancelled alerts read as gone (404), matching the read-side filtering.
+        var alert = await _db.Alerts.FirstOrDefaultAsync(
+            a => a.Id == id && a.Status != AlertStatus.Cancelled, ct)
+            ?? throw AppException.NotFound("La alerta no existe.");
+
+        var isOwner = !string.IsNullOrEmpty(callerId) &&
+            (alert.ReporterId == callerId || alert.AnonymousReporterId == callerId);
+        if (!callerIsAuthority && !isOwner)
+            throw AppException.Forbidden("No podés eliminar esta alerta.");
+
+        // Only an untouched Pending alert (nobody validated it yet) can be cancelled.
+        if (alert.Status != AlertStatus.Pending || alert.ConfirmationsCount > 0 || alert.FalseCount > 0)
+            throw AppException.Conflict("Esta alerta ya no se puede eliminar porque tiene actividad.");
+
+        alert.Status = AlertStatus.Cancelled;
+        alert.UpdatedAt = DateTime.UtcNow;
+        await _db.SaveChangesAsync(ct);
+
+        // hook(Fase 7): emit SignalR AlertStatusChanged so the marker disappears live.
     }
 }

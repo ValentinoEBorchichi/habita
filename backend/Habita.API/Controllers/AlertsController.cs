@@ -25,7 +25,7 @@ public class AlertsController : ControllerBase
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<AlertDetailDto>> GetById(Guid id, CancellationToken ct)
     {
-        var alert = await _alerts.GetByIdAsync(id, User.GetUserId(), ct);
+        var alert = await _alerts.GetByIdAsync(id, User.GetUserId(), User.IsAuthority(), ct);
         return alert is null ? NotFound() : Ok(alert);
     }
 
@@ -34,10 +34,25 @@ public class AlertsController : ControllerBase
     [Authorize(Roles = "Anonymous,Citizen")]
     public async Task<ActionResult<AlertDetailDto>> Create(CreateAlertRequest request, CancellationToken ct)
     {
-        // Guest reporters have no DB row → store a null reporter.
-        var reporterId = User.IsAnonymous() ? null : User.GetUserId();
-        var created = await _alerts.CreateAsync(request, reporterId, ct);
+        // Guest reporters have no DB row → store a null reporter, but keep their token subject in
+        // AnonymousReporterId so they can delete their own alert within the session.
+        var isGuest = User.IsAnonymous();
+        var reporterId = isGuest ? null : User.GetUserId();
+        var anonymousReporterId = isGuest ? User.GetUserId() : null;
+        var created = await _alerts.CreateAsync(request, reporterId, anonymousReporterId, ct);
         return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+    }
+
+    /// <summary>
+    /// Soft-delete (cancel) an alert. Authority, or the owner (Citizen reporter / guest creator).
+    /// Only while still Pending with no validations. Cancelled alerts vanish from every read.
+    /// </summary>
+    [HttpDelete("{id:guid}")]
+    [Authorize(Roles = "Anonymous,Citizen,Authority")]
+    public async Task<IActionResult> Cancel(Guid id, CancellationToken ct)
+    {
+        await _alerts.CancelAsync(id, User.GetUserId(), User.IsAuthority(), ct);
+        return NoContent();
     }
 
     /// <summary>Validate (confirm/reject) an alert. Citizen only, one vote per alert.</summary>

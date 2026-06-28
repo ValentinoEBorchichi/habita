@@ -73,6 +73,21 @@ export function useFollowAlert(id: string) {
   });
 }
 
+/**
+ * Delete (soft-cancel) an alert. Allowed for the owner (Citizen / guest) or an Authority,
+ * only while Pending and unvalidated — the backend enforces it. Invalidates every alert query
+ * so the cancelled report disappears from the map and all lists.
+ */
+export function useDeleteAlert(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => alertsService.remove(id),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: alertKeys.all });
+    },
+  });
+}
+
 /** Authority: change operational status (with optional internal note). */
 export function useSetAlertStatus(id: string) {
   const qc = useQueryClient();

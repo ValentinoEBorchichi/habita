@@ -13,6 +13,7 @@ import {
   EmptyState,
   Icon,
   Input,
+  Modal,
   SeverityBadge,
   Skeleton,
   StatusBadge,
@@ -24,7 +25,13 @@ import { isNetworkError } from '@/lib/network';
 import type { AlertStatus } from '@/types/api';
 import { useTheme } from '@/theme/ThemeProvider';
 
-import { useAlert, useFollowAlert, useSetAlertStatus, useValidateAlert } from '../hooks/useAlerts';
+import {
+  useAlert,
+  useDeleteAlert,
+  useFollowAlert,
+  useSetAlertStatus,
+  useValidateAlert,
+} from '../hooks/useAlerts';
 import { formatDistance, timeAgo, toSeverity, toStatusKey } from '../mappers';
 
 export type DetailVariant = 'citizen' | 'authority';
@@ -51,7 +58,9 @@ export function AlertDetailView({ id, variant, mode = 'registered' }: AlertDetai
   const validate = useValidateAlert(id);
   const follow = useFollowAlert(id);
   const setStatus = useSetAlertStatus(id);
+  const deleteAlert = useDeleteAlert(id);
   const [statusSheet, setStatusSheet] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   const title = variant === 'authority' ? 'Detalle operativo' : 'Detalle de alerta';
   const alert = query.data;
@@ -126,6 +135,22 @@ export function AlertDetailView({ id, variant, mode = 'registered' }: AlertDetai
       onSuccess: () =>
         toast.show({ tone: 'success', message: alert.isFollowing ? 'Dejaste de seguir la alerta.' : 'Siguiendo la alerta.' }),
       onError: () => toast.show({ tone: 'danger', message: 'No se pudo actualizar el seguimiento.' }),
+    });
+  };
+
+  const onConfirmDelete = () => {
+    if (deleteAlert.isPending) return;
+    deleteAlert.mutate(undefined, {
+      onSuccess: () => {
+        setConfirmDelete(false);
+        toast.show({ tone: 'success', message: 'Eliminamos tu reporte.' });
+        if (router.canGoBack()) router.back();
+        else router.replace(variant === 'authority' ? '/(authority)/(tabs)' : '/(citizen)/(tabs)');
+      },
+      onError: () => {
+        setConfirmDelete(false);
+        toast.show({ tone: 'danger', message: 'No pudimos eliminar el reporte. Probá de nuevo.' });
+      },
     });
   };
 
@@ -215,6 +240,21 @@ export function AlertDetailView({ id, variant, mode = 'registered' }: AlertDetai
               )}
             </View>
           )}
+
+          {/* Eliminar reporte: visible solo si el server dice que el caller puede (dueño/guest/autoridad
+              + Pending sin validaciones). Confirma con un Modal antes de ejecutar. */}
+          {alert.canDelete ? (
+            <View style={{ marginTop: spacing.sm }}>
+              <Button
+                title="Eliminar reporte"
+                variant="destructive"
+                iconLeft="delete"
+                onPress={() => setConfirmDelete(true)}
+                loading={deleteAlert.isPending}
+                fullWidth
+              />
+            </View>
+          ) : null}
         </View>
       </ScrollView>
 
@@ -234,6 +274,15 @@ export function AlertDetailView({ id, variant, mode = 'registered' }: AlertDetai
             },
           )
         }
+      />
+
+      <Modal
+        visible={confirmDelete}
+        title="¿Eliminar este reporte?"
+        message="Esta acción no se puede deshacer. El reporte desaparecerá del mapa y de las listas."
+        primaryAction={{ label: 'Eliminar', variant: 'destructive', onPress: onConfirmDelete }}
+        secondaryAction={{ label: 'Cancelar', onPress: () => setConfirmDelete(false) }}
+        onRequestClose={() => setConfirmDelete(false)}
       />
     </Screen>
   );

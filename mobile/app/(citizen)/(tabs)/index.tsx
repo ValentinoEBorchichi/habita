@@ -22,6 +22,7 @@ import { useNearbyAlerts } from '@/features/map/hooks/useNearbyAlerts';
 import { useCategories } from '@/features/categories/hooks/useCategories';
 import { filterCategories, groupCategories } from '@/features/categories/groups';
 import { useUserLocation } from '@/features/map/hooks/useUserLocation';
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { isNetworkError } from '@/lib/network';
 import type { AlertFilters, CategoryDto, Priority } from '@/types/api';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -38,6 +39,7 @@ export default function CitizenMapScreen() {
   const location = useUserLocation();
 
   const [filters, setFilters] = useState<AlertFilters>({});
+  const [search, setSearch] = useState('');
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [previewId, setPreviewId] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
@@ -51,12 +53,21 @@ export default function CitizenMapScreen() {
   const alerts = useNearbyAlerts(queryFilters);
   const categories = useCategories();
 
-  const data = alerts.data ?? [];
+  const data = useMemo(() => alerts.data ?? [], [alerts.data]);
   const offline = alerts.isError && isNetworkError(alerts.error) && data.length > 0;
   const activeFilters = (filters.categoryId ? 1 : 0) + (filters.priority ? 1 : 0) + (filters.status ? 1 : 0);
 
-  // Markers + initial region derived from the alerts and the user position.
-  const map = useAlertMap({ alerts: data, userCoords: location.coords });
+  // Search-by-animal: client-side filter (debounced) over the already-loaded alerts, matching
+  // the category name. Zone/address search is a future phase (needs geocoding).
+  const debouncedSearch = useDebouncedValue(search.trim(), 300);
+  const visibleData = useMemo(() => {
+    const q = debouncedSearch.toLowerCase();
+    if (!q) return data;
+    return data.filter((a) => a.categoryName.toLowerCase().includes(q));
+  }, [data, debouncedSearch]);
+
+  // Markers + initial region derived from the (filtered) alerts and the user position.
+  const map = useAlertMap({ alerts: visibleData, userCoords: location.coords });
 
   const previewAlert = data.find((a) => a.id === previewId) ?? null;
 
@@ -65,6 +76,8 @@ export default function CitizenMapScreen() {
       <View style={[styles.searchWrap, { padding: spacing.md }]}>
         <SearchBar
           placeholder="Buscar zona o animal"
+          value={search}
+          onChangeText={setSearch}
           onFilterPress={() => setFiltersOpen(true)}
           activeFilters={activeFilters}
         />
@@ -111,10 +124,19 @@ export default function CitizenMapScreen() {
           />
         )}
 
-        {/* Empty state overlaid on the live map (§4.4 vacío). */}
-        {alerts.status === 'success' && data.length === 0 ? (
+        {/* Empty state overlaid on the live map (§4.4 vacío). Distingue "sin resultados de
+            búsqueda" de "no hay alertas". */}
+        {alerts.status === 'success' && visibleData.length === 0 ? (
           <View style={styles.center} pointerEvents="box-none">
-            <EmptyState icon="map" title="Todo tranquilo por acá" message="No hay alertas activas en tu zona." />
+            {debouncedSearch ? (
+              <EmptyState
+                icon="search"
+                title="Sin resultados"
+                message={`No encontramos alertas de "${debouncedSearch}" en tu zona.`}
+              />
+            ) : (
+              <EmptyState icon="map" title="Todo tranquilo por acá" message="No hay alertas activas en tu zona." />
+            )}
           </View>
         ) : null}
 

@@ -33,6 +33,10 @@ namespace Habita.API.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)");
 
+                    b.Property<string>("AnonymousReporterId")
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
                     b.Property<int>("CategoryId")
                         .HasColumnType("integer");
 

@@ -47,8 +47,10 @@ public sealed class TestDb : IDisposable
         return user;
     }
 
-    /// <summary>Inserts a Pending alert for the given reporter (null = guest).</summary>
-    public Alert AddAlert(string? reporterId, AlertStatus status = AlertStatus.Pending)
+    /// <summary>Inserts a Pending alert for the given reporter (null = guest). Pass
+    /// <paramref name="anonymousReporterId"/> to simulate a guest-created alert.</summary>
+    public Alert AddAlert(
+        string? reporterId, AlertStatus status = AlertStatus.Pending, string? anonymousReporterId = null)
     {
         var categoryId = Db.FaunaCategories.Where(c => c.IsActive).Select(c => c.Id).First();
         var now = DateTime.UtcNow;
@@ -56,6 +58,7 @@ public sealed class TestDb : IDisposable
         {
             Id = Guid.NewGuid(),
             ReporterId = reporterId,
+            AnonymousReporterId = anonymousReporterId,
             CategoryId = categoryId,
             Priority = Priority.High,
             Status = status,

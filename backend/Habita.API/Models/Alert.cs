@@ -11,6 +11,11 @@ public class Alert
     public string? ReporterId { get; set; }
     public User? Reporter { get; set; }
 
+    // The guest JWT subject (synthetic id) when the creator is anonymous; null for registered
+    // reporters. Not an FK (guests have no AspNetUsers row). Lets a guest delete their own alert
+    // within their session by matching the current token (agt.md §15 · Fase 6.x).
+    public string? AnonymousReporterId { get; set; }
+
     public int CategoryId { get; set; }
     public FaunaCategory Category { get; set; } = null!;
 

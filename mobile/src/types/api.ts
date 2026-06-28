@@ -95,6 +95,9 @@ export interface AlertDetailDto extends AlertListItemDto {
   reporterReputation: number;
   /** Whether the current user already validated (confirm/reject). */
   hasValidated: boolean;
+  /** Server-computed: whether the caller may soft-delete this alert (owner/guest/authority +
+   * still Pending with no validations). Drives the "Eliminar reporte" button. */
+  canDelete: boolean;
 }
 
 export interface AlertFilters {

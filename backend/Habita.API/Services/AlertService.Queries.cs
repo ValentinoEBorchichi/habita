@@ -11,7 +11,8 @@ public partial class AlertService
     public async Task<IReadOnlyList<AlertListItemDto>> ListAsync(
         AlertFilters filters, string callerId, CancellationToken ct = default)
     {
-        var query = _db.Alerts.AsNoTracking().Include(a => a.Category).AsQueryable();
+        var query = _db.Alerts.AsNoTracking().Include(a => a.Category)
+            .Where(a => a.Status != AlertStatus.Cancelled);
 
         if (filters.CategoryId is int categoryId)
             query = query.Where(a => a.CategoryId == categoryId);
@@ -52,25 +53,27 @@ public partial class AlertService
             .ToList();
     }
 
-    public async Task<AlertDetailDto?> GetByIdAsync(Guid id, string callerId, CancellationToken ct = default)
+    public async Task<AlertDetailDto?> GetByIdAsync(
+        Guid id, string callerId, bool callerIsAuthority, CancellationToken ct = default)
     {
         var alert = await _db.Alerts.AsNoTracking()
             .Include(a => a.Category)
             .Include(a => a.Reporter)
-            .FirstOrDefaultAsync(a => a.Id == id, ct);
+            .FirstOrDefaultAsync(a => a.Id == id && a.Status != AlertStatus.Cancelled, ct);
         if (alert is null)
             return null;
 
         var isFollowing = await IsFollowingAsync(id, callerId, ct);
         var hasValidated = !string.IsNullOrEmpty(callerId)
             && await _db.AlertValidations.AnyAsync(v => v.AlertId == id && v.UserId == callerId, ct);
-        return AlertMapper.ToDetail(alert, callerId, isFollowing, hasValidated, distanceMeters: null);
+        return AlertMapper.ToDetail(
+            alert, callerId, callerIsAuthority, isFollowing, hasValidated, distanceMeters: null);
     }
 
     public async Task<IReadOnlyList<AlertListItemDto>> MineAsync(string callerId, CancellationToken ct = default)
     {
         var alerts = await _db.Alerts.AsNoTracking().Include(a => a.Category)
-            .Where(a => a.ReporterId == callerId)
+            .Where(a => a.ReporterId == callerId && a.Status != AlertStatus.Cancelled)
             .OrderByDescending(a => a.CreatedAt)
             .ToListAsync(ct);
         var follows = await LoadFollowSetAsync(alerts.Select(a => a.Id), callerId, ct);
@@ -83,7 +86,7 @@ public partial class AlertService
         // an Include after Select(f => f.Alert) is ignored by EF Core, leaving Category null
         // (→ NRE in the mapper). Mapping runs in memory so the follow ordering is preserved.
         var follows = await _db.AlertFollows.AsNoTracking()
-            .Where(f => f.UserId == callerId)
+            .Where(f => f.UserId == callerId && f.Alert.Status != AlertStatus.Cancelled)
             .OrderByDescending(f => f.CreatedAt)
             .Include(f => f.Alert).ThenInclude(a => a.Category)
             .ToListAsync(ct);

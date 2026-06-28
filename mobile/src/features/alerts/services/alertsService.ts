@@ -39,6 +39,11 @@ export const alertsService = {
     return data;
   },
 
+  /** Soft-delete (cancel) an alert. Authorized server-side (owner/guest/authority). */
+  async remove(id: string): Promise<void> {
+    await apiClient.delete(`/alerts/${id}`);
+  },
+
   // --- Mutations (citizen: validate/follow · authority: status) -------------
 
   async validate(id: string, vote: ValidationVote): Promise<void> {

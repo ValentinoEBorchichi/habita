@@ -27,4 +27,7 @@ public record AlertDetailDto(
     string ReporterId,
     string ReporterDisplayName,
     int ReporterReputation,
-    bool HasValidated);
+    bool HasValidated,
+    // True when the caller may soft-delete this alert: they own it (Citizen reporter or the guest
+    // who created it) or they're an Authority, AND it's still Pending with no validations.
+    bool CanDelete);

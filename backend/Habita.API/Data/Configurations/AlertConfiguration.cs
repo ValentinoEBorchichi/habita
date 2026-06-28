@@ -13,6 +13,7 @@ public class AlertConfiguration : IEntityTypeConfiguration<Alert>
 
         builder.Property(a => a.Priority).HasConversion<string>().HasMaxLength(16);
         builder.Property(a => a.Status).HasConversion<string>().HasMaxLength(16);
+        builder.Property(a => a.AnonymousReporterId).HasMaxLength(450);
         builder.Property(a => a.Address).IsRequired().HasMaxLength(300);
         builder.Property(a => a.Description).HasMaxLength(1000);
         builder.Property(a => a.PhotoUrl).HasMaxLength(500);

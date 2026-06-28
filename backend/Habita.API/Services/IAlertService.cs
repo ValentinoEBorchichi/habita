@@ -14,10 +14,19 @@ public interface IAlertService
     Task<IReadOnlyList<AlertListItemDto>> ListAsync(
         AlertFilters filters, string callerId, CancellationToken ct = default);
 
-    Task<AlertDetailDto?> GetByIdAsync(Guid id, string callerId, CancellationToken ct = default);
+    Task<AlertDetailDto?> GetByIdAsync(
+        Guid id, string callerId, bool callerIsAuthority, CancellationToken ct = default);
 
     Task<AlertDetailDto> CreateAsync(
-        CreateAlertRequest request, string? reporterId, CancellationToken ct = default);
+        CreateAlertRequest request, string? reporterId, string? anonymousReporterId,
+        CancellationToken ct = default);
+
+    /// <summary>
+    /// Soft-deletes (status → Cancelled) an untouched Pending alert. Allowed for an Authority or
+    /// the owner (Citizen reporter / guest creator matched by token). 403 if not allowed, 409 if
+    /// the alert already has validations or isn't Pending, 404 if missing/already cancelled.
+    /// </summary>
+    Task CancelAsync(Guid id, string callerId, bool callerIsAuthority, CancellationToken ct = default);
 
     Task<AlertDetailDto> ValidateAsync(
         Guid id, ValidateAlertRequest request, string citizenId, CancellationToken ct = default);
