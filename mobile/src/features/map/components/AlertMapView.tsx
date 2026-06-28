@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import MapView, { Marker, PROVIDER_GOOGLE, type Region } from 'react-native-maps';
 import Animated, {
   Easing,
@@ -41,27 +41,56 @@ export interface AlertMapViewProps {
  */
 export function AlertMapView({ markers, region, userCoords, onPressMarker }: AlertMapViewProps) {
   const { colors } = useTheme();
+  const mapRef = useRef<MapView>(null);
+
+  // "Volver a mi ubicación": recenter the map on the user when they pan away (§6).
+  const recenter = () => {
+    if (!userCoords) return;
+    mapRef.current?.animateToRegion(
+      { ...userCoords, latitudeDelta: 0.04, longitudeDelta: 0.04 },
+      350,
+    );
+  };
 
   return (
-    <MapView
-      provider={provider}
-      style={StyleSheet.absoluteFill}
-      initialRegion={region}
-      showsUserLocation={false}
-      showsMyLocationButton={false}
-      showsCompass={false}
-      toolbarEnabled={false}
-    >
-      {markers.map((m) => (
-        <AlertMarkerPin key={m.id} marker={m} colors={colors} onPress={() => onPressMarker(m.id)} />
-      ))}
+    <View style={StyleSheet.absoluteFill}>
+      <MapView
+        ref={mapRef}
+        provider={provider}
+        style={StyleSheet.absoluteFill}
+        initialRegion={region}
+        showsUserLocation={false}
+        showsMyLocationButton={false}
+        showsCompass={false}
+        toolbarEnabled={false}
+      >
+        {markers.map((m) => (
+          <AlertMarkerPin key={m.id} marker={m} colors={colors} onPress={() => onPressMarker(m.id)} />
+        ))}
 
+        {userCoords ? (
+          <Marker coordinate={userCoords} anchor={{ x: 0.5, y: 0.5 }} tracksViewChanges={false}>
+            <View style={[styles.userDot, { backgroundColor: colors.secondary, borderColor: colors.surface }]} />
+          </Marker>
+        ) : null}
+      </MapView>
+
+      {/* Recenter button — sits above the FAB (bottom-right), only with GPS available. */}
       {userCoords ? (
-        <Marker coordinate={userCoords} anchor={{ x: 0.5, y: 0.5 }} tracksViewChanges={false}>
-          <View style={[styles.userDot, { backgroundColor: colors.secondary, borderColor: colors.surface }]} />
-        </Marker>
+        <Pressable
+          onPress={recenter}
+          accessibilityRole="button"
+          accessibilityLabel="Volver a mi ubicación"
+          hitSlop={8}
+          style={({ pressed }) => [
+            styles.recenter,
+            { backgroundColor: colors.surface, borderColor: colors.border, opacity: pressed ? 0.85 : 1 },
+          ]}
+        >
+          <Icon name="locate" size={22} color={colors.primary500} />
+        </Pressable>
       ) : null}
-    </MapView>
+    </View>
   );
 }
 
@@ -144,4 +173,20 @@ const styles = StyleSheet.create({
   halo: { position: 'absolute', width: HALO, height: HALO, borderRadius: HALO / 2 },
   pin: { alignItems: 'center', justifyContent: 'center' },
   userDot: { width: 18, height: 18, borderRadius: 9, borderWidth: 3 },
+  recenter: {
+    position: 'absolute',
+    right: 22,
+    bottom: 92,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#0D3826',
+    shadowOpacity: 0.18,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 5,
+  },
 });

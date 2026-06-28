@@ -21,6 +21,7 @@ import {
   Image as ImageIcon,
   Info,
   LayoutDashboard,
+  LocateFixed,
   LogOut,
   Map,
   MapPin,
@@ -62,6 +63,7 @@ export const icons = {
   // acciones
   report: Plus,
   location: MapPin,
+  locate: LocateFixed,
   camera: Camera,
   gallery: ImageIcon,
   share: Share2,

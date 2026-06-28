@@ -79,13 +79,17 @@ public partial class AlertService
 
     public async Task<IReadOnlyList<AlertListItemDto>> FollowedAsync(string callerId, CancellationToken ct = default)
     {
-        var alerts = await _db.AlertFollows.AsNoTracking()
+        // Include the alert + its category through the follow nav BEFORE any projection:
+        // an Include after Select(f => f.Alert) is ignored by EF Core, leaving Category null
+        // (→ NRE in the mapper). Mapping runs in memory so the follow ordering is preserved.
+        var follows = await _db.AlertFollows.AsNoTracking()
             .Where(f => f.UserId == callerId)
             .OrderByDescending(f => f.CreatedAt)
-            .Select(f => f.Alert)
-            .Include(a => a.Category)
+            .Include(f => f.Alert).ThenInclude(a => a.Category)
             .ToListAsync(ct);
-        return alerts.Select(a => AlertMapper.ToListItem(a, callerId, isFollowing: true, null)).ToList();
+        return follows
+            .Select(f => AlertMapper.ToListItem(f.Alert, callerId, isFollowing: true, null))
+            .ToList();
     }
 
     private Task<bool> IsFollowingAsync(Guid alertId, string userId, CancellationToken ct)

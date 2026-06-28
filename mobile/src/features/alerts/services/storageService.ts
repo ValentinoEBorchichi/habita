@@ -1,3 +1,5 @@
+import * as FileSystem from 'expo-file-system/legacy';
+
 import { apiClient } from '@/lib/apiClient';
 import type { UploadTokenRequest, UploadTokenResponse } from '@/types/api';
 
@@ -29,21 +31,23 @@ export const storageService = {
    * the binary to it directly (the private key never reaches the client).
    */
   async uploadPhoto(photo: LocalPhoto): Promise<string> {
+    const contentType = photo.mimeType ?? 'application/octet-stream';
     const token = await storageService.requestUploadToken({
       contentType: photo.mimeType,
       fileExtension: extensionFor(photo),
     });
 
-    // Read the local asset and PUT it to the signed URL.
-    const fileResponse = await fetch(photo.uri);
-    const blob = await fileResponse.blob();
-    const upload = await fetch(token.uploadUrl, {
-      method: 'PUT',
-      headers: { 'Content-Type': photo.mimeType ?? 'application/octet-stream' },
-      body: blob,
+    // PUT the binary straight to the signed URL with expo-file-system (NOT
+    // fetch(uri).blob()): on Android the blob path frequently uploads an empty body
+    // — HTTP 200 but a 0-byte object — so the photo "subió" yet renders blank. This
+    // streams the real file bytes natively.
+    const result = await FileSystem.uploadAsync(token.uploadUrl, photo.uri, {
+      httpMethod: 'PUT',
+      uploadType: FileSystem.FileSystemUploadType.BINARY_CONTENT,
+      headers: { 'Content-Type': contentType },
     });
-    if (!upload.ok) {
-      throw new Error(`Photo upload failed (${upload.status})`);
+    if (result.status < 200 || result.status >= 300) {
+      throw new Error(`Photo upload failed (${result.status})`);
     }
 
     return token.publicUrl;

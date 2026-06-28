@@ -154,6 +154,26 @@ public class AlertServiceTests
     }
 
     [Fact]
+    public async Task Followed_returns_the_alert_with_its_category_loaded()
+    {
+        // Regression: FollowedAsync used to Include(Category) after Select(f => f.Alert),
+        // which EF Core ignores → Category null → NRE in the mapper → 500 on the "Seguidas" tab.
+        using var fx = new TestDb();
+        var citizen = fx.AddUser("Citizen");
+        var alert = fx.AddAlert(fx.AddUser("Reporter").Id);
+        var sut = NewService(fx);
+
+        await sut.FollowAsync(alert.Id, citizen.Id);
+
+        var followed = await sut.FollowedAsync(citizen.Id);
+
+        var item = Assert.Single(followed);
+        Assert.Equal(alert.Id, item.Id);
+        Assert.True(item.IsFollowing);
+        Assert.False(string.IsNullOrEmpty(item.CategoryName));
+    }
+
+    [Fact]
     public async Task Guest_reported_alert_auto_verifies_without_crashing()
     {
         using var fx = new TestDb();
