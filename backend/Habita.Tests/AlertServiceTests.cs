@@ -267,4 +267,76 @@ public class AlertServiceTests
 
         Assert.Equal(AlertStatus.Verified, fx.StatusOf(alert.Id));
     }
+
+    [Fact]
+    public async Task Reporter_cannot_validate_their_own_alert_returns_403()
+    {
+        // Bug 2 (reputation integrity): a registered reporter must not confirm/reject their
+        // own report. No vote is recorded, the status stays Pending and no points are awarded.
+        using var fx = new TestDb();
+        var reporter = fx.AddUser("Reporter", reputation: 0);
+        var alert = fx.AddAlert(reporter.Id);
+        var sut = NewService(fx);
+
+        var ex = await Assert.ThrowsAsync<AppException>(() =>
+            sut.ValidateAsync(alert.Id, new ValidateAlertRequest(ValidationVote.Confirm), reporter.Id));
+
+        Assert.Equal(403, ex.StatusCode);
+        Assert.False(await fx.Db.AlertValidations.AnyAsync(v => v.AlertId == alert.Id));
+        Assert.Equal(AlertStatus.Pending, fx.StatusOf(alert.Id));
+        Assert.Equal(0, fx.ReputationOf(reporter.Id));
+    }
+
+    [Fact]
+    public async Task Guest_reporter_cannot_validate_their_own_anonymous_alert_returns_403()
+    {
+        // Bug 2 (guest case): the guest creator, matched by token subject, can't validate either.
+        using var fx = new TestDb();
+        const string guestId = "guest-xyz-789";
+        var alert = fx.AddAlert(reporterId: null, anonymousReporterId: guestId);
+        var sut = NewService(fx);
+
+        var ex = await Assert.ThrowsAsync<AppException>(() =>
+            sut.ValidateAsync(alert.Id, new ValidateAlertRequest(ValidationVote.Confirm), guestId));
+
+        Assert.Equal(403, ex.StatusCode);
+        Assert.False(await fx.Db.AlertValidations.AnyAsync(v => v.AlertId == alert.Id));
+    }
+
+    [Fact]
+    public async Task Reporter_can_still_delete_after_a_blocked_self_validation()
+    {
+        // Bug 3: with self-validation blocked, the reporter can't add activity to their own
+        // alert, so an untouched Pending alert remains deletable. (Resolves the old
+        // "can't delete after self-confirming" without touching CanDelete.)
+        using var fx = new TestDb();
+        var reporter = fx.AddUser("Reporter");
+        var alert = fx.AddAlert(reporter.Id);
+        var sut = NewService(fx);
+
+        await Assert.ThrowsAsync<AppException>(() =>
+            sut.ValidateAsync(alert.Id, new ValidateAlertRequest(ValidationVote.Confirm), reporter.Id));
+
+        await sut.CancelAsync(alert.Id, reporter.Id, callerIsAuthority: false);
+        Assert.Equal(AlertStatus.Cancelled, fx.StatusOf(alert.Id));
+    }
+
+    [Fact]
+    public async Task Reporter_can_create_multiple_alerts_in_the_same_session()
+    {
+        // Bug 1: there is no per-reporter uniqueness rule — a user can report many times.
+        using var fx = new TestDb();
+        var reporter = fx.AddUser("Reporter");
+        var categoryId = fx.Db.FaunaCategories.Where(c => c.IsActive).Select(c => c.Id).First();
+        var sut = NewService(fx);
+
+        CreateAlertRequest Req() =>
+            new(categoryId, Priority.Medium, -27.45, -58.98, "Calle 1, Resistencia", null, null, null);
+
+        var first = await sut.CreateAsync(Req(), reporter.Id, anonymousReporterId: null);
+        var second = await sut.CreateAsync(Req(), reporter.Id, anonymousReporterId: null);
+
+        Assert.NotEqual(first.Id, second.Id);
+        Assert.Equal(2, (await sut.MineAsync(reporter.Id)).Count);
+    }
 }

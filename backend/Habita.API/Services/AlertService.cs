@@ -75,6 +75,13 @@ public partial class AlertService : IAlertService
         var alert = await _db.Alerts.FirstOrDefaultAsync(a => a.Id == id, ct)
             ?? throw AppException.NotFound("La alerta no existe.");
 
+        // Nobody can validate their own report (reputation integrity, §7): a reporter could
+        // otherwise self-confirm to farm points or self-reject. Covers both the registered
+        // reporter (ReporterId) and the guest creator (AnonymousReporterId). 403, mirroring the
+        // ownership guard in CancelAsync.
+        if (alert.ReporterId == citizenId || alert.AnonymousReporterId == citizenId)
+            throw AppException.Forbidden("No podés validar tu propio reporte.");
+
         // One validation per user (UNIQUE(AlertId, UserId)). Friendly pre-check; the unique
         // index is the authoritative guard (see the catch below).
         if (await _db.AlertValidations.AnyAsync(v => v.AlertId == id && v.UserId == citizenId, ct))

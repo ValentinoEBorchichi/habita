@@ -213,6 +213,7 @@ export function AlertDetailView({ id, variant, mode = 'registered' }: AlertDetai
           {variant === 'citizen' ? (
             <CitizenActions
               mode={mode}
+              isMine={alert.isMine}
               hasValidated={alert.hasValidated}
               isClosed={isClosed}
               isFollowing={alert.isFollowing}
@@ -291,6 +292,7 @@ export function AlertDetailView({ id, variant, mode = 'registered' }: AlertDetai
 /** Citizen action block — E1 (anon) · E2 (registered) · E3 (ya validada). */
 function CitizenActions({
   mode,
+  isMine,
   hasValidated,
   isClosed,
   isFollowing,
@@ -302,6 +304,7 @@ function CitizenActions({
   onShare,
 }: {
   mode: CitizenMode;
+  isMine: boolean;
   hasValidated: boolean;
   isClosed: boolean;
   isFollowing: boolean;
@@ -339,9 +342,18 @@ function CitizenActions({
   }
 
   // E2 · registrado: prompt + confirmar/falsa + seguir + compartir.
+  // Excepción: el propio reporter no puede validar su alerta (integridad de reputación);
+  // en su lugar ve un aviso. Seguir/compartir siguen disponibles.
   return (
     <View style={{ gap: spacing.sm }}>
-      {!isClosed ? (
+      {isMine ? (
+        <View style={[styles.doneCard, { backgroundColor: colors.surfaceVar, borderColor: colors.border, borderRadius: radius.md }]}>
+          <Icon name="info" size={18} color={colors.textSecondary} />
+          <Typography variant="bodyMed" color="secondary">
+            No podés validar tu propio reporte
+          </Typography>
+        </View>
+      ) : !isClosed ? (
         <>
           <Typography variant="bodyMed">¿Seguís viendo al animal en el lugar?</Typography>
           <View style={styles.actionRow}>

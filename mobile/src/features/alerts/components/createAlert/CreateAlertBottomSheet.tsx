@@ -72,7 +72,10 @@ export function CreateAlertBottomSheet({ visible, onClose, initialCoords }: Crea
         categoryIconKey: category.iconKey,
       });
       onClose();
-      setShowSuccess(true);
+      // Defer to the next frame so the closing BottomSheet and the success dialog (both
+      // native RNModals) don't transition in the same commit — stacking two modals in one
+      // frame strands the presentation on iOS and can block the next "Reportar" (§ bug 1).
+      requestAnimationFrame(() => setShowSuccess(true));
     } catch {
       // Optimistic insert rolled back in the hook; keep the draft so nothing is lost.
       toast.show({ tone: 'danger', message: 'No pudimos publicar la alerta. Probá de nuevo.' });
