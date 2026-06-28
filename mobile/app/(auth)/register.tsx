@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { ControlledTextField } from '@/components/ui/ControlledTextField';
 import { Icon } from '@/components/ui/Icon';
 import { Typography } from '@/components/ui/Typography';
+import { VerificationCodeView } from '@/features/auth/components/VerificationCodeView';
 import { useAuth } from '@/features/auth/AuthProvider';
 import {
   registerStep1Schema,
@@ -16,14 +17,16 @@ import {
   type RegisterStep1Values,
   type RegisterStep2Values,
 } from '@/features/auth/schemas';
+import { authService, type SignUpInput } from '@/features/auth/services/authService';
 import { getApiErrorMessage } from '@/lib/apiError';
 import { useTheme } from '@/theme/ThemeProvider';
 
 export default function RegisterScreen() {
   const { colors, spacing } = useTheme();
   const { signUp } = useAuth();
-  const [step, setStep] = useState<1 | 2>(1);
+  const [step, setStep] = useState<1 | 2 | 3>(1);
   const [credentials, setCredentials] = useState<RegisterStep1Values | null>(null);
+  const [pending, setPending] = useState<SignUpInput | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
 
   const step1 = useForm<RegisterStep1Values>({
@@ -44,19 +47,23 @@ export default function RegisterScreen() {
     setStep(2);
   });
 
+  // Step 2 no longer creates the account: it sends the email code (verificación de identidad,
+  // agt.md §15) and advances to step 3. The account is created after the code is verified.
   const onStep2 = step2.handleSubmit(async (values) => {
     if (!credentials) return;
     setServerError(null);
+    const input: SignUpInput = {
+      email: credentials.email.trim(),
+      password: credentials.password,
+      displayName: values.displayName.trim(),
+      zone: values.zone?.trim() || undefined,
+    };
     try {
-      await signUp({
-        email: credentials.email.trim(),
-        password: credentials.password,
-        displayName: values.displayName.trim(),
-        zone: values.zone?.trim() || undefined,
-      });
-      // Routing to (citizen) happens in the root layout once the profile loads.
+      await authService.requestRegisterCode(input.email);
+      setPending(input);
+      setStep(3);
     } catch (error) {
-      setServerError(getApiErrorMessage(error, 'No se pudo crear la cuenta.'));
+      setServerError(getApiErrorMessage(error, 'No se pudo enviar el código.'));
     }
   });
 
@@ -68,9 +75,9 @@ export default function RegisterScreen() {
       >
         <ScrollView contentContainerStyle={[styles.content, { padding: spacing.lg, gap: spacing.md }]}>
           <View style={{ gap: spacing.xs }}>
-            <Text style={[styles.step, { color: colors.textSecondary }]}>Paso {step} de 2</Text>
+            <Text style={[styles.step, { color: colors.textSecondary }]}>Paso {step} de 3</Text>
             <Text style={[styles.title, { color: colors.primary500 }]}>
-              {step === 1 ? 'Crear cuenta' : 'Tu perfil'}
+              {step === 1 ? 'Crear cuenta' : step === 2 ? 'Tu perfil' : 'Verificá tu email'}
             </Text>
           </View>
 
@@ -105,7 +112,7 @@ export default function RegisterScreen() {
               />
               <Button title="Continuar" onPress={onStep1} />
             </View>
-          ) : (
+          ) : step === 2 ? (
             <View key="step2" style={{ gap: spacing.md }}>
               <ControlledTextField
                 control={step2.control}
@@ -123,11 +130,25 @@ export default function RegisterScreen() {
                 <Text style={[styles.notice, { color: colors.danger }]}>{serverError}</Text>
               ) : null}
               <Button
-                title="Crear cuenta"
+                title="Continuar"
                 onPress={onStep2}
                 loading={step2.formState.isSubmitting}
               />
               <Button title="Volver" variant="tertiary" onPress={() => setStep(1)} />
+            </View>
+          ) : (
+            <View key="step3" style={{ gap: spacing.md }}>
+              <VerificationCodeView
+                channel="email"
+                destination={pending?.email ?? ''}
+                onVerify={async (code) => {
+                  if (!pending) return;
+                  // On success the root navigator routes to (citizen) once the profile loads.
+                  await signUp(pending, code);
+                }}
+                onResend={() => authService.requestRegisterCode(pending?.email ?? '')}
+              />
+              <Button title="Volver" variant="tertiary" onPress={() => setStep(2)} />
             </View>
           )}
 

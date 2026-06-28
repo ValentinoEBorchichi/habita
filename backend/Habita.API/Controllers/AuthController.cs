@@ -19,10 +19,39 @@ public class AuthController : ControllerBase
     public async Task<ActionResult<AuthResponse>> Guest(CancellationToken ct)
         => Ok(await _auth.CreateGuestAsync(ct));
 
-    /// <summary>Registers a Citizen and returns access + refresh tokens.</summary>
+    /// <summary>Registers a Citizen and returns access + refresh tokens. (Legacy direct path —
+    /// kept as backup; the app uses register/request-code + register/verify.)</summary>
     [HttpPost("register")]
     public async Task<ActionResult<AuthResponse>> Register(RegisterRequest request, CancellationToken ct)
         => Ok(await _auth.RegisterAsync(request, ct));
+
+    // --- Identity verification (agt.md §15) -----------------------------------
+
+    /// <summary>Sends a 6-digit SMS code (mocked in dev) to start a verified guest session.</summary>
+    [HttpPost("guest/request-code")]
+    public async Task<IActionResult> RequestGuestCode(RequestPhoneCodeRequest request, CancellationToken ct)
+    {
+        await _auth.RequestGuestCodeAsync(request, ct);
+        return NoContent();
+    }
+
+    /// <summary>Verifies the phone code and issues a guest token (with the verified phone claim).</summary>
+    [HttpPost("guest/verify")]
+    public async Task<ActionResult<AuthResponse>> VerifyGuest(VerifyPhoneCodeRequest request, CancellationToken ct)
+        => Ok(await _auth.VerifyGuestPhoneAsync(request, ct));
+
+    /// <summary>Sends a 6-digit email code (real SMTP) to start registration. 409 if email taken.</summary>
+    [HttpPost("register/request-code")]
+    public async Task<IActionResult> RequestRegisterCode(RequestEmailCodeRequest request, CancellationToken ct)
+    {
+        await _auth.RequestRegisterCodeAsync(request, ct);
+        return NoContent();
+    }
+
+    /// <summary>Verifies the email code, then creates the Citizen account (returns tokens).</summary>
+    [HttpPost("register/verify")]
+    public async Task<ActionResult<AuthResponse>> VerifyRegistration(VerifyRegistrationRequest request, CancellationToken ct)
+        => Ok(await _auth.VerifyRegistrationAsync(request, ct));
 
     /// <summary>Validates credentials and returns access + refresh tokens with the detected role.</summary>
     [HttpPost("login")]

@@ -16,6 +16,7 @@ public class AuthService : IAuthService
     private readonly AppDbContext _db;
     private readonly ITokenService _tokens;
     private readonly IEmailSender _email;
+    private readonly IVerificationService _verification;
     private readonly JwtOptions _jwt;
 
     public AuthService(
@@ -23,39 +24,60 @@ public class AuthService : IAuthService
         AppDbContext db,
         ITokenService tokens,
         IEmailSender email,
+        IVerificationService verification,
         IOptions<JwtOptions> jwt)
     {
         _users = users;
         _db = db;
         _tokens = tokens;
         _email = email;
+        _verification = verification;
         _jwt = jwt.Value;
     }
 
     public Task<AuthResponse> CreateGuestAsync(CancellationToken ct = default)
+        => Task.FromResult(BuildGuest(phone: null));
+
+    /// <summary>
+    /// Builds a guest session (Anonymous JWT, no DB user, no refresh). When it expires (24h) the
+    /// client requests another. A verified <paramref name="phone"/> is embedded as a token claim
+    /// so the session carries the verified phone without extra persistence (agt.md §15).
+    /// </summary>
+    private AuthResponse BuildGuest(string? phone)
     {
-        // Anonymous tokens have no DB user and no refresh token. When it expires
-        // (24h) the client simply requests another guest token.
         var guestId = Guid.NewGuid().ToString();
         var (access, expiresAt) = _tokens.CreateAccessToken(
             guestId, email: null, role: nameof(UserRole.Anonymous),
-            TimeSpan.FromHours(_jwt.GuestTokenHours));
+            TimeSpan.FromHours(_jwt.GuestTokenHours), phone);
 
         var summary = new UserSummaryDto(guestId, string.Empty, "Invitado", nameof(UserRole.Anonymous));
-        return Task.FromResult(new AuthResponse(access, null, expiresAt, summary));
+        return new AuthResponse(access, null, expiresAt, summary);
     }
 
-    public async Task<AuthResponse> RegisterAsync(RegisterRequest request, CancellationToken ct = default)
+    public Task<AuthResponse> RegisterAsync(RegisterRequest request, CancellationToken ct = default)
+        => CreateCitizenAsync(
+            request.Email, request.Password, request.DisplayName, request.Zone,
+            emailConfirmed: false, ct);
+
+    /// <summary>
+    /// Creates a Citizen (account + role in one transaction) and issues tokens. Shared by the
+    /// legacy direct register and the verified register flow; the latter passes
+    /// <paramref name="emailConfirmed"/> = true since the email was just code-verified.
+    /// </summary>
+    private async Task<AuthResponse> CreateCitizenAsync(
+        string email, string password, string displayName, string? zone,
+        bool emailConfirmed, CancellationToken ct)
     {
-        if (await _users.FindByEmailAsync(request.Email) is not null)
+        if (await _users.FindByEmailAsync(email) is not null)
             throw new AuthException(StatusCodes.Status409Conflict, "Ese email ya está registrado.");
 
         var user = new User
         {
-            UserName = request.Email,
-            Email = request.Email,
-            DisplayName = request.DisplayName,
-            Zone = request.Zone,
+            UserName = email,
+            Email = email,
+            EmailConfirmed = emailConfirmed,
+            DisplayName = displayName,
+            Zone = zone,
             Role = UserRole.Citizen, // denormalized mirror, written in the same row.
             CreatedAt = DateTime.UtcNow,
         };
@@ -65,7 +87,7 @@ public class AuthService : IAuthService
         // is rolled back too.
         await using var tx = await _db.Database.BeginTransactionAsync(ct);
 
-        var created = await _users.CreateAsync(user, request.Password);
+        var created = await _users.CreateAsync(user, password);
         if (!created.Succeeded)
             throw new AuthException(StatusCodes.Status400BadRequest,
                 "No se pudo crear la cuenta.", DescribeErrors(created));
@@ -78,6 +100,35 @@ public class AuthService : IAuthService
         await tx.CommitAsync(ct);
 
         return await IssueForUserAsync(user, nameof(UserRole.Citizen), ct);
+    }
+
+    public async Task RequestGuestCodeAsync(RequestPhoneCodeRequest request, CancellationToken ct = default)
+        => await _verification.RequestCodeAsync(VerificationChannel.Phone, request.Phone, ct);
+
+    public async Task<AuthResponse> VerifyGuestPhoneAsync(
+        VerifyPhoneCodeRequest request, CancellationToken ct = default)
+    {
+        await _verification.VerifyAsync(VerificationChannel.Phone, request.Phone, request.Code, ct);
+        return BuildGuest(phone: request.Phone.Trim());
+    }
+
+    public async Task RequestRegisterCodeAsync(
+        RequestEmailCodeRequest request, CancellationToken ct = default)
+    {
+        // Fail early (and don't waste a code) if the email is already taken.
+        if (await _users.FindByEmailAsync(request.Email) is not null)
+            throw new AuthException(StatusCodes.Status409Conflict, "Ese email ya está registrado.");
+
+        await _verification.RequestCodeAsync(VerificationChannel.Email, request.Email, ct);
+    }
+
+    public async Task<AuthResponse> VerifyRegistrationAsync(
+        VerifyRegistrationRequest request, CancellationToken ct = default)
+    {
+        await _verification.VerifyAsync(VerificationChannel.Email, request.Email, request.Code, ct);
+        return await CreateCitizenAsync(
+            request.Email, request.Password, request.DisplayName, request.Zone,
+            emailConfirmed: true, ct);
     }
 
     public async Task<AuthResponse> LoginAsync(LoginRequest request, CancellationToken ct = default)

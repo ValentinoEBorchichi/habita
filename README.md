@@ -16,7 +16,10 @@ Monorepo con dos proyectos:
 - .NET SDK 10
 - Node 20+ y npm
 - PostgreSQL (local o un host como Railway/Render)
-- Expo Go o un development build para correr la app
+- Proyecto **Firebase** con Storage habilitado + service account JSON (`firebase-admin.json`).
+  El backend **no arranca** sin esa config (fail-fast — ver más abajo).
+- Un **development build** (EAS) para correr la app: por mapas, cámara, GPS y subida de
+  archivos, **Expo Go no alcanza**.
 
 ---
 
@@ -43,12 +46,20 @@ string a tu PostgreSQL. `appsettings.json` queda con las claves vacías.
 > ```json
 > {
 >   "ConnectionStrings": { "Default": "Host=localhost;Database=habita;Username=postgres;Password=postgres" },
->   "Jwt": { "Key": "dev-only-clave-larga-cambiar-1234567890abcd", "Issuer": "habita-api", "Audience": "habita-app" }
+>   "Jwt": { "Key": "dev-only-clave-larga-cambiar-1234567890abcd", "Issuer": "habita-api", "Audience": "habita-app" },
+>   "Firebase": { "ProjectId": "tu-proyecto", "CredentialPath": "firebase-admin.json", "StorageBucket": "tu-proyecto.firebasestorage.app" }
 > }
 > ```
 
-En Development, al arrancar se aplican las migraciones (incluida `AuthRefreshTokens`)
-y se seedean roles + usuarios demo automáticamente.
+> **Firebase (fail-fast):** la API valida la sección `Firebase` al arrancar y **no levanta**
+> si falta `ProjectId`/`StorageBucket`/`CredentialPath` o si el archivo apuntado por
+> `CredentialPath` (ej. `Habita.API/firebase-admin.json`, **gitignored**) no existe. Ese JSON
+> es el service account de Firebase Admin y **nunca** se commitea. La private key se queda en
+> el server: el cliente sube las fotos con una **signed URL V4** de corta duración.
+
+En Development, al arrancar se aplican las migraciones automáticamente (la última es
+**`AlertCancellation`** — agrega `Alert.AnonymousReporterId`) y se seedean roles + usuarios
+demo. Para aplicarlas a mano: `dotnet tool run dotnet-ef database update --project Habita.API`.
 
 ### Auth — probar los tres caminos
 
@@ -144,7 +155,13 @@ app/
 
 - **Mapa del ciudadano (Fase 6):** mapa interactivo real con `react-native-maps`
   —markers por prioridad, pulse en los recientes, tu posición— y **crear alerta**
-  desde el FAB (3 pasos, foto opcional). El mapa de la autoridad sigue como placeholder.
+  desde el FAB (3 pasos, foto opcional). **Buscador** por animal/categoría (filtra los
+  markers en vivo; zona/dirección queda para una fase con geocoding) y **botón de
+  recentrar** sobre el mapa. El mapa de la autoridad sigue como placeholder.
+- **Eliminar reporte (soft delete):** en el detalle, el dueño (Citizen o el guest que la
+  creó) o una autoridad pueden cancelar una alerta **mientras siga `Pending` y sin
+  validaciones**. Confirma con un modal; la alerta cancelada desaparece del mapa y de
+  todas las listas (`DELETE /api/alerts/{id}` → estado `Cancelled`, no borra la fila).
 - **Estados (`agt.md §4.4`):** cada pantalla maneja loading (Skeleton), cargado,
   vacío, error (+reintentar) y offline; el Mapa de ciudadano además resuelve
   permiso de **GPS** real (`expo-location`) y muestra el banner cuando no está.
@@ -159,14 +176,14 @@ app/
 > **Mapa en Android — leer antes de probar:** `react-native-maps` usa Google Maps en
 > Android, que necesita una API key real en `app.json` (`android.config.googleMaps.apiKey`).
 > Sin esa key el mapa sale **gris** en Android (emulador incluido); en iOS usa Apple Maps
-> y anda sin key. Hoy hay un placeholder a reemplazar. Por esto —y por la cámara/GPS— el
-> mapa requiere un **development build**, no Expo Go.
+> y anda sin key. La key real ya está puesta en `app.json`. Por esto —y por la cámara/GPS/
+> subida de fotos— el mapa requiere un **development build**, no Expo Go.
 
-> **Datos reales (Fase 5):** el `AlertsController` ya está (listar/crear/validar/seguir/
-> cambiar estado + `upload-token`), así que alertas, categorías y perfil pegan al backend
-> real. Lo único que sigue con **fixtures de dev** es **Stats** (`StatsController` llega en
-> Fase 9). La **foto** de las alertas usa el `FirebaseStorageStub`: se pide el `upload-token`
-> pero todavía no se sube el archivo real a Firebase (queda para cuando se configure Firebase).
+> **Datos reales:** el `AlertsController` ya está (listar/crear/validar/seguir/cambiar estado/
+> **eliminar** + `upload-token`), así que alertas, categorías y perfil pegan al backend real.
+> La **foto** de las alertas usa **Firebase Storage real**: el backend firma una signed URL V4
+> y el cliente sube el binario con `expo-file-system` (no `fetch().blob()` — ver `agt.md §17`).
+> Lo único que sigue con **fixtures de dev** es **Stats** (`StatsController` llega en Fase 9).
 
 ---
 

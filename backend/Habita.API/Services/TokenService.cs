@@ -15,7 +15,7 @@ public class TokenService : ITokenService
     public TokenService(IOptions<JwtOptions> jwt) => _jwt = jwt.Value;
 
     public (string Token, DateTime ExpiresAtUtc) CreateAccessToken(
-        string userId, string? email, string role, TimeSpan lifetime)
+        string userId, string? email, string role, TimeSpan lifetime, string? phone = null)
     {
         var expiresAtUtc = DateTime.UtcNow.Add(lifetime);
 
@@ -28,6 +28,8 @@ public class TokenService : ITokenService
         };
         if (!string.IsNullOrEmpty(email))
             claims.Add(new Claim(JwtRegisteredClaimNames.Email, email));
+        if (!string.IsNullOrEmpty(phone))
+            claims.Add(new Claim("phone", phone));
 
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwt.Key));
         var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);

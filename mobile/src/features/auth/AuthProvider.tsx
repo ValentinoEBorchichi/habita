@@ -3,7 +3,6 @@ import {
   useCallback,
   useContext,
   useEffect,
-  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -27,9 +26,11 @@ interface AuthContextValue {
   isAnonymous: boolean;
   isAuthenticated: boolean;
   isLoading: boolean;
-  signInAsGuest: () => Promise<void>;
+  /** Opens a verified guest session: checks the phone code, then stores the guest token. */
+  verifyGuestPhone: (phone: string, code: string) => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
-  signUp: (input: SignUpInput) => Promise<void>;
+  /** Creates a Citizen account after the email code was verified. */
+  signUp: (input: SignUpInput, code: string) => Promise<void>;
   signOut: () => Promise<void>;
   refreshToken: () => Promise<boolean>;
 }
@@ -44,26 +45,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserMe | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Dedupe concurrent guest sign-ins (bootstrap + auth-failure can race).
-  const guestInFlight = useRef<Promise<void> | null>(null);
-
   const loadProfile = useCallback(async () => {
     const me = await authService.me();
     setUser(me);
   }, []);
 
-  const signInAsGuest = useCallback(async () => {
-    if (guestInFlight.current) return guestInFlight.current;
-    const run = (async () => {
-      const auth = await authService.guest();
+  const verifyGuestPhone = useCallback(
+    async (phone: string, code: string) => {
+      const auth = await authService.verifyGuestCode(phone, code);
       await storeTokens(auth);
       await loadProfile();
-    })().finally(() => {
-      guestInFlight.current = null;
-    });
-    guestInFlight.current = run;
-    return run;
-  }, [loadProfile]);
+    },
+    [loadProfile],
+  );
 
   const signIn = useCallback(
     async (email: string, password: string) => {
@@ -75,8 +69,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const signUp = useCallback(
-    async (input: SignUpInput) => {
-      const auth = await authService.register(input);
+    async (input: SignUpInput, code: string) => {
+      const auth = await authService.verifyRegister(input, code);
       await storeTokens(auth);
       await loadProfile();
     },
@@ -138,7 +132,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     isAnonymous: role === 'anonymous',
     isAuthenticated: role === 'citizen' || role === 'authority',
     isLoading,
-    signInAsGuest,
+    verifyGuestPhone,
     signIn,
     signUp,
     signOut,

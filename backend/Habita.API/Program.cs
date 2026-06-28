@@ -101,7 +101,17 @@ builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IAlertService, AlertService>();
 builder.Services.AddScoped<IReputationService, ReputationService>();
 builder.Services.AddSingleton<ITokenService, TokenService>();
-builder.Services.AddSingleton<IEmailSender, MockEmailSender>();
+builder.Services.AddScoped<IVerificationService, VerificationService>();
+
+// Email: real SMTP when the "Smtp" section is configured (Gmail SMTP + app password works),
+// otherwise the dev mock that just logs the code/token. SMS is always mocked for now (TODO Twilio).
+builder.Services.Configure<SmtpOptions>(builder.Configuration.GetSection(SmtpOptions.SectionName));
+var smtp = builder.Configuration.GetSection(SmtpOptions.SectionName).Get<SmtpOptions>() ?? new SmtpOptions();
+if (smtp.IsConfigured)
+    builder.Services.AddSingleton<IEmailSender, SmtpEmailSender>();
+else
+    builder.Services.AddSingleton<IEmailSender, MockEmailSender>();
+builder.Services.AddSingleton<ISmsSender, MockSmsSender>();
 
 // Firebase Storage (signed upload URLs, §8/§14). Fail fast if misconfigured so a broken
 // setup surfaces at startup instead of on the first photo upload.

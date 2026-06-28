@@ -29,6 +29,22 @@ export const registerStep2Schema = z.object({
 });
 export type RegisterStep2Values = z.infer<typeof registerStep2Schema>;
 
+// Verificación de identidad — paso "teléfono" (guest).
+export const phoneSchema = z.object({
+  phone: z
+    .string()
+    .trim()
+    .min(8, 'Ingresá un teléfono válido')
+    .regex(/^\+?[0-9\s-]{8,20}$/, 'Teléfono inválido'),
+});
+export type PhoneValues = z.infer<typeof phoneSchema>;
+
+// Código de 6 dígitos (compartido teléfono/email).
+export const codeSchema = z.object({
+  code: z.string().regex(/^[0-9]{6}$/, 'El código son 6 dígitos'),
+});
+export type CodeValues = z.infer<typeof codeSchema>;
+
 // Recuperar paso 1: pedir email.
 export const forgotEmailSchema = z.object({ email });
 export type ForgotEmailValues = z.infer<typeof forgotEmailSchema>;

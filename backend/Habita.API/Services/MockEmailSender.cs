@@ -17,4 +17,10 @@ public class MockEmailSender : IEmailSender
             email, resetToken);
         return Task.CompletedTask;
     }
+
+    public Task SendVerificationCodeAsync(string email, string code, CancellationToken ct = default)
+    {
+        _logger.LogInformation("[DEV] Email verification code for {Email}: {Code}", email, code);
+        return Task.CompletedTask;
+    }
 }

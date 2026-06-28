@@ -3,11 +3,9 @@ import { useRef, useState } from 'react';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Button, Icon, Typography, useToast } from '@/components/ui';
+import { Button, Icon, Typography } from '@/components/ui';
 import type { IconKey } from '@/constants/icons';
-import { useAuth } from '@/features/auth/AuthProvider';
 import { markOnboardingSeen, onboardingSeenSync } from '@/features/onboarding/storage';
-import { getApiErrorMessage } from '@/lib/apiError';
 import { useTheme } from '@/theme/ThemeProvider';
 
 interface Slide {
@@ -40,15 +38,12 @@ const LAST = SLIDES.length - 1;
 export default function OnboardingScreen() {
   const { colors, spacing } = useTheme();
   const router = useRouter();
-  const toast = useToast();
-  const { signInAsGuest } = useAuth();
   const { width } = useWindowDimensions();
   const scrollRef = useRef<ScrollView>(null);
 
   // If the intro was already seen, open straight at the decision slide (A4).
   const initialIndex = onboardingSeenSync() ? LAST : 0;
   const [index, setIndex] = useState(initialIndex);
-  const [guestLoading, setGuestLoading] = useState(false);
 
   const goTo = (to: number) => {
     setIndex(to);
@@ -56,18 +51,11 @@ export default function OnboardingScreen() {
     if (to === LAST) void markOnboardingSeen();
   };
 
-  // F1 — Reportar sin cuenta: open a guest session, then the citizen map.
-  const onReportAnon = async () => {
-    setGuestLoading(true);
-    try {
-      await markOnboardingSeen();
-      await signInAsGuest();
-      router.replace('/(citizen)/(tabs)');
-    } catch (error) {
-      toast.show({ tone: 'danger', message: getApiErrorMessage(error) });
-    } finally {
-      setGuestLoading(false);
-    }
+  // F1 — Reportar sin cuenta: ahora pasa por verificación de teléfono (agt.md §15)
+  // antes de abrir la sesión guest. La pantalla de teléfono entra al mapa al verificar.
+  const onReportAnon = () => {
+    void markOnboardingSeen();
+    router.push('/(auth)/phone');
   };
 
   // F5 — Crear cuenta: go to registration (the root navigator routes to the map
@@ -134,12 +122,7 @@ export default function OnboardingScreen() {
         {isDecision ? (
           // A4 — the entry decision: two buttons.
           <View style={{ gap: spacing.sm }}>
-            <Button
-              title="Reportar sin cuenta"
-              onPress={() => void onReportAnon()}
-              loading={guestLoading}
-              fullWidth
-            />
+            <Button title="Reportar sin cuenta" onPress={onReportAnon} fullWidth />
             <Button title="Crear cuenta" variant="secondary" onPress={onCreateAccount} fullWidth />
           </View>
         ) : (
