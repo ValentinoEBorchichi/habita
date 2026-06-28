@@ -17,8 +17,7 @@
       "predictiveBackGestureEnabled": false,
       "config": {
         "googleMaps": {
-          "_comment_apiKey": "PENDIENTE (Fase 6): react-native-maps usa Google Maps en Android. SIN una key REAL acá el mapa sale GRIS en Android (emulador incluido). iOS usa Apple Maps y no necesita key. Reemplazá el placeholder por tu key de Google Cloud (Maps SDK for Android).",
-          "apiKey": "REPLACE_WITH_GOOGLE_MAPS_ANDROID_API_KEY"
+          "apiKey": "AIzaSyDl6T-yc5nFDxcAGiiyw-tpUZdiT2OpQU0"
         }
       }
     },

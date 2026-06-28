@@ -75,7 +75,7 @@ export default function RegisterScreen() {
           </View>
 
           {step === 1 ? (
-            <>
+            <View key="step1" style={{ gap: spacing.md }}>
               <ControlledTextField
                 control={step1.control}
                 name="email"
@@ -104,9 +104,9 @@ export default function RegisterScreen() {
                 type="password"
               />
               <Button title="Continuar" onPress={onStep1} />
-            </>
+            </View>
           ) : (
-            <>
+            <View key="step2" style={{ gap: spacing.md }}>
               <ControlledTextField
                 control={step2.control}
                 name="displayName"
@@ -128,7 +128,7 @@ export default function RegisterScreen() {
                 loading={step2.formState.isSubmitting}
               />
               <Button title="Volver" variant="tertiary" onPress={() => setStep(1)} />
-            </>
+            </View>
           )}
 
           <Link href="/(auth)/login" style={[styles.link, { color: colors.secondary }]}>
