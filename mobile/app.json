@@ -50,7 +50,8 @@
           "cameraPermission": "Habita usa la cámara para que puedas sacarle una foto al animal que estás reportando.",
           "microphonePermission": false
         }
-      ]
+      ],
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true,

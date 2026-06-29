@@ -59,9 +59,6 @@ export default function AuthorityDashboardScreen() {
   }
 
   const s = stats.data;
-  const urgentCount = data.filter(
-    (a) => a.priority === 'High' && (a.status === 'Pending' || a.status === 'InProgress'),
-  ).length;
   const isEmpty = (s?.totalActive ?? 0) === 0 && urgent.length === 0;
 
   return (
@@ -89,10 +86,10 @@ export default function AuthorityDashboardScreen() {
             <StatCard label="Activas" value={s?.totalActive ?? 0} icon="alerts" />
           </View>
           <View style={styles.statCol}>
-            <StatCard label="Urgentes" value={urgentCount} icon="warning" valueColor={colors.severityHigh} />
+            <StatCard label="Urgentes" value={s?.urgent ?? 0} icon="warning" valueColor={colors.severityHigh} />
           </View>
           <View style={styles.statCol}>
-            <StatCard label="Resueltas hoy" value={s?.resolvedToday ?? 0} icon="resolved" trend="+ hoy" trendDirection="up" />
+            <StatCard label="Resueltas" value={s?.resolvedInPeriod ?? 0} icon="resolved" trend="semana" trendDirection="up" />
           </View>
         </View>
 

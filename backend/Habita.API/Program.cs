@@ -15,6 +15,10 @@ using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// QuestPDF Community license: free for individuals and orgs with < US$1M annual revenue
+// (an educational project qualifies). Must be set before generating any PDF (StatsService).
+QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
+
 const string DevCorsPolicy = "DevCors";
 
 // EF Core + PostgreSQL
@@ -107,6 +111,7 @@ builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IAlertService, AlertService>();
 builder.Services.AddScoped<IAlertRealtimeNotifier, AlertRealtimeNotifier>();
 builder.Services.AddScoped<IReputationService, ReputationService>();
+builder.Services.AddScoped<IStatsService, StatsService>();
 builder.Services.AddSingleton<ITokenService, TokenService>();
 builder.Services.AddScoped<IVerificationService, VerificationService>();
 

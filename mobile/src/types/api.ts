@@ -152,18 +152,40 @@ export interface UploadTokenResponse {
   expiresAtUtc: string;
 }
 
-// --- Stats (GET /api/stats/summary — authority, backend pendiente) -----------
+// --- Stats (GET /api/stats/* — authority, ✅ implemented Fase 9) --------------
 
 export type StatsPeriod = 'week' | 'month' | 'year';
 
+/**
+ * Numeric summary (GET /api/stats/summary). `byStatus` is a point-in-time snapshot of EVERY
+ * non-cancelled alert by current status; the rest are scoped to the requested `period`.
+ */
 export interface StatsSummaryDto {
-  date: string;
+  period: StatsPeriod;
   totalActive: number;
-  pending: number;
-  inProgress: number;
-  resolvedToday: number;
-  newToday: number;
-  byLevel: { low: number; med: number; high: number };
-  byCategory: { categoryName: string; count: number }[];
-  byHour: { hour: number; count: number }[];
+  urgent: number;
+  resolvedInPeriod: number;
+  newInPeriod: number;
+  byStatus: {
+    pending: number;
+    verified: number;
+    inProgress: number;
+    resolved: number;
+    false: number;
+  };
+}
+
+/** A weighted point for the map heatmap (GET /api/stats/heatmap). */
+export interface HeatmapPointDto {
+  latitude: number;
+  longitude: number;
+  weight: number;
+}
+
+/** Alert count per fauna category (GET /api/stats/by-category). */
+export interface CategoryCountDto {
+  categoryId: number;
+  categoryName: string;
+  iconKey: string;
+  count: number;
 }
