@@ -120,13 +120,17 @@ export default function OnboardingScreen() {
         </View>
 
         {isDecision ? (
-          // A4 — the entry decision: two buttons.
-          <View style={{ gap: spacing.sm }}>
+          // A4 — the entry decision: two buttons. Stretch the container so both
+          // fullWidth buttons resolve to the same (full) width — the footer centers
+          // its children, so without this each button shrinks to its own text width.
+          <View style={{ gap: spacing.sm, alignSelf: 'stretch' }}>
             <Button title="Reportar sin cuenta" onPress={onReportAnon} fullWidth />
             <Button title="Crear cuenta" variant="secondary" onPress={onCreateAccount} fullWidth />
           </View>
         ) : (
-          <Button title="Siguiente" onPress={() => goTo(index + 1)} fullWidth />
+          <View style={{ alignSelf: 'stretch' }}>
+            <Button title="Siguiente" onPress={() => goTo(index + 1)} fullWidth />
+          </View>
         )}
       </View>
     </SafeAreaView>

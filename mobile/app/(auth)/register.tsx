@@ -39,7 +39,8 @@ export default function RegisterScreen() {
     defaultValues: { displayName: '', zone: '' },
   });
 
-  // Live password rules (B3): ✓ 8+ caracteres · ○ 1 número.
+  // Live password rules (B3) — mirror the backend Identity policy (see schemas.ts):
+  // 8+ caracteres · minúscula · mayúscula · número · carácter especial.
   const password = step1.watch('password') ?? '';
 
   const onStep1 = step1.handleSubmit((values) => {
@@ -101,7 +102,10 @@ export default function RegisterScreen() {
               />
               <View style={styles.rules}>
                 <PasswordRule met={password.length >= 8} label="8+ caracteres" />
+                <PasswordRule met={/[a-z]/.test(password)} label="1 minúscula" />
+                <PasswordRule met={/[A-Z]/.test(password)} label="1 mayúscula" />
                 <PasswordRule met={/\d/.test(password)} label="1 número" />
+                <PasswordRule met={/[^A-Za-z0-9]/.test(password)} label="1 carácter especial" />
               </View>
               <ControlledTextField
                 control={step1.control}
@@ -185,7 +189,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 28, fontWeight: '700' },
   notice: { fontSize: 13, fontWeight: '500' },
   link: { fontSize: 14, fontWeight: '600', textAlign: 'center', marginTop: 8 },
-  rules: { flexDirection: 'row', gap: 16, marginTop: -4 },
+  rules: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 16, rowGap: 8, marginTop: -4 },
   rule: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   ruleDot: { width: 14, height: 14, borderRadius: 7, borderWidth: 1.5 },
 });

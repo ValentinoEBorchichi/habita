@@ -50,6 +50,6 @@ export function StatCard({ label, value, icon, trend, trendDirection = 'flat', v
 }
 
 const styles = StyleSheet.create({
-  card: { gap: 4, minWidth: 140 },
+  card: { flex: 1, gap: 4 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
 });
