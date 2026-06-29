@@ -100,6 +100,19 @@ export interface AlertDetailDto extends AlertListItemDto {
   canDelete: boolean;
 }
 
+/**
+ * Payload of the `AlertStatusChanged` / `AlertConfirmationsUpdated` SignalR events (§12).
+ * Mirror of the backend `AlertRealtimeStatus`. Intentionally without per-user fields — the
+ * client patches these shared fields in the cache and refetches the detail to reconcile.
+ */
+export interface AlertRealtimeStatus {
+  alertId: string;
+  status: AlertStatus;
+  confirmationsCount: number;
+  falseCount: number;
+  updatedAt: string;
+}
+
 export interface AlertFilters {
   lat?: number;
   lng?: number;

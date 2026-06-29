@@ -21,11 +21,13 @@ public partial class AlertService : IAlertService
 
     private readonly AppDbContext _db;
     private readonly IReputationService _reputation;
+    private readonly IAlertRealtimeNotifier _realtime;
 
-    public AlertService(AppDbContext db, IReputationService reputation)
+    public AlertService(AppDbContext db, IReputationService reputation, IAlertRealtimeNotifier realtime)
     {
         _db = db;
         _reputation = reputation;
+        _realtime = realtime;
     }
 
     public async Task<AlertDetailDto> CreateAsync(
@@ -62,7 +64,14 @@ public partial class AlertService : IAlertService
         _db.Alerts.Add(alert);
         await _db.SaveChangesAsync(ct);
 
-        // hook(Fase 7): emit SignalR NewAlertNearby to clients within the reporter's area.
+        // Push only High-priority reports to the map in real time (urgent only, no noise §12);
+        // Medium/Low surface on the next TanStack Query refetch. The list item is per-user-neutral.
+        if (alert.Priority == Priority.High)
+        {
+            alert.Category = category; // loaded above; ToListItem reads Category.Name/IconKey
+            var listItem = AlertMapper.ToListItem(alert, callerId: string.Empty, isFollowing: false, distanceMeters: null);
+            await _realtime.NewAlertNearbyAsync(alert, listItem, ct);
+        }
 
         // The creator is the reporter (registered) or the guest; never an authority here.
         return (await GetByIdAsync(
@@ -138,7 +147,11 @@ public partial class AlertService : IAlertService
         else if (becameFalse)
             await _reputation.PenalizeAlertFalseByCommunityAsync(alert.ReporterId, ct);
 
-        // hook(Fase 7): emit SignalR AlertConfirmationsUpdated (+ AlertStatusChanged if it changed).
+        // Confirmations always change; the status only on an automatic transition. Detail viewers
+        // get the count update; a transition also reaches the map (Verified shown / False removed).
+        await _realtime.ConfirmationsUpdatedAsync(alert, ct);
+        if (becameVerified || becameFalse)
+            await _realtime.StatusChangedAsync(alert, ct);
 
         return (await GetByIdAsync(id, citizenId, callerIsAuthority: false, ct))!;
     }
@@ -184,7 +197,8 @@ public partial class AlertService : IAlertService
             }
         }
 
-        // hook(Fase 7): emit SignalR AlertStatusChanged to the alert's followers.
+        // KEY use case (§15): the citizen viewing this alert's detail sees the change live.
+        await _realtime.StatusChangedAsync(alert, ct);
 
         return (await GetByIdAsync(id, authorityId, callerIsAuthority: true, ct))!;
     }
@@ -246,6 +260,7 @@ public partial class AlertService : IAlertService
         alert.UpdatedAt = DateTime.UtcNow;
         await _db.SaveChangesAsync(ct);
 
-        // hook(Fase 7): emit SignalR AlertStatusChanged so the marker disappears live.
+        // Cancelled reads as gone everywhere → tell the map/detail so the marker disappears live.
+        await _realtime.StatusChangedAsync(alert, ct);
     }
 }

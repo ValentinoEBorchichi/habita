@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using Habita.API.Configuration;
 using Habita.API.Data;
@@ -87,7 +88,12 @@ builder.Services
     .AddJsonOptions(options =>
         // Enums travel as strings ('High', 'Pending', 'Confirm') to match the client contract.
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
-builder.Services.AddSignalR();
+// camelCase payloads so the SignalR events match the REST contract the client types expect
+// (categoryName, alertId, …). Enums already travel as strings inside the event payloads.
+builder.Services
+    .AddSignalR()
+    .AddJsonProtocol(options =>
+        options.PayloadSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase);
 builder.Services.AddOpenApi();
 
 // RFC 7807 ProblemDetails for errors (incl. unhandled exceptions).
@@ -99,6 +105,7 @@ builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IAlertService, AlertService>();
+builder.Services.AddScoped<IAlertRealtimeNotifier, AlertRealtimeNotifier>();
 builder.Services.AddScoped<IReputationService, ReputationService>();
 builder.Services.AddSingleton<ITokenService, TokenService>();
 builder.Services.AddScoped<IVerificationService, VerificationService>();

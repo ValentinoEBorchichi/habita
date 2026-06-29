@@ -9,8 +9,107 @@ namespace Habita.Tests;
 
 public class AlertServiceTests
 {
-    private static AlertService NewService(TestDb fx)
-        => new(fx.Db, new ReputationService(fx.Db));
+    private static AlertService NewService(TestDb fx, IAlertRealtimeNotifier? notifier = null)
+        => new(fx.Db, new ReputationService(fx.Db), notifier ?? new RecordingRealtimeNotifier());
+
+    /// <summary>Records the SignalR emits so the tests can assert the real-time contract (§12).</summary>
+    private sealed class RecordingRealtimeNotifier : IAlertRealtimeNotifier
+    {
+        public int NewAlertNearby { get; private set; }
+        public int ConfirmationsUpdated { get; private set; }
+        public int StatusChanged { get; private set; }
+        public AlertListItemDto? LastNewAlert { get; private set; }
+
+        public Task NewAlertNearbyAsync(Alert alert, AlertListItemDto listItem, CancellationToken ct = default)
+        {
+            NewAlertNearby++;
+            LastNewAlert = listItem;
+            return Task.CompletedTask;
+        }
+
+        public Task ConfirmationsUpdatedAsync(Alert alert, CancellationToken ct = default)
+        {
+            ConfirmationsUpdated++;
+            return Task.CompletedTask;
+        }
+
+        public Task StatusChangedAsync(Alert alert, CancellationToken ct = default)
+        {
+            StatusChanged++;
+            return Task.CompletedTask;
+        }
+    }
+
+    private static CreateAlertRequest NewAlertRequest(TestDb fx, Priority priority)
+    {
+        var categoryId = fx.Db.FaunaCategories.Where(c => c.IsActive).Select(c => c.Id).First();
+        return new CreateAlertRequest(categoryId, priority, -27.45, -58.98, "Test 123, Resistencia", null, null, null);
+    }
+
+    [Fact]
+    public async Task Creating_a_high_priority_alert_emits_NewAlertNearby()
+    {
+        using var fx = new TestDb();
+        var reporter = fx.AddUser("Reporter");
+        var notifier = new RecordingRealtimeNotifier();
+        var sut = NewService(fx, notifier);
+
+        await sut.CreateAsync(NewAlertRequest(fx, Priority.High), reporter.Id, null);
+
+        Assert.Equal(1, notifier.NewAlertNearby);
+        Assert.NotNull(notifier.LastNewAlert);
+        Assert.False(notifier.LastNewAlert!.IsMine); // broadcast payload is per-user-neutral
+    }
+
+    [Fact]
+    public async Task Creating_a_medium_priority_alert_does_not_emit_NewAlertNearby()
+    {
+        using var fx = new TestDb();
+        var reporter = fx.AddUser("Reporter");
+        var notifier = new RecordingRealtimeNotifier();
+        var sut = NewService(fx, notifier);
+
+        await sut.CreateAsync(NewAlertRequest(fx, Priority.Medium), reporter.Id, null);
+
+        Assert.Equal(0, notifier.NewAlertNearby); // only urgent (High) is pushed live (§12)
+    }
+
+    [Fact]
+    public async Task Changing_status_emits_AlertStatusChanged_the_key_use_case()
+    {
+        using var fx = new TestDb();
+        var reporter = fx.AddUser("Reporter");
+        var authority = fx.AddUser("Authority");
+        var alert = fx.AddAlert(reporter.Id);
+        var notifier = new RecordingRealtimeNotifier();
+        var sut = NewService(fx, notifier);
+
+        await sut.ChangeStatusAsync(
+            alert.Id, new ChangeStatusRequest(AlertStatus.InProgress, "En camino"), authority.Id);
+
+        Assert.Equal(1, notifier.StatusChanged);
+    }
+
+    [Fact]
+    public async Task Validating_to_the_verify_threshold_emits_confirmations_and_a_status_change()
+    {
+        using var fx = new TestDb();
+        var reporter = fx.AddUser("Reporter");
+        var alert = fx.AddAlert(reporter.Id);
+        var notifier = new RecordingRealtimeNotifier();
+        var sut = NewService(fx, notifier);
+
+        // 3 confirmations → auto-Verified: each emits ConfirmationsUpdated, the last also StatusChanged.
+        for (var i = 0; i < 3; i++)
+        {
+            var citizen = fx.AddUser($"Citizen{i}");
+            await sut.ValidateAsync(alert.Id, new ValidateAlertRequest(ValidationVote.Confirm), citizen.Id);
+        }
+
+        Assert.Equal(3, notifier.ConfirmationsUpdated);
+        Assert.Equal(1, notifier.StatusChanged);
+        Assert.Equal(AlertStatus.Verified, fx.StatusOf(alert.Id));
+    }
 
     [Fact]
     public async Task Validating_twice_returns_409_conflict()

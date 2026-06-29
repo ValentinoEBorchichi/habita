@@ -17,7 +17,8 @@ import type { AlertStatusKey } from '@/constants/badges';
 import { AlertPreviewSheet } from '@/features/alerts/components/AlertPreviewSheet';
 import { CreateAlertBottomSheet } from '@/features/alerts/components/createAlert/CreateAlertBottomSheet';
 import { AlertMapView } from '@/features/map/components/AlertMapView';
-import { useAlertMap } from '@/features/map/hooks/useAlertMap';
+import { DEFAULT_REGION, useAlertMap } from '@/features/map/hooks/useAlertMap';
+import { useMapRealtime } from '@/features/map/hooks/useMapRealtime';
 import { useNearbyAlerts } from '@/features/map/hooks/useNearbyAlerts';
 import { useCategories } from '@/features/categories/hooks/useCategories';
 import { filterCategories, groupCategories } from '@/features/categories/groups';
@@ -68,6 +69,19 @@ export default function CitizenMapScreen() {
 
   // Markers + initial region derived from the (filtered) alerts and the user position.
   const map = useAlertMap({ alerts: visibleData, userCoords: location.coords });
+
+  // Live map: subscribe to the proximity group for the user's cell (or the Resistencia fallback
+  // when there's no GPS, so the area is still stable). New High-priority alerts and status changes
+  // land without a manual refetch.
+  const areaCoords = useMemo(
+    () =>
+      location.coords ?? {
+        latitude: DEFAULT_REGION.latitude,
+        longitude: DEFAULT_REGION.longitude,
+      },
+    [location.coords],
+  );
+  useMapRealtime(areaCoords);
 
   const previewAlert = data.find((a) => a.id === previewId) ?? null;
 

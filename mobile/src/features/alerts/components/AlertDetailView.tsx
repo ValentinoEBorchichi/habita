@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { Image } from 'expo-image';
-import { useState } from 'react';
-import { ScrollView, Share, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { OfflineNotice, ScreenError, ScreenHeader } from '@/components/screens';
@@ -32,7 +32,9 @@ import {
   useSetAlertStatus,
   useValidateAlert,
 } from '../hooks/useAlerts';
+import { useAlertRealtime } from '../hooks/useAlertRealtime';
 import { formatDistance, timeAgo, toSeverity, toStatusKey } from '../mappers';
+import type { AlertStatusKey } from '@/constants/badges';
 
 export type DetailVariant = 'citizen' | 'authority';
 export type CitizenMode = 'anon' | 'registered';
@@ -54,6 +56,9 @@ export function AlertDetailView({ id, variant, mode = 'registered' }: AlertDetai
   const router = useRouter();
   const toast = useToast();
   const query = useAlert(id);
+  // Live updates: keeps this detail's cache in sync via SignalR and signals status changes
+  // (e.g. an authority changing the status) so the badge can play a brief highlight.
+  const { statusPulseKey } = useAlertRealtime(id);
 
   const validate = useValidateAlert(id);
   const follow = useFollowAlert(id);
@@ -172,7 +177,7 @@ export function AlertDetailView({ id, variant, mode = 'registered' }: AlertDetai
 
         <View style={styles.badges}>
           <SeverityBadge level={toSeverity(alert.priority)} />
-          <StatusBadge status={toStatusKey(alert.status)} />
+          <LiveStatusBadge statusKey={toStatusKey(alert.status)} pulseKey={statusPulseKey} />
         </View>
 
         <Typography variant="h1">{alert.categoryName}</Typography>
@@ -375,6 +380,32 @@ function CitizenActions({
       />
       {shareButton}
     </View>
+  );
+}
+
+/**
+ * StatusBadge that plays a brief scale/opacity pulse whenever `pulseKey` bumps (a live status
+ * change arrived via SignalR). Subtle by design — no toast. The first render (pulseKey 0) is silent.
+ */
+function LiveStatusBadge({ statusKey, pulseKey }: { statusKey: AlertStatusKey; pulseKey: number }) {
+  const [scale] = useState(() => new Animated.Value(1));
+  const firstRender = useRef(true);
+
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    Animated.sequence([
+      Animated.timing(scale, { toValue: 1.15, duration: 160, useNativeDriver: true }),
+      Animated.spring(scale, { toValue: 1, friction: 4, useNativeDriver: true }),
+    ]).start();
+  }, [pulseKey, scale]);
+
+  return (
+    <Animated.View style={{ transform: [{ scale }] }}>
+      <StatusBadge status={statusKey} />
+    </Animated.View>
   );
 }
 
