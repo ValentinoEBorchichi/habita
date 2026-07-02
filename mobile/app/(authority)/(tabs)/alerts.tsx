@@ -1,13 +1,13 @@
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { FlatList, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { OfflineNotice, ScreenError } from '@/components/screens';
 import { AlertCard, BottomSheet, Button, EmptyState, FilterChip, SearchBar, Typography } from '@/components/ui';
 import { AlertListItem } from '@/features/alerts/components/AlertListItem';
-import { useAlerts } from '@/features/alerts/hooks/useAlerts';
-import { timeAgo, urgencyScore } from '@/features/alerts/mappers';
+import { useInfiniteAlerts } from '@/features/alerts/hooks/useAlerts';
+import { timeAgo } from '@/features/alerts/mappers';
 import { isNetworkError } from '@/lib/network';
 import type { AlertFilters, Priority } from '@/types/api';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -30,11 +30,15 @@ export default function AuthorityAlertsScreen() {
   const [filters, setFilters] = useState<AlertFilters>({});
   const [open, setOpen] = useState(false);
 
-  const query = useAlerts(filters);
+  const query = useInfiniteAlerts(filters);
+  // Real pagination: the server returns newest-first pages (CreatedAt desc). To see urgent
+  // alerts first, use the Priority filter — we don't re-sort client-side, which would only
+  // reorder the pages already loaded and break the paged order.
   const data = useMemo(
-    () => [...(query.data ?? [])].sort((a, b) => urgencyScore(b) - urgencyScore(a)),
+    () => query.data?.pages.flatMap((p) => p.items) ?? [],
     [query.data],
   );
+  const total = query.data?.pages[0]?.total ?? 0;
 
   const offline = query.isError && isNetworkError(query.error) && data.length > 0;
   const lastUpdated = query.dataUpdatedAt ? timeAgo(new Date(query.dataUpdatedAt).toISOString()) : undefined;
@@ -74,7 +78,20 @@ export default function AuthorityAlertsScreen() {
           ListEmptyComponent={
             <EmptyState icon="resolved" title="Sin alertas para estos filtros" message="Probá ajustar la prioridad o el estado." />
           }
-          refreshing={query.isFetching && data.length > 0}
+          ListFooterComponent={
+            query.isFetchingNextPage ? (
+              <ActivityIndicator style={{ paddingVertical: spacing.md }} color={colors.primary500} />
+            ) : data.length > 0 && !query.hasNextPage ? (
+              <Typography variant="caption" color="secondary" align="center" style={{ paddingVertical: spacing.md }}>
+                {total} alerta{total === 1 ? '' : 's'} en total
+              </Typography>
+            ) : null
+          }
+          onEndReached={() => {
+            if (query.hasNextPage && !query.isFetchingNextPage) query.fetchNextPage();
+          }}
+          onEndReachedThreshold={0.4}
+          refreshing={query.isRefetching}
           onRefresh={() => query.refetch()}
         />
       )}

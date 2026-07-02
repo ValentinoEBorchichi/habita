@@ -120,6 +120,19 @@ export interface AlertFilters {
   categoryId?: number;
   priority?: Priority;
   status?: AlertStatus;
+  /** 1-based page for the paged listing (GET /api/alerts/paged). */
+  page?: number;
+  /** Page size for the paged listing (server clamps to 1..100). */
+  pageSize?: number;
+}
+
+/** A page of results + paging metadata (mirror of backend PagedResult<T>). */
+export interface PagedResult<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
 }
 
 /** Body for POST /api/alerts (mirror of backend CreateAlertRequest). */

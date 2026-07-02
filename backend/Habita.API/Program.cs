@@ -113,6 +113,7 @@ builder.Services.AddScoped<IAlertRealtimeNotifier, AlertRealtimeNotifier>();
 builder.Services.AddScoped<IReputationService, ReputationService>();
 builder.Services.AddScoped<IStatsService, StatsService>();
 builder.Services.AddSingleton<ITokenService, TokenService>();
+builder.Services.AddSingleton<ITextSanitizer, TextSanitizer>();
 builder.Services.AddScoped<IVerificationService, VerificationService>();
 
 // Email: real SMTP when the "Smtp" section is configured (Gmail SMTP + app password works),

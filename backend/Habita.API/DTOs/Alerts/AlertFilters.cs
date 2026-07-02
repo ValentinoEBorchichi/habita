@@ -18,4 +18,11 @@ public record AlertFilters
     public int? CategoryId { get; init; }
     public Priority? Priority { get; init; }
     public AlertStatus? Status { get; init; }
+
+    /// <summary>1-based page number for the paged listing (GET /api/alerts/paged). Ignored by the
+    /// non-paged map/list endpoint. Defaults to 1 when unset or ≤ 0.</summary>
+    public int? Page { get; init; }
+
+    /// <summary>Page size for the paged listing. Clamped to 1..100 in the service; defaults to 20.</summary>
+    public int? PageSize { get; init; }
 }

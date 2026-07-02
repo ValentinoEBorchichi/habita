@@ -17,6 +17,7 @@ public class AuthService : IAuthService
     private readonly ITokenService _tokens;
     private readonly IEmailSender _email;
     private readonly IVerificationService _verification;
+    private readonly ITextSanitizer _sanitizer;
     private readonly JwtOptions _jwt;
 
     public AuthService(
@@ -25,6 +26,7 @@ public class AuthService : IAuthService
         ITokenService tokens,
         IEmailSender email,
         IVerificationService verification,
+        ITextSanitizer sanitizer,
         IOptions<JwtOptions> jwt)
     {
         _users = users;
@@ -32,6 +34,7 @@ public class AuthService : IAuthService
         _tokens = tokens;
         _email = email;
         _verification = verification;
+        _sanitizer = sanitizer;
         _jwt = jwt.Value;
     }
 
@@ -76,8 +79,9 @@ public class AuthService : IAuthService
             UserName = email,
             Email = email,
             EmailConfirmed = emailConfirmed,
-            DisplayName = displayName,
-            Zone = zone,
+            // Free-text profile fields are sanitized before persisting (stored XSS, OWASP).
+            DisplayName = _sanitizer.Clean(displayName) ?? string.Empty,
+            Zone = _sanitizer.Clean(zone),
             Role = UserRole.Citizen, // denormalized mirror, written in the same row.
             CreatedAt = DateTime.UtcNow,
         };

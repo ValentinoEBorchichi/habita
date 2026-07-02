@@ -1,4 +1,5 @@
 using Habita.API.DTOs.Alerts;
+using Habita.API.DTOs.Common;
 using Habita.API.Infrastructure;
 using Habita.API.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -20,6 +21,15 @@ public class AlertsController : ControllerBase
     public async Task<ActionResult<IReadOnlyList<AlertListItemDto>>> List(
         [FromQuery] AlertFilters filters, CancellationToken ct)
         => Ok(await _alerts.ListAsync(filters, User.GetUserId(), ct));
+
+    /// <summary>
+    /// Paged alerts (page/pageSize + optional category/priority/status filters), newest-first.
+    /// The slice is computed in the database. Any token. Used by the authority list (infinite scroll).
+    /// </summary>
+    [HttpGet("paged")]
+    public async Task<ActionResult<PagedResult<AlertListItemDto>>> ListPaged(
+        [FromQuery] AlertFilters filters, CancellationToken ct)
+        => Ok(await _alerts.ListPagedAsync(filters, User.GetUserId(), ct));
 
     /// <summary>Single alert detail. Any token.</summary>
     [HttpGet("{id:guid}")]

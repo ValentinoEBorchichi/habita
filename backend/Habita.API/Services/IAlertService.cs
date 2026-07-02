@@ -1,4 +1,5 @@
 using Habita.API.DTOs.Alerts;
+using Habita.API.DTOs.Common;
 using Habita.API.Models.Enums;
 
 namespace Habita.API.Services;
@@ -12,6 +13,14 @@ namespace Habita.API.Services;
 public interface IAlertService
 {
     Task<IReadOnlyList<AlertListItemDto>> ListAsync(
+        AlertFilters filters, string callerId, CancellationToken ct = default);
+
+    /// <summary>
+    /// Paged listing ordered newest-first (CreatedAt desc, Id as a stable tiebreak). The slice is
+    /// computed in the database (Skip/Take). Filters by category/priority/status; geo distance is
+    /// not applied here (that ordering belongs to the map's non-paged <see cref="ListAsync"/>).
+    /// </summary>
+    Task<PagedResult<AlertListItemDto>> ListPagedAsync(
         AlertFilters filters, string callerId, CancellationToken ct = default);
 
     Task<AlertDetailDto?> GetByIdAsync(

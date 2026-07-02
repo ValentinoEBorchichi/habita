@@ -1,4 +1,5 @@
 using Habita.API.DTOs.Alerts;
+using Habita.API.DTOs.Common;
 using Habita.API.Models;
 using Habita.API.Models.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -51,6 +52,46 @@ public partial class AlertService
         return items
             .Select(x => AlertMapper.ToListItem(x.Alert, callerId, follows.Contains(x.Alert.Id), x.Distance))
             .ToList();
+    }
+
+    // Paging defaults/limits for ListPagedAsync.
+    private const int DefaultPageSize = 20;
+    private const int MaxPageSize = 100;
+
+    public async Task<PagedResult<AlertListItemDto>> ListPagedAsync(
+        AlertFilters filters, string callerId, CancellationToken ct = default)
+    {
+        var page = filters.Page is int p && p > 0 ? p : 1;
+        var size = filters.PageSize is int s && s > 0 ? Math.Min(s, MaxPageSize) : DefaultPageSize;
+
+        var query = _db.Alerts.AsNoTracking().Include(a => a.Category)
+            .Where(a => a.Status != AlertStatus.Cancelled);
+
+        if (filters.CategoryId is int categoryId)
+            query = query.Where(a => a.CategoryId == categoryId);
+        if (filters.Priority is Priority priority)
+            query = query.Where(a => a.Priority == priority);
+        if (filters.Status is AlertStatus status)
+            query = query.Where(a => a.Status == status);
+
+        // Full count for the metadata, then the page slice — both resolved in the database.
+        var total = await query.CountAsync(ct);
+
+        var alerts = await query
+            // Id is a stable tiebreak so Skip/Take never overlaps/skips rows when CreatedAt ties.
+            .OrderByDescending(a => a.CreatedAt)
+            .ThenByDescending(a => a.Id)
+            .Skip((page - 1) * size)
+            .Take(size)
+            .ToListAsync(ct);
+
+        var follows = await LoadFollowSetAsync(alerts.Select(a => a.Id), callerId, ct);
+        var items = alerts
+            .Select(a => AlertMapper.ToListItem(a, callerId, follows.Contains(a.Id), distanceMeters: null))
+            .ToList();
+
+        var totalPages = (int)Math.Ceiling(total / (double)size);
+        return new PagedResult<AlertListItemDto>(items, total, page, size, totalPages);
     }
 
     public async Task<AlertDetailDto?> GetByIdAsync(

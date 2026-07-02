@@ -5,6 +5,7 @@ import type {
   AlertListItemDto,
   AlertStatus,
   CreateAlertRequest,
+  PagedResult,
   ValidationVote,
 } from '@/types/api';
 
@@ -15,6 +16,18 @@ import type {
 export const alertsService = {
   async list(filters: AlertFilters = {}): Promise<AlertListItemDto[]> {
     const { data } = await apiClient.get<AlertListItemDto[]>('/alerts', { params: filters });
+    return data;
+  },
+
+  /** Paged listing (newest-first, Skip/Take server-side). Used by the authority infinite list. */
+  async listPaged(
+    filters: AlertFilters,
+    page: number,
+    pageSize = 20,
+  ): Promise<PagedResult<AlertListItemDto>> {
+    const { data } = await apiClient.get<PagedResult<AlertListItemDto>>('/alerts/paged', {
+      params: { ...filters, page, pageSize },
+    });
     return data;
   },
 

@@ -13,11 +13,13 @@ public class UserService : IUserService
 {
     private readonly UserManager<User> _users;
     private readonly AppDbContext _db;
+    private readonly ITextSanitizer _sanitizer;
 
-    public UserService(UserManager<User> users, AppDbContext db)
+    public UserService(UserManager<User> users, AppDbContext db, ITextSanitizer sanitizer)
     {
         _users = users;
         _db = db;
+        _sanitizer = sanitizer;
     }
 
     public async Task<UserMeDto> MeAsync(string userId, string role, CancellationToken ct = default)
@@ -39,8 +41,9 @@ public class UserService : IUserService
         var user = await _users.FindByIdAsync(userId)
             ?? throw AppException.NotFound("El usuario no existe.");
 
-        if (request.DisplayName is not null) user.DisplayName = request.DisplayName;
-        if (request.Zone is not null) user.Zone = request.Zone;
+        // Free-text fields are sanitized (stored XSS); AvatarUrl is a URL from our own upload flow.
+        if (request.DisplayName is not null) user.DisplayName = _sanitizer.Clean(request.DisplayName) ?? string.Empty;
+        if (request.Zone is not null) user.Zone = _sanitizer.Clean(request.Zone);
         if (request.AvatarUrl is not null) user.AvatarUrl = request.AvatarUrl;
         if (request.NotificationRadiusMeters is int radius) user.NotificationRadiusMeters = radius;
 

@@ -10,7 +10,8 @@ namespace Habita.Tests;
 public class AlertServiceTests
 {
     private static AlertService NewService(TestDb fx, IAlertRealtimeNotifier? notifier = null)
-        => new(fx.Db, new ReputationService(fx.Db), notifier ?? new RecordingRealtimeNotifier());
+        => new(fx.Db, new ReputationService(fx.Db), notifier ?? new RecordingRealtimeNotifier(),
+            new TextSanitizer());
 
     /// <summary>Records the SignalR emits so the tests can assert the real-time contract (§12).</summary>
     private sealed class RecordingRealtimeNotifier : IAlertRealtimeNotifier
@@ -437,5 +438,147 @@ public class AlertServiceTests
 
         Assert.NotEqual(first.Id, second.Id);
         Assert.Equal(2, (await sut.MineAsync(reporter.Id)).Count);
+    }
+
+    // --- Sanitization (stored XSS, §5.3 / §2.2) -------------------------------
+
+    [Fact]
+    public async Task Creating_an_alert_strips_html_from_description_and_address()
+    {
+        using var fx = new TestDb();
+        var reporter = fx.AddUser("Reporter");
+        var categoryId = fx.Db.FaunaCategories.Where(c => c.IsActive).Select(c => c.Id).First();
+        var sut = NewService(fx);
+
+        var request = new CreateAlertRequest(
+            categoryId, Priority.Medium, -27.45, -58.98,
+            Address: "Av. 9 de Julio 1200 <script>alert(1)</script>",
+            Description: "<script>alert('xss')</script>Serpiente grande",
+            PhotoUrl: null, OrganizationId: null);
+
+        var created = await sut.CreateAsync(request, reporter.Id, anonymousReporterId: null);
+
+        // Nothing dangerous persisted: no tags at all, and the plain text survives.
+        var stored = await fx.Db.Alerts.AsNoTracking().SingleAsync(a => a.Id == created.Id);
+        Assert.DoesNotContain("<script", stored.Description);
+        Assert.DoesNotContain("<", stored.Description);
+        Assert.Contains("Serpiente grande", stored.Description);
+        Assert.DoesNotContain("<", stored.Address);
+        Assert.Contains("Av. 9 de Julio", stored.Address);
+    }
+
+    [Fact]
+    public async Task Changing_status_strips_html_from_the_internal_note()
+    {
+        using var fx = new TestDb();
+        var authority = fx.AddUser("Authority");
+        var alert = fx.AddAlert(fx.AddUser("Reporter").Id, AlertStatus.InProgress);
+        var sut = NewService(fx);
+
+        await sut.ChangeStatusAsync(
+            alert.Id,
+            new ChangeStatusRequest(AlertStatus.Resolved, "<img src=x onerror=alert(1)>Reubicado"),
+            authority.Id);
+
+        var log = await fx.Db.AlertStatusLogs.AsNoTracking().SingleAsync(l => l.AlertId == alert.Id);
+        Assert.DoesNotContain("<", log.InternalNote);
+        Assert.DoesNotContain("onerror", log.InternalNote);
+        Assert.Contains("Reubicado", log.InternalNote);
+    }
+
+    // --- Paged listing (§3.5) -------------------------------------------------
+
+    [Fact]
+    public async Task Paged_listing_returns_the_requested_slice_and_total()
+    {
+        using var fx = new TestDb();
+        var reporter = fx.AddUser("Reporter");
+        SeedAlerts(fx, reporter.Id, count: 25);
+        var sut = NewService(fx);
+
+        var page1 = await sut.ListPagedAsync(
+            new AlertFilters { Page = 1, PageSize = 10 }, reporter.Id);
+        var page3 = await sut.ListPagedAsync(
+            new AlertFilters { Page = 3, PageSize = 10 }, reporter.Id);
+
+        Assert.Equal(25, page1.Total);
+        Assert.Equal(3, page1.TotalPages);
+        Assert.Equal(10, page1.Items.Count);
+        Assert.Equal(5, page3.Items.Count); // last page: 25 − 20
+
+        // Pages don't overlap.
+        Assert.Empty(page1.Items.Select(i => i.Id).Intersect(page3.Items.Select(i => i.Id)));
+    }
+
+    [Fact]
+    public async Task Paged_listing_orders_newest_first()
+    {
+        using var fx = new TestDb();
+        var reporter = fx.AddUser("Reporter");
+        SeedAlerts(fx, reporter.Id, count: 5);
+        var sut = NewService(fx);
+
+        var page = await sut.ListPagedAsync(new AlertFilters { Page = 1, PageSize = 5 }, reporter.Id);
+
+        var createdAt = page.Items.Select(i => i.CreatedAt).ToList();
+        Assert.Equal(createdAt.OrderByDescending(d => d).ToList(), createdAt);
+    }
+
+    [Fact]
+    public async Task Paged_listing_clamps_page_size_and_defaults_when_unset()
+    {
+        using var fx = new TestDb();
+        var reporter = fx.AddUser("Reporter");
+        SeedAlerts(fx, reporter.Id, count: 3);
+        var sut = NewService(fx);
+
+        var clamped = await sut.ListPagedAsync(
+            new AlertFilters { Page = 1, PageSize = 9999 }, reporter.Id);
+        Assert.Equal(100, clamped.PageSize); // clamped to MaxPageSize
+
+        var defaulted = await sut.ListPagedAsync(new AlertFilters(), reporter.Id);
+        Assert.Equal(1, defaulted.Page);
+        Assert.Equal(20, defaulted.PageSize); // DefaultPageSize
+    }
+
+    [Fact]
+    public async Task Paged_listing_filters_by_status_in_the_database()
+    {
+        using var fx = new TestDb();
+        var reporter = fx.AddUser("Reporter");
+        SeedAlerts(fx, reporter.Id, count: 6, status: AlertStatus.Pending);
+        SeedAlerts(fx, reporter.Id, count: 4, status: AlertStatus.Resolved);
+        var sut = NewService(fx);
+
+        var resolved = await sut.ListPagedAsync(
+            new AlertFilters { Page = 1, PageSize = 50, Status = AlertStatus.Resolved }, reporter.Id);
+
+        Assert.Equal(4, resolved.Total);
+        Assert.All(resolved.Items, i => Assert.Equal(nameof(AlertStatus.Resolved), i.Status));
+    }
+
+    /// <summary>Inserts <paramref name="count"/> alerts with strictly-decreasing CreatedAt.</summary>
+    private static void SeedAlerts(
+        TestDb fx, string reporterId, int count, AlertStatus status = AlertStatus.Pending)
+    {
+        var categoryId = fx.Db.FaunaCategories.Where(c => c.IsActive).Select(c => c.Id).First();
+        var now = DateTime.UtcNow;
+        for (var i = 0; i < count; i++)
+        {
+            fx.Db.Alerts.Add(new Alert
+            {
+                Id = Guid.NewGuid(),
+                ReporterId = reporterId,
+                CategoryId = categoryId,
+                Priority = Priority.Medium,
+                Status = status,
+                Latitude = -27.45,
+                Longitude = -58.98,
+                Address = $"Calle {i}, Resistencia",
+                CreatedAt = now.AddMinutes(-i),
+                UpdatedAt = now.AddMinutes(-i),
+            });
+        }
+        fx.Db.SaveChanges();
     }
 }

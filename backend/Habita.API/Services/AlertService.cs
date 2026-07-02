@@ -22,12 +22,16 @@ public partial class AlertService : IAlertService
     private readonly AppDbContext _db;
     private readonly IReputationService _reputation;
     private readonly IAlertRealtimeNotifier _realtime;
+    private readonly ITextSanitizer _sanitizer;
 
-    public AlertService(AppDbContext db, IReputationService reputation, IAlertRealtimeNotifier realtime)
+    public AlertService(
+        AppDbContext db, IReputationService reputation, IAlertRealtimeNotifier realtime,
+        ITextSanitizer sanitizer)
     {
         _db = db;
         _reputation = reputation;
         _realtime = realtime;
+        _sanitizer = sanitizer;
     }
 
     public async Task<AlertDetailDto> CreateAsync(
@@ -54,8 +58,9 @@ public partial class AlertService : IAlertService
             Status = AlertStatus.Pending,
             Latitude = request.Latitude,
             Longitude = request.Longitude,
-            Address = request.Address,
-            Description = request.Description,
+            // Free-text from the user → strip any HTML/markup before persisting (stored XSS, OWASP).
+            Address = _sanitizer.Clean(request.Address) ?? string.Empty,
+            Description = _sanitizer.Clean(request.Description),
             PhotoUrl = request.PhotoUrl,
             CreatedAt = now,
             UpdatedAt = now,
@@ -175,7 +180,7 @@ public partial class AlertService : IAlertService
             AlertId = id,
             AuthorityId = authorityId,
             NewStatus = request.Status,
-            InternalNote = request.InternalNote,
+            InternalNote = _sanitizer.Clean(request.InternalNote),
             CreatedAt = DateTime.UtcNow,
         });
         await _db.SaveChangesAsync(ct);

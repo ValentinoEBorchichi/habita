@@ -1,12 +1,15 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import type { AlertFilters, AlertStatus, ValidationVote } from '@/types/api';
 
 import { alertsService } from '../services/alertsService';
 
+const DEFAULT_PAGE_SIZE = 20;
+
 export const alertKeys = {
   all: ['alerts'] as const,
   list: (filters: AlertFilters) => [...alertKeys.all, 'list', filters] as const,
+  paged: (filters: AlertFilters) => [...alertKeys.all, 'paged', filters] as const,
   followed: () => [...alertKeys.all, 'followed'] as const,
   mine: () => [...alertKeys.all, 'mine'] as const,
   detail: (id: string) => [...alertKeys.all, 'detail', id] as const,
@@ -17,6 +20,21 @@ export function useAlerts(filters: AlertFilters = {}) {
   return useQuery({
     queryKey: alertKeys.list(filters),
     queryFn: () => alertsService.list(filters),
+  });
+}
+
+/**
+ * Paginated alerts (newest-first) with real server-side Skip/Take. Drives the authority
+ * list's infinite scroll: each page is fetched on demand; `getNextPageParam` stops when the
+ * last page was reached. Distinct cache key from {@link useAlerts} so the map is unaffected.
+ */
+export function useInfiniteAlerts(filters: AlertFilters = {}, pageSize = DEFAULT_PAGE_SIZE) {
+  return useInfiniteQuery({
+    queryKey: alertKeys.paged({ ...filters, pageSize }),
+    queryFn: ({ pageParam }) => alertsService.listPaged(filters, pageParam, pageSize),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) =>
+      lastPage.page < lastPage.totalPages ? lastPage.page + 1 : undefined,
   });
 }
 
