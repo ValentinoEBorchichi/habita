@@ -21,6 +21,16 @@ public static class DbSeeder
 
         await db.Database.MigrateAsync();
 
+        // FaunaCategories were seeded via HasData with explicit ids (1–23). On Postgres the
+        // identity sequence can still sit at 1, so the first Authority-created category would
+        // collide on the PK. Advance the sequence past MAX(Id). (SQLite/tests don't need this.)
+        if (db.Database.ProviderName?.Contains("Npgsql") == true)
+        {
+            await db.Database.ExecuteSqlRawAsync(
+                "SELECT setval(pg_get_serial_sequence('\"FaunaCategories\"', 'Id'), " +
+                "(SELECT COALESCE(MAX(\"Id\"), 1) FROM \"FaunaCategories\"))");
+        }
+
         foreach (var role in new[] { "Anonymous", "Citizen", "Authority" })
         {
             if (!await roleManager.RoleExistsAsync(role))

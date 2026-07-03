@@ -11,6 +11,7 @@ export default function AuthorityLayout() {
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="authority/alert/[id]" />
+      <Stack.Screen name="authority/categories" />
     </Stack>
   );
 }

@@ -581,4 +581,51 @@ public class AlertServiceTests
         }
         fx.Db.SaveChanges();
     }
+
+    // --- Master-detail transaction / rollback (§4.3) --------------------------
+
+    /// <summary>Forces a failure right after the Alert (cabecera) insert to prove the rollback.</summary>
+    private sealed class FailingAlertService : AlertService
+    {
+        public FailingAlertService(TestDb fx, IAlertRealtimeNotifier notifier)
+            : base(fx.Db, new ReputationService(fx.Db), notifier, new TextSanitizer()) { }
+
+        protected override Task AddInitialStatusLogAsync(Alert alert, CancellationToken ct)
+            => throw new InvalidOperationException("Simulated mid-transaction failure.");
+    }
+
+    [Fact]
+    public async Task Creating_an_alert_writes_its_initial_status_log_atomically()
+    {
+        using var fx = new TestDb();
+        var reporter = fx.AddUser("Reporter");
+        var categoryId = fx.Db.FaunaCategories.Where(c => c.IsActive).Select(c => c.Id).First();
+        var sut = NewService(fx);
+
+        var created = await sut.CreateAsync(
+            new CreateAlertRequest(categoryId, Priority.Medium, -27.45, -58.98, "Calle 1", null, null, null),
+            reporter.Id, anonymousReporterId: null);
+
+        var log = Assert.Single(await fx.Db.AlertStatusLogs.Where(l => l.AlertId == created.Id).ToListAsync());
+        Assert.Equal(AlertStatus.Pending, log.NewStatus);
+        Assert.Null(log.AuthorityId); // creation is a system event, not an authority action
+    }
+
+    [Fact]
+    public async Task Alert_creation_rolls_back_both_rows_when_the_initial_log_fails()
+    {
+        using var fx = new TestDb();
+        var reporter = fx.AddUser("Reporter");
+        var categoryId = fx.Db.FaunaCategories.Where(c => c.IsActive).Select(c => c.Id).First();
+        var sut = new FailingAlertService(fx, new RecordingRealtimeNotifier());
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            sut.CreateAsync(
+                new CreateAlertRequest(categoryId, Priority.Medium, -27.45, -58.98, "Calle 1", null, null, null),
+                reporter.Id, anonymousReporterId: null));
+
+        // Neither the cabecera nor the detalle may survive a partial failure.
+        Assert.Equal(0, await fx.Db.Alerts.CountAsync());
+        Assert.Equal(0, await fx.Db.AlertStatusLogs.CountAsync());
+    }
 }

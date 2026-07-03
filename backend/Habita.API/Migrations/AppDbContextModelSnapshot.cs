@@ -135,7 +135,6 @@ namespace Habita.API.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<string>("AuthorityId")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<DateTime>("CreatedAt")
@@ -953,8 +952,7 @@ namespace Habita.API.Migrations
                     b.HasOne("Habita.API.Models.User", "Authority")
                         .WithMany()
                         .HasForeignKey("AuthorityId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Alert");
 

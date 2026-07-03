@@ -63,6 +63,28 @@ export interface CategoryDto {
   displayOrder: number;
 }
 
+/** Category for the Authority management panel (GET /api/categories/all). Adds isActive. */
+export interface CategoryAdminDto extends CategoryDto {
+  isActive: boolean;
+  createdAt: string;
+}
+
+/** Body for POST /api/categories (Authority). Slug is kebab-case and immutable after creation. */
+export interface CreateCategoryRequest {
+  name: string;
+  slug: string;
+  iconKey: string;
+  displayOrder: number;
+}
+
+/** Body for PUT /api/categories/{id} (Authority). Slug is not editable. */
+export interface UpdateCategoryRequest {
+  name: string;
+  iconKey: string;
+  displayOrder: number;
+  isActive: boolean;
+}
+
 // --- Alerts (GET /api/alerts… — backend pendiente, mock fallback en service) -
 
 export interface AlertListItemDto {

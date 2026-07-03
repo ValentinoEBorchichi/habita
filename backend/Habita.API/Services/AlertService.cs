@@ -66,8 +66,15 @@ public partial class AlertService : IAlertService
             UpdatedAt = now,
         };
 
+        // Master-detail write in one explicit transaction (agt.md §15 · rúbrica 4.3): the Alert
+        // (cabecera) and its initial status-log (detalle) commit together or not at all — an alert
+        // must never persist without its "creada" history entry. If either insert fails, the whole
+        // operation rolls back.
+        await using var tx = await _db.Database.BeginTransactionAsync(ct);
         _db.Alerts.Add(alert);
         await _db.SaveChangesAsync(ct);
+        await AddInitialStatusLogAsync(alert, ct);
+        await tx.CommitAsync(ct);
 
         // Push only High-priority reports to the map in real time (urgent only, no noise §12);
         // Medium/Low surface on the next TanStack Query refetch. The list item is per-user-neutral.
@@ -81,6 +88,26 @@ public partial class AlertService : IAlertService
         // The creator is the reporter (registered) or the guest; never an authority here.
         return (await GetByIdAsync(
             alert.Id, reporterId ?? anonymousReporterId ?? string.Empty, callerIsAuthority: false, ct))!;
+    }
+
+    /// <summary>
+    /// Writes the initial "creada" status-log (Pending, no authority — creation is not an authority
+    /// action, and reporters may be guests without a Users row) for a just-inserted alert, inside
+    /// <see cref="CreateAsync"/>'s transaction. Marked <c>virtual</c> purely as a test seam: a
+    /// rollback test overrides it to force a mid-transaction failure (see AlertServiceTests).
+    /// </summary>
+    protected virtual async Task AddInitialStatusLogAsync(Alert alert, CancellationToken ct)
+    {
+        _db.AlertStatusLogs.Add(new AlertStatusLog
+        {
+            Id = Guid.NewGuid(),
+            AlertId = alert.Id,
+            AuthorityId = null,
+            NewStatus = AlertStatus.Pending,
+            InternalNote = "Alerta creada.",
+            CreatedAt = alert.CreatedAt,
+        });
+        await _db.SaveChangesAsync(ct);
     }
 
     public async Task<AlertDetailDto> ValidateAsync(

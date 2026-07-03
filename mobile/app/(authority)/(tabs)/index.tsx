@@ -115,7 +115,7 @@ export default function AuthorityDashboardScreen() {
         visible={accountOpen}
         onClose={() => setAccountOpen(false)}
         title="Cuenta"
-        heightRatio={0.34}
+        heightRatio={0.42}
       >
         <View style={{ gap: spacing.lg }}>
           <View style={{ gap: spacing.xs }}>
@@ -126,6 +126,17 @@ export default function AuthorityDashboardScreen() {
               </Typography>
             ) : null}
           </View>
+
+          <Button
+            title="Gestionar categorías"
+            variant="secondary"
+            iconLeft="settings"
+            fullWidth
+            onPress={() => {
+              setAccountOpen(false);
+              router.push('/authority/categories');
+            }}
+          />
 
           <Button
             title="Cerrar sesión"

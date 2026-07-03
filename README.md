@@ -58,8 +58,10 @@ string a tu PostgreSQL. `appsettings.json` queda con las claves vacías.
 > el server: el cliente sube las fotos con una **signed URL V4** de corta duración.
 
 En Development, al arrancar se aplican las migraciones automáticamente (la última es
-**`AlertCancellation`** — agrega `Alert.AnonymousReporterId`) y se seedean roles + usuarios
-demo. Para aplicarlas a mano: `dotnet tool run dotnet-ef database update --project Habita.API`.
+**`AlertStatusLogAuthorityNullable`** — hace `AlertStatusLog.AuthorityId` nullable para el log
+de creación, ver más abajo) y se seedean roles + usuarios demo, ~60 alertas de prueba (para el
+paginado) y se reajusta la secuencia de `FaunaCategories.Id`. Para aplicarlas a mano:
+`dotnet tool run dotnet-ef database update --project Habita.API`.
 
 ### Auth — probar los tres caminos
 
@@ -89,6 +91,34 @@ ciudadano **`vecino@habita.com` / `Vecino1234!`**.
    ```
 4. **Refresh:** `POST /api/auth/refresh` con `{ "refreshToken": "<el de login>" }` → nuevo par (el viejo queda revocado).
 5. **Reset de contraseña:** `POST /api/auth/forgot-password` con `{ "email": "..." }` → el token de reset aparece en los **logs del backend** (email mockeado en dev). Usalo en `POST /api/auth/reset-password`.
+
+### ABM de categorías (Authority) — CRUD completo
+
+`FaunaCategory` es gestionable desde la app por la autoridad (antes solo se tocaba a mano en la
+base). Es el 3.er ABM completo del dominio (junto con Alert y el follow alta/baja):
+
+| Método | Ruta | Rol | Notas |
+| --- | --- | --- | --- |
+| `GET` | `/api/categories` | público | solo **activas** (alimenta el selector de crear-alerta) |
+| `GET` | `/api/categories/all` | Authority | todas, incl. inactivas (panel de gestión) |
+| `POST` | `/api/categories` | Authority | crea (`Name`, `Slug`, `IconKey`, `DisplayOrder`) |
+| `PUT` | `/api/categories/{id}` | Authority | edita (`Name`, `IconKey`, `DisplayOrder`, `IsActive`); el **slug es inmutable** |
+| `DELETE` | `/api/categories/{id}` | Authority | **baja lógica** (`IsActive = false`) — preserva la FK/historial de las alertas |
+
+- **Slug único → 409** (no 500): pre-chequeo + `catch (DbUpdateException)` sobre el índice único.
+- **`Name` sanitizado** con el mismo `ITextSanitizer` de la fase XSS (texto libre de la autoridad).
+- La **baja/alta** se hace con `IsActive` (DELETE = baja lógica, `PUT IsActive=true` = alta), así el
+  ABM queda completo sin romper integridad referencial.
+
+### Transacción maestro–detalle con rollback (crear alerta)
+
+`POST /api/alerts` inserta la **cabecera** (`Alert`) y su **primer `AlertStatusLog`** (detalle, estado
+`Pending`, "Alerta creada") dentro de **una transacción explícita** (`BeginTransactionAsync` →
+`SaveChanges` ×2 → `Commit`). Si cualquiera de las dos inserciones falla, **rollback total**: nunca
+queda un `Alert` sin su log inicial. El log de creación no es una acción de autoridad (y el reportante
+puede ser un invitado sin fila en `Users`), por eso `AlertStatusLog.AuthorityId` pasó a ser **nullable**
+— además esto refuerza la auditoría: la tabla es ahora el **historial de estados completo desde la
+creación**. Cubierto por tests (`Alert_creation_rolls_back_both_rows_when_the_initial_log_fails`).
 
 ---
 
@@ -150,7 +180,8 @@ app/
 │   └─ profile/  edit · history
 └─ (authority)/                      # tema oscuro
     ├─ (tabs)/  index (Panel) · alerts · map · stats # NavBar 4 tabs
-    └─ authority/alert/[id]          # detalle operativo
+    ├─ authority/alert/[id]          # detalle operativo
+    └─ authority/categories          # ABM de categorías (desde "Cuenta")
 ```
 
 - **Mapa del ciudadano (Fase 6):** mapa interactivo real con `react-native-maps`
@@ -162,6 +193,11 @@ app/
   creó) o una autoridad pueden cancelar una alerta **mientras siga `Pending` y sin
   validaciones**. Confirma con un modal; la alerta cancelada desaparece del mapa y de
   todas las listas (`DELETE /api/alerts/{id}` → estado `Cancelled`, no borra la fila).
+- **Gestión de categorías (autoridad):** Panel → "Cuenta" → **Gestionar categorías**
+  (`authority/categories`): listar (activas + inactivas), crear, editar y dar de baja/alta con un
+  toggle. Reusa el Design System (`Input`, `Button`, `Icon` con preview del `IconKey`). Consume el
+  CRUD de `/api/categories` (ver Backend); al dar de baja, el selector de crear-alerta la deja de
+  mostrar (invalida `['categories']`).
 - **Estados (`agt.md §4.4`):** cada pantalla maneja loading (Skeleton), cargado,
   vacío, error (+reintentar) y offline; el Mapa de ciudadano además resuelve
   permiso de **GPS** real (`expo-location`) y muestra el banner cuando no está.

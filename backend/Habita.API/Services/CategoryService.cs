@@ -1,5 +1,7 @@
 using Habita.API.Data;
 using Habita.API.DTOs;
+using Habita.API.Infrastructure;
+using Habita.API.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace Habita.API.Services;
@@ -7,8 +9,13 @@ namespace Habita.API.Services;
 public class CategoryService : ICategoryService
 {
     private readonly AppDbContext _db;
+    private readonly ITextSanitizer _sanitizer;
 
-    public CategoryService(AppDbContext db) => _db = db;
+    public CategoryService(AppDbContext db, ITextSanitizer sanitizer)
+    {
+        _db = db;
+        _sanitizer = sanitizer;
+    }
 
     public async Task<IReadOnlyList<CategoryDto>> GetActiveAsync(CancellationToken ct = default)
         => await _db.FaunaCategories
@@ -16,4 +23,76 @@ public class CategoryService : ICategoryService
             .OrderBy(c => c.DisplayOrder)
             .Select(c => new CategoryDto(c.Id, c.Name, c.Slug, c.IconKey, c.DisplayOrder))
             .ToListAsync(ct);
+
+    public async Task<IReadOnlyList<CategoryAdminDto>> GetAllAsync(CancellationToken ct = default)
+        => await _db.FaunaCategories
+            .OrderBy(c => c.DisplayOrder).ThenBy(c => c.Id)
+            .Select(c => new CategoryAdminDto(
+                c.Id, c.Name, c.Slug, c.IconKey, c.DisplayOrder, c.IsActive, c.CreatedAt))
+            .ToListAsync(ct);
+
+    public async Task<CategoryAdminDto> CreateAsync(
+        CreateCategoryRequest request, CancellationToken ct = default)
+    {
+        var slug = request.Slug.Trim().ToLowerInvariant();
+
+        // Friendly pre-check; the UNIQUE index on Slug is the authoritative guard (catch below).
+        if (await _db.FaunaCategories.AnyAsync(c => c.Slug == slug, ct))
+            throw AppException.Conflict("Ya existe una categoría con ese slug.");
+
+        var category = new FaunaCategory
+        {
+            Name = _sanitizer.Clean(request.Name) ?? string.Empty, // free text → strip HTML (XSS)
+            Slug = slug,
+            IconKey = request.IconKey.Trim(),
+            DisplayOrder = request.DisplayOrder,
+            IsActive = true,
+            CreatedAt = DateTime.UtcNow,
+        };
+
+        _db.FaunaCategories.Add(category);
+        try
+        {
+            await _db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException)
+        {
+            // Lost the race against the UNIQUE(Slug) index.
+            throw AppException.Conflict("Ya existe una categoría con ese slug.");
+        }
+
+        return ToAdminDto(category);
+    }
+
+    public async Task<CategoryAdminDto> UpdateAsync(
+        int id, UpdateCategoryRequest request, CancellationToken ct = default)
+    {
+        var category = await _db.FaunaCategories.FirstOrDefaultAsync(c => c.Id == id, ct)
+            ?? throw AppException.NotFound("La categoría no existe.");
+
+        category.Name = _sanitizer.Clean(request.Name) ?? string.Empty;
+        category.IconKey = request.IconKey.Trim();
+        category.DisplayOrder = request.DisplayOrder;
+        category.IsActive = request.IsActive; // Slug is immutable.
+
+        await _db.SaveChangesAsync(ct);
+        return ToAdminDto(category);
+    }
+
+    public async Task DeactivateAsync(int id, CancellationToken ct = default)
+    {
+        var category = await _db.FaunaCategories.FirstOrDefaultAsync(c => c.Id == id, ct)
+            ?? throw AppException.NotFound("La categoría no existe.");
+
+        // Logical delete only: alerts reference categories, so a hard delete would break the
+        // FK/history. Reactivate via PUT (IsActive = true).
+        if (!category.IsActive)
+            return; // idempotent
+
+        category.IsActive = false;
+        await _db.SaveChangesAsync(ct);
+    }
+
+    private static CategoryAdminDto ToAdminDto(FaunaCategory c)
+        => new(c.Id, c.Name, c.Slug, c.IconKey, c.DisplayOrder, c.IsActive, c.CreatedAt);
 }
