@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView } from 'react-native';
 
 import { BottomSheet, PermissionRationaleModal, Typography, useToast } from '@/components/ui';
@@ -30,6 +30,20 @@ function isOtherCategory(c?: CategoryDto): boolean {
 }
 
 /**
+ * Gap (ms) left between dismissing one native <Modal> and presenting the next. On Android RN
+ * only one Modal window can be presented at a time: overlapping present/dismiss strands a
+ * transparent, touch-absorbing window that survives even a remount and blocks the next FAB tap
+ * (bug #1 — "can't report a second alert"). It must be ≥ the modal transition (~300ms slide/fade),
+ * so the previous Modal is fully gone before the next appears. Serializing the post-submit dialogs
+ * (sheet → success → register) is what actually fixes it; the old 1-frame requestAnimationFrame
+ * defer was far too short.
+ */
+const MODAL_SERIALIZE_MS = 380;
+
+/** Which post-submit dialog is on screen (at most one native Modal at a time). */
+type PostSubmit = 'none' | 'success' | 'register';
+
+/**
  * Crear alerta (F1/F8): 3 pasos sobre BottomSheet. 0 campos obligatorios salvo
  * categoría (métrica MVP <40s). Optimistic UI + modal de éxito; si el reporter es
  * anónimo, sugiere registrarse. POST /api/alerts (Fase 5) vía useCreateAlert.
@@ -51,8 +65,17 @@ export function CreateAlertBottomSheet({ visible, onClose, initialCoords }: Crea
   const [otherText, setOtherText] = useState('');
   const [description, setDescription] = useState('');
   const [notify, setNotify] = useState(true);
-  const [showSuccess, setShowSuccess] = useState(false);
-  const [showRegister, setShowRegister] = useState(false);
+  const [postSubmit, setPostSubmit] = useState<PostSubmit>('none');
+
+  // Pending serialize timer; cleared on unmount so a remount (next FAB) can't fire a stale setState.
+  const serializeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const scheduleModal = useCallback((next: PostSubmit) => {
+    if (serializeTimer.current) clearTimeout(serializeTimer.current);
+    serializeTimer.current = setTimeout(() => setPostSubmit(next), MODAL_SERIALIZE_MS);
+  }, []);
+  useEffect(() => () => {
+    if (serializeTimer.current) clearTimeout(serializeTimer.current);
+  }, []);
 
   const handleSubmit = useCallback(async () => {
     if (!category) return;
@@ -72,20 +95,21 @@ export function CreateAlertBottomSheet({ visible, onClose, initialCoords }: Crea
         categoryIconKey: category.iconKey,
       });
       onClose();
-      // Defer to the next frame so the closing BottomSheet and the success dialog (both
-      // native RNModals) don't transition in the same commit — stacking two modals in one
-      // frame strands the presentation on iOS and can block the next "Reportar" (§ bug 1).
-      requestAnimationFrame(() => setShowSuccess(true));
+      // Serialize the native modals: present the success dialog only AFTER the BottomSheet has
+      // finished closing, so the two RNModals never overlap (see MODAL_SERIALIZE_MS — bug #1).
+      scheduleModal('success');
     } catch {
       // Optimistic insert rolled back in the hook; keep the draft so nothing is lost.
       toast.show({ tone: 'danger', message: 'No pudimos publicar la alerta. Probá de nuevo.' });
     }
-  }, [category, otherText, description, createAlert, priority, composer, notify, onClose, toast]);
+  }, [category, otherText, description, createAlert, priority, composer, notify, onClose, toast, scheduleModal]);
 
   const onSuccessClose = useCallback(() => {
-    setShowSuccess(false);
-    if (isAnonymous) setShowRegister(true);
-  }, [isAnonymous]);
+    setPostSubmit('none');
+    // Guests get a soft registration nudge — but only once the success modal has fully faded out,
+    // never stacked on top of it (§ bug 1).
+    if (isAnonymous) scheduleModal('register');
+  }, [isAnonymous, scheduleModal]);
 
   return (
     <>
@@ -153,15 +177,15 @@ export function CreateAlertBottomSheet({ visible, onClose, initialCoords }: Crea
         onDismiss={composer.dismissRationale}
       />
 
-      <CreateAlertSuccessModal visible={showSuccess} onClose={onSuccessClose} />
+      <CreateAlertSuccessModal visible={postSubmit === 'success'} onClose={onSuccessClose} />
 
       <RegistrationSuggestionModal
-        visible={showRegister}
+        visible={postSubmit === 'register'}
         onCreateAccount={() => {
-          setShowRegister(false);
+          setPostSubmit('none');
           router.push('/(auth)/register');
         }}
-        onDismiss={() => setShowRegister(false)}
+        onDismiss={() => setPostSubmit('none')}
       />
     </>
   );

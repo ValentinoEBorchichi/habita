@@ -48,7 +48,13 @@ export interface ProblemDetails {
 export type Priority = 'Low' | 'Medium' | 'High';
 
 /** Backend AlertStatus. UI maps to AlertStatusKey. */
-export type AlertStatus = 'Pending' | 'Verified' | 'False' | 'InProgress' | 'Resolved';
+export type AlertStatus =
+  | 'Pending'
+  | 'Verified'
+  | 'False'
+  | 'InProgress'
+  | 'Resolved'
+  | 'Cancelled';
 
 export type ValidationVote = 'Confirm' | 'Reject';
 

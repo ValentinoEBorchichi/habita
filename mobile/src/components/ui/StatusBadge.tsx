@@ -31,6 +31,9 @@ function toneColor(tone: StatusMeta['tone'], colors: ColorTokens): string {
 export function StatusBadge({ status, size = 'md' }: StatusBadgeProps) {
   const { colors, radius } = useTheme();
   const meta = statusMeta[status];
+  // Defensive: an unknown/unmapped status (e.g. a new backend state the client doesn't know yet)
+  // must never crash a render. Render nothing rather than dereference an undefined meta.
+  if (!meta) return null;
   const tone = toneColor(meta.tone, colors);
   const iconSize = size === 'sm' ? 12 : 14;
 

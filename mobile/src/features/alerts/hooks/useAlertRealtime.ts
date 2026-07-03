@@ -46,7 +46,10 @@ export function useAlertRealtime(alertId: string | undefined): { statusPulseKey:
 
     const onStatus = (payload: AlertRealtimeStatus) => {
       if (!active || payload.alertId !== alertId) return;
-      patchShared(payload);
+      // A cancelled alert reads as gone: don't patch the "Cancelled" state into the open detail
+      // (it would flash a terminal badge on a report that's about to 404). Just reconcile — the
+      // detail refetch returns 404 and the view falls back to "esta alerta ya no está disponible".
+      if (payload.status !== 'Cancelled') patchShared(payload);
       // alertKeys.all covers the detail + every list, so the map/lists reconcile too.
       void qc.invalidateQueries({ queryKey: alertKeys.all });
       setStatusPulseKey((k) => k + 1);

@@ -4,7 +4,13 @@ import type { IconKey } from './icons';
 export type SeverityLevel = 'low' | 'med' | 'high';
 
 /** Alert lifecycle (UI labels in voseo; maps to backend AlertStatus). */
-export type AlertStatusKey = 'activa' | 'verificada' | 'en_camino' | 'resuelta' | 'falsa';
+export type AlertStatusKey =
+  | 'activa'
+  | 'verificada'
+  | 'en_camino'
+  | 'resuelta'
+  | 'falsa'
+  | 'cancelada';
 
 export interface SeverityMeta {
   label: string;
@@ -34,4 +40,5 @@ export const statusMeta: Record<AlertStatusKey, StatusMeta> = {
   en_camino: { label: 'En camino', icon: 'inProgress', tone: 'info' },
   resuelta: { label: 'Resuelta', icon: 'resolved', tone: 'success' },
   falsa: { label: 'Falsa', icon: 'reject', tone: 'danger' },
+  cancelada: { label: 'Cancelada', icon: 'close', tone: 'neutral' },
 };

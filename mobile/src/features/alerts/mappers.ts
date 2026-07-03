@@ -26,6 +26,8 @@ export function toStatusKey(status: AlertStatus): AlertStatusKey {
       return 'resuelta';
     case 'False':
       return 'falsa';
+    case 'Cancelled':
+      return 'cancelada';
   }
 }
 
