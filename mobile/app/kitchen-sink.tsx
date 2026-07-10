@@ -61,7 +61,7 @@ interface ShowcaseProps {
   onToast: () => void;
 }
 
-/** Renders the full library; mounted twice (light + dark) by the screen. */
+// Renderiza toda la librería; la pantalla la monta dos veces (claro + oscuro).
 function Showcase({ onOpenSheet, onOpenModal, onToast }: ShowcaseProps) {
   const { colors, spacing, mode } = useTheme();
   const [tab, setTab] = useState('alerts');

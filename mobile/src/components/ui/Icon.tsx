@@ -4,12 +4,12 @@ import { useTheme } from '@/theme/ThemeProvider';
 export interface IconProps {
   name: IconKey;
   size?: number;
-  /** Defaults to the primary text color (currentColor behaviour, §7.5). */
+  // Por defecto usa el color de texto primario.
   color?: string;
   strokeWidth?: number;
 }
 
-/** Thin wrapper over Lucide that resolves an IconKey + theme color. */
+// Envoltorio sobre Lucide que resuelve un IconKey + el color del tema.
 export function Icon({ name, size = 20, color, strokeWidth = 2 }: IconProps) {
   const { colors } = useTheme();
   const Glyph = icons[name];

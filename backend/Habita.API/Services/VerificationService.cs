@@ -10,7 +10,7 @@ namespace Habita.API.Services;
 
 public class VerificationService : IVerificationService
 {
-    // Tunables (kept simple as consts — see agt.md §15).
+    // Parámetros ajustables (simples como constantes).
     private static readonly TimeSpan CodeTtl = TimeSpan.FromMinutes(10);
     private static readonly TimeSpan ResendCooldown = TimeSpan.FromSeconds(60);
     private const int MaxAttempts = 5;
@@ -35,7 +35,7 @@ public class VerificationService : IVerificationService
         var existing = await _db.VerificationCodes
             .FirstOrDefaultAsync(v => v.Channel == channel && v.Target == target, ct);
 
-        // Resend cooldown: refuse if a code was just sent.
+        // Cooldown de reenvío: se rechaza si recién se envió un código.
         if (existing is not null && now - existing.LastSentAtUtc < ResendCooldown)
         {
             var wait = (int)Math.Ceiling((ResendCooldown - (now - existing.LastSentAtUtc)).TotalSeconds);
@@ -70,7 +70,7 @@ public class VerificationService : IVerificationService
 
         await _db.SaveChangesAsync(ct);
 
-        // Send AFTER persisting so a verify can never race ahead of the stored hash.
+        // Se envía DESPUÉS de persistir para que un verify nunca se adelante al hash guardado.
         if (channel == VerificationChannel.Email)
             await _email.SendVerificationCodeAsync(target, code, ct);
         else
@@ -109,7 +109,7 @@ public class VerificationService : IVerificationService
     private static string Normalize(VerificationChannel channel, string target)
     {
         var t = target.Trim();
-        // Emails are case-insensitive; phones: strip spaces/dashes (keep a leading +).
+        // Los emails no distinguen mayúsculas; en los teléfonos se sacan espacios/guiones (se deja el +).
         return channel == VerificationChannel.Email
             ? t.ToLowerInvariant()
             : new string(t.Where(c => char.IsDigit(c) || c == '+').ToArray());

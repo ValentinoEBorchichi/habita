@@ -8,10 +8,7 @@ export interface UpdateProfileInput {
   avatarUrl?: string | null;
 }
 
-/**
- * Profile data access. GET /api/users/me is ✅ implemented; PUT /api/users/me
- * is pending (agt.md §11 / Fase 2 bitácora) and will 404 until it ships.
- */
+// Acceso a datos del perfil.
 export const profileService = {
   me(): Promise<UserMe> {
     return apiClient.get<UserMe>('/users/me').then((r) => r.data);

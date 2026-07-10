@@ -12,15 +12,10 @@ import type { AlertDetailDto, AlertRealtimeStatus } from '@/types/api';
 
 import { alertKeys } from './useAlerts';
 
-/**
- * Subscribes the open alert detail to its SignalR group and keeps the EXISTING TanStack Query
- * cache in sync (no parallel state): every event patches the shared fields of `alertKeys.detail(id)`
- * for an instant flip, then invalidates so the per-user fields (hasValidated/canDelete) reconcile
- * from the server. Returns `statusPulseKey`, which bumps on each status change so the UI can play a
- * brief, non-intrusive highlight (no toast).
- *
- * UI → hooks (TanStack Query) → client (signalrClient) → Hub.
- */
+// Suscribe el detalle abierto a su grupo de SignalR y mantiene la caché sincronizada:
+// cada evento parchea los campos compartidos para un cambio instantáneo y luego invalida
+// para reconciliar los campos por usuario. Devuelve statusPulseKey, que se incrementa en
+// cada cambio de estado para que la UI haga un resaltado breve.
 export function useAlertRealtime(alertId: string | undefined): { statusPulseKey: number } {
   const qc = useQueryClient();
   const [statusPulseKey, setStatusPulseKey] = useState(0);
@@ -46,11 +41,11 @@ export function useAlertRealtime(alertId: string | undefined): { statusPulseKey:
 
     const onStatus = (payload: AlertRealtimeStatus) => {
       if (!active || payload.alertId !== alertId) return;
-      // A cancelled alert reads as gone: don't patch the "Cancelled" state into the open detail
-      // (it would flash a terminal badge on a report that's about to 404). Just reconcile — the
-      // detail refetch returns 404 and the view falls back to "esta alerta ya no está disponible".
+      // Una alerta cancelada se trata como inexistente: no se parchea el estado "Cancelled"
+      // en el detalle abierto. Solo se reconcilia; el refetch devuelve 404 y la vista pasa a
+      // "esta alerta ya no está disponible".
       if (payload.status !== 'Cancelled') patchShared(payload);
-      // alertKeys.all covers the detail + every list, so the map/lists reconcile too.
+      // alertKeys.all cubre el detalle y todas las listas, así también se reconcilian mapa/listas.
       void qc.invalidateQueries({ queryKey: alertKeys.all });
       setStatusPulseKey((k) => k + 1);
     };
@@ -64,7 +59,7 @@ export function useAlertRealtime(alertId: string | undefined): { statusPulseKey:
     conn.on(AlertHubEvents.statusChanged, onStatus);
     conn.on(AlertHubEvents.confirmationsUpdated, onConfirmations);
 
-    // Group membership is per-connection: (re)join on start and after every reconnect.
+    // La pertenencia al grupo es por conexión: (re)unirse al iniciar y tras cada reconexión.
     const subscribe = () => {
       void conn.invoke('SubscribeToAlert', alertId).catch(() => {});
     };

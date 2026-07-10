@@ -10,14 +10,14 @@ import {
 import { useTheme } from '@/theme/ThemeProvider';
 
 export interface CardProps extends ViewProps {
-  /** Adds a soft greenish elevation (Foundations §7.4). */
+  // Agrega una sombra verdosa suave.
   elevated?: boolean;
   padded?: boolean;
   onPress?: () => void;
   style?: StyleProp<ViewStyle>;
 }
 
-/** Generic surface container. Tappable when `onPress` is provided. */
+// Contenedor de superficie genérico. Se puede tocar si se pasa `onPress`.
 export function Card({
   elevated = true,
   padded = true,

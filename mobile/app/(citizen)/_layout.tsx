@@ -1,9 +1,7 @@
 import { Stack } from 'expo-router';
 
-/**
- * Citizen stack: the bottom-tabs group plus the detail/profile screens that
- * push over the tabs (AlertDetail is shared from map · alerts · history — §4.2).
- */
+// Stack del ciudadano: el grupo de pestañas más las pantallas de detalle/perfil
+// que se apilan por encima.
 export default function CitizenLayout() {
   return (
     <Stack screenOptions={{ headerShown: false }}>

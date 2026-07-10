@@ -2,16 +2,14 @@ using Habita.API.Models.Enums;
 
 namespace Habita.API.Services;
 
-/// <summary>
-/// Issues and checks short-lived 6-digit verification codes (phone/email). Codes are stored
-/// hashed; one active code per (channel, target). Enforces a resend cooldown, a TTL and a max
-/// number of failed attempts. Throws <see cref="Infrastructure.AppException"/> on domain errors.
-/// </summary>
+// Emite y verifica códigos de 6 dígitos de corta duración (teléfono/email). Los códigos se guardan
+// hasheados; un código activo por (canal, destino). Aplica cooldown de reenvío, TTL y un máximo de
+// intentos fallidos. Lanza AppException en errores de dominio.
 public interface IVerificationService
 {
-    /// <summary>Generates a code, persists it (upsert) and sends it via the channel's sender.</summary>
+    // Genera un código, lo persiste (upsert) y lo envía por el emisor del canal.
     Task RequestCodeAsync(VerificationChannel channel, string target, CancellationToken ct = default);
 
-    /// <summary>Validates the code; consumes it on success. Throws 400 on invalid/expired/too-many.</summary>
+    // Valida el código; lo consume si es correcto. Lanza 400 si es inválido/expirado/demasiados intentos.
     Task VerifyAsync(VerificationChannel channel, string target, string code, CancellationToken ct = default);
 }

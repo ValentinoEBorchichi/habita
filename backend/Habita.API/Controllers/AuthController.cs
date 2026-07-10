@@ -14,20 +14,18 @@ public class AuthController : ControllerBase
 
     public AuthController(IAuthService auth) => _auth = auth;
 
-    /// <summary>Issues a 24h guest JWT (role Anonymous). No account is created.</summary>
+    // Emite un JWT de invitado de 24h (rol Anonymous). No crea ninguna cuenta.
     [HttpPost("guest")]
     public async Task<ActionResult<AuthResponse>> Guest(CancellationToken ct)
         => Ok(await _auth.CreateGuestAsync(ct));
 
-    /// <summary>Registers a Citizen and returns access + refresh tokens. (Legacy direct path —
-    /// kept as backup; the app uses register/request-code + register/verify.)</summary>
+    // Registra un ciudadano y devuelve tokens de acceso + refresh. (Camino directo antiguo,
+    // se mantiene de respaldo; la app usa register/request-code + register/verify.)
     [HttpPost("register")]
     public async Task<ActionResult<AuthResponse>> Register(RegisterRequest request, CancellationToken ct)
         => Ok(await _auth.RegisterAsync(request, ct));
 
-    // --- Identity verification (agt.md §15) -----------------------------------
-
-    /// <summary>Sends a 6-digit SMS code (mocked in dev) to start a verified guest session.</summary>
+    // Envía un código SMS de 6 dígitos (mock en dev) para iniciar una sesión de invitado verificada.
     [HttpPost("guest/request-code")]
     public async Task<IActionResult> RequestGuestCode(RequestPhoneCodeRequest request, CancellationToken ct)
     {
@@ -35,12 +33,12 @@ public class AuthController : ControllerBase
         return NoContent();
     }
 
-    /// <summary>Verifies the phone code and issues a guest token (with the verified phone claim).</summary>
+    // Verifica el código del teléfono y emite un token de invitado (con el claim del teléfono).
     [HttpPost("guest/verify")]
     public async Task<ActionResult<AuthResponse>> VerifyGuest(VerifyPhoneCodeRequest request, CancellationToken ct)
         => Ok(await _auth.VerifyGuestPhoneAsync(request, ct));
 
-    /// <summary>Sends a 6-digit email code (real SMTP) to start registration. 409 if email taken.</summary>
+    // Envía un código de 6 dígitos por email (SMTP real) para iniciar el registro. 409 si el email existe.
     [HttpPost("register/request-code")]
     public async Task<IActionResult> RequestRegisterCode(RequestEmailCodeRequest request, CancellationToken ct)
     {
@@ -48,22 +46,22 @@ public class AuthController : ControllerBase
         return NoContent();
     }
 
-    /// <summary>Verifies the email code, then creates the Citizen account (returns tokens).</summary>
+    // Verifica el código del email y crea la cuenta de ciudadano (devuelve tokens).
     [HttpPost("register/verify")]
     public async Task<ActionResult<AuthResponse>> VerifyRegistration(VerifyRegistrationRequest request, CancellationToken ct)
         => Ok(await _auth.VerifyRegistrationAsync(request, ct));
 
-    /// <summary>Validates credentials and returns access + refresh tokens with the detected role.</summary>
+    // Valida las credenciales y devuelve tokens de acceso + refresh con el rol detectado.
     [HttpPost("login")]
     public async Task<ActionResult<AuthResponse>> Login(LoginRequest request, CancellationToken ct)
         => Ok(await _auth.LoginAsync(request, ct));
 
-    /// <summary>Rotates the refresh token and returns a new access token.</summary>
+    // Rota el refresh token y devuelve un nuevo access token.
     [HttpPost("refresh")]
     public async Task<ActionResult<AuthResponse>> Refresh(RefreshRequest request, CancellationToken ct)
         => Ok(await _auth.RefreshAsync(request, ct));
 
-    /// <summary>Sends a password-reset email (mocked in dev). Always returns 204.</summary>
+    // Envía el email de recuperación de contraseña (mock en dev). Siempre devuelve 204.
     [HttpPost("forgot-password")]
     public async Task<IActionResult> ForgotPassword(ForgotPasswordRequest request, CancellationToken ct)
     {
@@ -71,7 +69,7 @@ public class AuthController : ControllerBase
         return NoContent();
     }
 
-    /// <summary>Resets the password using the token from the email.</summary>
+    // Restablece la contraseña usando el token del email.
     [HttpPost("reset-password")]
     public async Task<IActionResult> ResetPassword(ResetPasswordRequest request, CancellationToken ct)
     {

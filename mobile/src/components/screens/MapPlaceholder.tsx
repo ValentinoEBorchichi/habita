@@ -10,7 +10,7 @@ import { Typography } from '../ui/Typography';
 export interface MapMarkerPoint {
   id: string;
   level: SeverityLevel;
-  /** 0–1 relative position within the placeholder canvas. */
+  // Posición relativa 0–1 dentro del lienzo del placeholder.
   x: number;
   y: number;
   onPress?: () => void;
@@ -18,17 +18,14 @@ export interface MapMarkerPoint {
 
 export interface MapPlaceholderProps {
   markers?: MapMarkerPoint[];
-  /** Render the user position dot (omitted when GPS is unavailable). */
+  // Muestra el punto del usuario (se omite si no hay GPS).
   showUser?: boolean;
-  /** Overlays such as the FAB, banners, search bar. */
+  // Overlays como el FAB, banners o la barra de búsqueda.
   children?: ReactNode;
 }
 
-/**
- * Static stand-in for `react-native-maps` (real interactive map = Fase 6).
- * Renders a tiled canvas with severity-colored markers so the map flows and
- * states are testable without a dev build / Google Maps key.
- */
+// Reemplazo estático de react-native-maps: dibuja un lienzo con marcadores por
+// severidad para probar los flujos del mapa sin build nativo ni key de Google Maps.
 export function MapPlaceholder({ markers = [], showUser = false, children }: MapPlaceholderProps) {
   const { colors } = useTheme();
 
@@ -37,7 +34,7 @@ export function MapPlaceholder({ markers = [], showUser = false, children }: Map
 
   return (
     <View style={[styles.canvas, { backgroundColor: colors.surfaceVar }]}>
-      {/* faux grid */}
+      {/* grilla decorativa */}
       <View style={styles.grid} pointerEvents="none">
         {Array.from({ length: 6 }).map((_, i) => (
           <View key={`h${i}`} style={[styles.hLine, { top: `${(i + 1) * 14}%`, backgroundColor: colors.border }]} />

@@ -8,7 +8,7 @@ export const profileKeys = {
   me: ['profile', 'me'] as const,
 };
 
-/** Current user profile (real GET /api/users/me). */
+// Perfil del usuario actual (GET /api/users/me).
 export function useProfile(enabled = true) {
   return useQuery({
     queryKey: profileKeys.me,
@@ -17,7 +17,7 @@ export function useProfile(enabled = true) {
   });
 }
 
-/** PUT /api/users/me — pending backend; surfaces error state until it ships. */
+// Actualiza el perfil (PUT /api/users/me).
 export function useUpdateProfile() {
   const qc = useQueryClient();
   return useMutation({

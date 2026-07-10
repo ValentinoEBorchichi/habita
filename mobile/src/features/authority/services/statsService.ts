@@ -5,7 +5,7 @@ import { apiClient, getAccessToken } from '@/lib/apiClient';
 import { env } from '@/lib/env';
 import type { CategoryCountDto, HeatmapPointDto, StatsPeriod, StatsSummaryDto } from '@/types/api';
 
-/** Authority analytics (GET /api/stats/*). Authority-only on the backend (§9). */
+// Estadísticas de autoridad (GET /api/stats/*). Solo autoridad en el backend.
 export const statsService = {
   async summary(period: StatsPeriod = 'week'): Promise<StatsSummaryDto> {
     const { data } = await apiClient.get<StatsSummaryDto>('/stats/summary', { params: { period } });
@@ -22,11 +22,8 @@ export const statsService = {
     return data;
   },
 
-  /**
-   * Downloads the period report PDF and opens the native share sheet so the authority can
-   * save/share it. Uses FileSystem.downloadAsync (streams straight to a file with the auth
-   * header) rather than buffering the binary in JS. Throws on a non-2xx status.
-   */
+  // Descarga el PDF del reporte y abre el menú de compartir nativo. Usa downloadAsync
+  // (baja directo a un archivo con el header de auth) en vez de bufferizar en JS.
   async exportPdf(period: StatsPeriod = 'week'): Promise<void> {
     const token = await getAccessToken();
     const url = `${env.apiUrl}/api/stats/export?period=${period}`;

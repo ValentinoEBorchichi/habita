@@ -5,7 +5,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 
 export interface CreateAlertFooterProps {
   step: 1 | 2 | 3;
-  /** Step 2 requires a category before continuing. */
+  // El paso 2 requiere elegir una categoría antes de continuar.
   canContinue: boolean;
   submitting: boolean;
   onBack: () => void;
@@ -13,7 +13,7 @@ export interface CreateAlertFooterProps {
   onSubmit: () => void;
 }
 
-/** Per-step navigation for CreateAlertBottomSheet (Atrás/Omitir/Siguiente/Publicar). */
+// Navegación por pasos del CreateAlertBottomSheet (Atrás/Omitir/Siguiente/Publicar).
 export function CreateAlertFooter({ step, canContinue, submitting, onBack, onNext, onSubmit }: CreateAlertFooterProps) {
   const { spacing } = useTheme();
 

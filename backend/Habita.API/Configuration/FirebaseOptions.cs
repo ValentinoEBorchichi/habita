@@ -1,28 +1,24 @@
 namespace Habita.API.Configuration;
 
-/// <summary>
-/// Firebase / Google Cloud Storage settings (agt.md §14). The private key itself lives
-/// in <see cref="CredentialPath"/> (firebase-admin.json, gitignored) — never in the repo.
-/// </summary>
+// Configuración de Firebase / Google Cloud Storage. La clave privada vive en CredentialPath
+// (firebase-admin.json, ignorado por git), nunca en el repo.
 public class FirebaseOptions
 {
     public const string SectionName = "Firebase";
 
     public string ProjectId { get; set; } = string.Empty;
 
-    /// <summary>Path to the service-account JSON. Relative paths resolve from the content root.</summary>
+    // Ruta al JSON de la cuenta de servicio. Las rutas relativas se resuelven desde el content root.
     public string CredentialPath { get; set; } = string.Empty;
 
-    /// <summary>Storage bucket name without the gs:// prefix (e.g. my-app.firebasestorage.app).</summary>
+    // Nombre del bucket de Storage sin el prefijo gs:// (ej. my-app.firebasestorage.app).
     public string StorageBucket { get; set; } = string.Empty;
 
-    /// <summary>How long a generated upload URL stays valid.</summary>
+    // Cuánto tiempo sigue siendo válida una URL de subida generada.
     public int UploadUrlExpiryMinutes { get; set; } = 15;
 
-    /// <summary>
-    /// Resolves <see cref="CredentialPath"/> against the content root and fails fast with a
-    /// clear message if anything required for signed uploads is missing or wrong.
-    /// </summary>
+    // Resuelve CredentialPath contra el content root y falla rápido con un mensaje claro si falta
+    // o está mal algo necesario para las subidas firmadas.
     public string ResolveAndValidate(string contentRootPath)
     {
         if (string.IsNullOrWhiteSpace(ProjectId))

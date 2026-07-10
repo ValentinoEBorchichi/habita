@@ -15,8 +15,8 @@ using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// QuestPDF Community license: free for individuals and orgs with < US$1M annual revenue
-// (an educational project qualifies). Must be set before generating any PDF (StatsService).
+// Licencia Community de QuestPDF (gratis para proyectos como este). Debe fijarse antes
+// de generar cualquier PDF.
 QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 
 const string DevCorsPolicy = "DevCors";
@@ -25,7 +25,7 @@ const string DevCorsPolicy = "DevCors";
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
 
-// ASP.NET Core Identity
+// Identity de ASP.NET Core
 builder.Services
     .AddIdentity<User, IdentityRole>(options =>
     {
@@ -35,7 +35,7 @@ builder.Services
     .AddEntityFrameworkStores<AppDbContext>()
     .AddDefaultTokenProviders();
 
-// JWT authentication
+// Autenticación JWT
 var jwt = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>() ?? new JwtOptions();
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection(JwtOptions.SectionName));
 
@@ -60,7 +60,7 @@ builder.Services
                 : new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Key))
         };
 
-        // Allow SignalR to read the token from the query string during the handshake.
+        // Permite que SignalR lea el token del query string durante el handshake.
         options.Events = new JwtBearerEvents
         {
             OnMessageReceived = context =>
@@ -78,7 +78,7 @@ builder.Services
 
 builder.Services.AddAuthorization();
 
-// CORS: open in development (the backend supports the future web client from day one).
+// CORS: abierto en desarrollo (el backend soporta el futuro cliente web desde el inicio).
 builder.Services.AddCors(options =>
 {
     options.AddPolicy(DevCorsPolicy, policy =>
@@ -90,21 +90,20 @@ builder.Services.AddCors(options =>
 builder.Services
     .AddControllers()
     .AddJsonOptions(options =>
-        // Enums travel as strings ('High', 'Pending', 'Confirm') to match the client contract.
+        // Los enums viajan como strings ('High', 'Pending', 'Confirm') para coincidir con el cliente.
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
-// camelCase payloads so the SignalR events match the REST contract the client types expect
-// (categoryName, alertId, …). Enums already travel as strings inside the event payloads.
+// Payloads en camelCase para que los eventos de SignalR coincidan con el contrato REST del cliente.
 builder.Services
     .AddSignalR()
     .AddJsonProtocol(options =>
         options.PayloadSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase);
 builder.Services.AddOpenApi();
 
-// RFC 7807 ProblemDetails for errors (incl. unhandled exceptions).
+// ProblemDetails (RFC 7807) para los errores, incluidas las excepciones no manejadas.
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
-// Application services
+// Servicios de la aplicación
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IUserService, UserService>();
@@ -116,8 +115,8 @@ builder.Services.AddSingleton<ITokenService, TokenService>();
 builder.Services.AddSingleton<ITextSanitizer, TextSanitizer>();
 builder.Services.AddScoped<IVerificationService, VerificationService>();
 
-// Email: real SMTP when the "Smtp" section is configured (Gmail SMTP + app password works),
-// otherwise the dev mock that just logs the code/token. SMS is always mocked for now (TODO Twilio).
+// Email: SMTP real si la sección "Smtp" está configurada; si no, el mock de dev que solo
+// registra el código/token en logs. El SMS por ahora siempre es mock.
 builder.Services.Configure<SmtpOptions>(builder.Configuration.GetSection(SmtpOptions.SectionName));
 var smtp = builder.Configuration.GetSection(SmtpOptions.SectionName).Get<SmtpOptions>() ?? new SmtpOptions();
 if (smtp.IsConfigured)
@@ -126,8 +125,8 @@ else
     builder.Services.AddSingleton<IEmailSender, MockEmailSender>();
 builder.Services.AddSingleton<ISmsSender, MockSmsSender>();
 
-// Firebase Storage (signed upload URLs, §8/§14). Fail fast if misconfigured so a broken
-// setup surfaces at startup instead of on the first photo upload.
+// Firebase Storage (URLs firmadas de subida). Falla rápido si está mal configurado, para que
+// el problema aparezca al arrancar y no en la primera subida de foto.
 var firebase = builder.Configuration.GetSection(FirebaseOptions.SectionName).Get<FirebaseOptions>()
     ?? throw new InvalidOperationException("Missing 'Firebase' configuration section.");
 firebase.ResolveAndValidate(builder.Environment.ContentRootPath);
@@ -136,7 +135,7 @@ builder.Services.AddSingleton<IStorageService, FirebaseStorageService>();
 
 var app = builder.Build();
 
-// Surface which email sender is active so a misconfigured SMTP (→ silent mock) is obvious.
+// Muestra qué emisor de email está activo para que un SMTP mal configurado sea evidente.
 app.Logger.LogInformation(
     "Email sender: {Sender}",
     smtp.IsConfigured ? $"SMTP ({smtp.Host})" : "Mock (dev — logs the code, no real email)");
@@ -164,5 +163,5 @@ app.MapHub<AlertsHub>("/hubs/alerts");
 
 app.Run();
 
-// Exposed so the test host (WebApplicationFactory) can reference the entry point.
+// Se expone para que el host de tests (WebApplicationFactory) pueda referenciar el entry point.
 public partial class Program;

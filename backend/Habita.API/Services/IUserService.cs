@@ -3,15 +3,15 @@ using Habita.API.DTOs.Users;
 
 namespace Habita.API.Services;
 
-/// <summary>Profile reads/writes and push-token registration for the current user.</summary>
+// Lectura/escritura del perfil y registro del push token para el usuario actual.
 public interface IUserService
 {
-    /// <summary>Current profile. Anonymous tokens get a synthetic profile (no DB row).</summary>
+    // Perfil actual. Los tokens anónimos obtienen un perfil sintético (sin fila en la base).
     Task<UserMeDto> MeAsync(string userId, string role, CancellationToken ct = default);
 
-    /// <summary>Patch the current profile. Throws if the user has no DB row.</summary>
+    // Actualiza el perfil actual. Lanza excepción si el usuario no tiene fila en la base.
     Task<UserMeDto> UpdateAsync(string userId, UpdateUserRequest request, CancellationToken ct = default);
 
-    /// <summary>Upsert the caller's FCM push token (unique by token).</summary>
+    // Inserta o actualiza el push token FCM del usuario (único por token).
     Task RegisterPushTokenAsync(string userId, RegisterPushTokenRequest request, CancellationToken ct = default);
 }

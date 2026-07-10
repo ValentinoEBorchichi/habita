@@ -1,8 +1,8 @@
 namespace Habita.API.Models.Enums;
 
-// Renamed from DangerLevel (Camino A): the app now covers domestic / stray /
-// road animals too, so the axis is a report Priority, not a danger level.
-// Values unchanged (same traffic-light: High=red, Medium=amber, Low=green).
+// Antes se llamaba DangerLevel: la app ahora también cubre animales domésticos, callejeros y de
+// ruta, así que el eje es la prioridad del reporte, no un nivel de peligro.
+// Colores tipo semáforo: High=rojo, Medium=ámbar, Low=verde.
 public enum Priority
 {
     Low,

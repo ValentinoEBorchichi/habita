@@ -44,7 +44,7 @@ export default function CitizenMapScreen() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [previewId, setPreviewId] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
-  // Bumped on each open so the create sheet remounts with a fresh draft.
+  // Se incrementa en cada apertura para remontar el sheet con un borrador limpio.
   const [createKey, setCreateKey] = useState(0);
 
   const queryFilters = useMemo<AlertFilters>(
@@ -58,8 +58,7 @@ export default function CitizenMapScreen() {
   const offline = alerts.isError && isNetworkError(alerts.error) && data.length > 0;
   const activeFilters = (filters.categoryId ? 1 : 0) + (filters.priority ? 1 : 0) + (filters.status ? 1 : 0);
 
-  // Search-by-animal: client-side filter (debounced) over the already-loaded alerts, matching
-  // the category name. Zone/address search is a future phase (needs geocoding).
+  // Búsqueda por animal: filtro local (con debounce) sobre las alertas ya cargadas.
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
   const visibleData = useMemo(() => {
     const q = debouncedSearch.toLowerCase();
@@ -67,12 +66,10 @@ export default function CitizenMapScreen() {
     return data.filter((a) => a.categoryName.toLowerCase().includes(q));
   }, [data, debouncedSearch]);
 
-  // Markers + initial region derived from the (filtered) alerts and the user position.
   const map = useAlertMap({ alerts: visibleData, userCoords: location.coords });
 
-  // Live map: subscribe to the proximity group for the user's cell (or the Resistencia fallback
-  // when there's no GPS, so the area is still stable). New High-priority alerts and status changes
-  // land without a manual refetch.
+  // Mapa en vivo: se suscribe a la zona del usuario (o a Resistencia si no hay GPS) para
+  // recibir alertas y cambios de estado sin recargar manualmente.
   const areaCoords = useMemo(
     () =>
       location.coords ?? {
@@ -97,7 +94,7 @@ export default function CitizenMapScreen() {
         />
       </View>
 
-      {/* Banners (offline / GPS) sit above the map per §4.4. */}
+      {/* Banners de sin conexión / GPS, por encima del mapa. */}
       <View style={{ paddingHorizontal: spacing.md, gap: spacing.sm }}>
         {offline ? (
           <Banner tone="warning" icon="info" title="Sin conexión" message="Mostrando el mapa guardado." />
@@ -114,7 +111,7 @@ export default function CitizenMapScreen() {
 
       <View style={styles.mapArea}>
         {alerts.status === 'pending' ? (
-          // Loading: skeleton canvas + central spinner (§4.4).
+          // Cargando: lienzo gris + spinner central.
           <View style={[styles.mapFallback, { backgroundColor: colors.surfaceVar }]}>
             <ActivityIndicator color={colors.primary500} />
           </View>
@@ -129,7 +126,7 @@ export default function CitizenMapScreen() {
             <Button title="Reintentar" variant="secondary" onPress={() => alerts.refetch()} />
           </View>
         ) : (
-          // Real interactive map (Fase 6): markers por prioridad, pulse, punto del usuario.
+          // Mapa interactivo: marcadores por prioridad, pulso y punto del usuario.
           <AlertMapView
             markers={map.markers}
             region={map.region}
@@ -138,8 +135,7 @@ export default function CitizenMapScreen() {
           />
         )}
 
-        {/* Empty state overlaid on the live map (§4.4 vacío). Distingue "sin resultados de
-            búsqueda" de "no hay alertas". */}
+        {/* Estado vacío sobre el mapa: distingue "sin resultados" de "no hay alertas". */}
         {alerts.status === 'success' && visibleData.length === 0 ? (
           <View style={styles.center} pointerEvents="box-none">
             {debouncedSearch ? (
@@ -154,7 +150,7 @@ export default function CitizenMapScreen() {
           </View>
         ) : null}
 
-        {/* FAB → Crear alerta. Disabled offline (§4.4). */}
+        {/* FAB para crear alerta. Deshabilitado sin conexión. */}
         <FAB
           icon="report"
           disabled={offline}
@@ -215,7 +211,7 @@ function FiltersSheet({
   const [query, setQuery] = useState('');
 
   const set = (patch: Partial<AlertFilters>) => onChange({ ...filters, ...patch });
-  // Closed list from GET /api/categories, grouped by DisplayOrder + quick search.
+  // Lista de categorías agrupadas + búsqueda rápida.
   const groups = useMemo(() => groupCategories(filterCategories(categories, query)), [categories, query]);
 
   return (

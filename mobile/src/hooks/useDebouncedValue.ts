@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react';
 
-/**
- * Returns a debounced copy of `value` that only updates after `delayMs` of no changes.
- * Used to throttle the map search-as-you-type so we don't refilter on every keystroke.
- */
+// Devuelve una copia con debounce de `value` que se actualiza tras `delayMs` sin cambios.
+// Sirve para no refiltrar la búsqueda del mapa en cada tecla.
 export function useDebouncedValue<T>(value: T, delayMs = 300): T {
   const [debounced, setDebounced] = useState(value);
 

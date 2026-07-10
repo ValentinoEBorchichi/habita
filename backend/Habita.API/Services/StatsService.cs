@@ -5,11 +5,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Habita.API.Services;
 
-/// <summary>
-/// Authority analytics (agt.md §11). All reads exclude <see cref="AlertStatus.Cancelled"/>.
-/// "Active" = Pending | Verified | InProgress. The period is a rolling window (7/30/365 days);
-/// only <see cref="StatusBreakdownDto"/> is a full snapshot (not period-scoped, per Fase 9).
-/// </summary>
+// Estadísticas de autoridad. Todas las lecturas excluyen las alertas Cancelled.
+// "Activa" = Pending | Verified | InProgress. El período es una ventana móvil (7/30/365 días);
+// solo StatusBreakdownDto es una foto completa (no acotada al período).
 public class StatsService : IStatsService
 {
     private readonly AppDbContext _db;
@@ -20,8 +18,8 @@ public class StatsService : IStatsService
     {
         var since = PeriodStart(period, DateTime.UtcNow);
 
-        // Period-scoped metrics. Active uses an inline OR predicate (not Contains over an enum)
-        // so it translates cleanly on both Npgsql and the SQLite test provider.
+        // Métricas del período. "Activa" usa un OR en línea (no Contains sobre un enum) para que
+        // se traduzca bien tanto en Npgsql como en el proveedor SQLite de los tests.
         var totalActive = await _db.Alerts.CountAsync(
             a => a.Status == AlertStatus.Pending || a.Status == AlertStatus.Verified ||
                  a.Status == AlertStatus.InProgress, ct);
@@ -39,7 +37,7 @@ public class StatsService : IStatsService
         return new StatsSummaryDto(period, totalActive, urgent, resolvedInPeriod, newInPeriod, byStatus);
     }
 
-    /// <summary>Snapshot of ALL non-cancelled alerts by current status (not period-scoped, Fase 9).</summary>
+    // Foto de TODAS las alertas no canceladas por estado actual (no acotada al período).
     private async Task<StatusBreakdownDto> GetStatusSnapshotAsync(CancellationToken ct)
     {
         var counts = await _db.Alerts
@@ -59,8 +57,8 @@ public class StatsService : IStatsService
     {
         var since = PeriodStart(period, DateTime.UtcNow);
 
-        // Group by id in SQL, then resolve names/icons from a lookup (avoids grouping by a
-        // navigation property — keeps the translation simple and provider-agnostic).
+        // Se agrupa por id en SQL y luego se resuelven nombres/íconos con un lookup (evita agrupar
+        // por una propiedad de navegación y mantiene la traducción simple).
         var grouped = await _db.Alerts
             .Where(a => a.Status != AlertStatus.Cancelled && a.CreatedAt >= since)
             .GroupBy(a => a.CategoryId)
@@ -86,8 +84,8 @@ public class StatsService : IStatsService
     {
         var since = PeriodStart(period, DateTime.UtcNow);
 
-        // Active alerts in the period. City-scale dataset → group in memory by a rounded coord
-        // (~3 decimals ≈ 100 m) so co-located reports build heat intensity. Move to SQL if it grows.
+        // Alertas activas del período. Como el dataset es a escala de ciudad, se agrupa en memoria
+        // por coordenada redondeada (~3 decimales ≈ 100 m) para que los reportes cercanos sumen calor.
         var coords = await _db.Alerts
             .Where(a => a.CreatedAt >= since &&
                 (a.Status == AlertStatus.Pending || a.Status == AlertStatus.Verified ||
@@ -111,7 +109,7 @@ public class StatsService : IStatsService
             .Include(a => a.Category)
             .Where(a => a.Status != AlertStatus.Cancelled && a.CreatedAt >= since)
             .OrderByDescending(a => a.CreatedAt)
-            .Take(200) // keep the report presentable; the table is a sample of the period
+            .Take(200) // mantiene el reporte presentable; la tabla es una muestra del período
             .Select(a => new StatsReportRow(
                 a.CreatedAt, a.Category.Name, a.Priority, a.Status, a.Address))
             .ToListAsync(ct);
@@ -120,7 +118,7 @@ public class StatsService : IStatsService
         return StatsReportDocument.Render(data);
     }
 
-    /// <summary>Rolling window start: last 7 / 30 / 365 days.</summary>
+    // Inicio de la ventana móvil: últimos 7 / 30 / 365 días.
     private static DateTime PeriodStart(StatsPeriod period, DateTime now) => period switch
     {
         StatsPeriod.Week => now.AddDays(-7),

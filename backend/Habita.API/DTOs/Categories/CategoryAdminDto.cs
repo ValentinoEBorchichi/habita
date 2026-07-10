@@ -1,9 +1,7 @@
 namespace Habita.API.DTOs;
 
-/// <summary>
-/// Full category for the Authority management panel: like <see cref="CategoryDto"/> but also
-/// exposes <see cref="IsActive"/> (so inactive ones can be listed/reactivated) and CreatedAt.
-/// </summary>
+// Categoría completa para el panel de autoridad: como CategoryDto pero además expone IsActive
+// (para listar/reactivar las inactivas) y CreatedAt.
 public record CategoryAdminDto(
     int Id,
     string Name,

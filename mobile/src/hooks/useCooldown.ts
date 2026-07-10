@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-/**
- * Countdown timer for "resend code" buttons (B6). `start()` arms it at `seconds`; it ticks
- * down to 0 once per second. `remaining > 0` means the action should stay disabled.
- */
+// Cuenta regresiva para los botones de "reenviar código". start() la arma en `seconds`
+// y baja hasta 0 una vez por segundo. remaining > 0 significa que la acción sigue deshabilitada.
 export function useCooldown(seconds = 60) {
   const [remaining, setRemaining] = useState(0);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);

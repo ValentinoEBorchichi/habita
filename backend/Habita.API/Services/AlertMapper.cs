@@ -4,7 +4,7 @@ using Habita.API.Models.Enums;
 
 namespace Habita.API.Services;
 
-/// <summary>Maps Alert entities to their DTOs with the caller's per-row context.</summary>
+// Convierte entidades Alert a sus DTOs con el contexto por fila del usuario que consulta.
 internal static class AlertMapper
 {
     public const string AnonymousReporterName = "Vecino anónimo";
@@ -62,11 +62,9 @@ internal static class AlertMapper
     private static bool IsMine(Alert a, string callerId)
         => !string.IsNullOrEmpty(callerId) && a.ReporterId == callerId;
 
-    /// <summary>
-    /// Whether the caller may soft-delete the alert: an Authority, or the owner (the Citizen
-    /// reporter or the guest who created it), AND the alert is still untouched (Pending, no
-    /// confirmations, no rejects). Mirrors the guard in <see cref="AlertService.CancelAsync"/>.
-    /// </summary>
+    // Si el usuario puede eliminar la alerta: una autoridad o el dueño (el reportante o el invitado
+    // que la creó), Y la alerta sigue sin actividad (Pending, sin confirmaciones ni rechazos).
+    // Refleja la misma validación de AlertService.CancelAsync.
     public static bool CanDelete(Alert a, string callerId, bool callerIsAuthority)
     {
         var isOwner = !string.IsNullOrEmpty(callerId) &&

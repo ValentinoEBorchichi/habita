@@ -6,10 +6,8 @@ const LOCKED_UNTIL_KEY = 'habita.login.lockedUntil';
 const MAX_ATTEMPTS = 3;
 const LOCK_MS = 5 * 60 * 1000;
 
-/**
- * Client-side login throttling: after 3 failed attempts the form locks for 5 minutes.
- * State is persisted so it survives app restarts.
- */
+// Bloqueo de login del lado del cliente: tras 3 intentos fallidos el formulario se
+// bloquea 5 minutos. El estado se persiste para sobrevivir reinicios de la app.
 export function useLoginLockout() {
   const [lockedUntil, setLockedUntil] = useState<number | null>(null);
   const [remainingMs, setRemainingMs] = useState(0);
@@ -21,8 +19,7 @@ export function useLoginLockout() {
     })();
   }, []);
 
-  // Countdown tick while locked. When not locked, remainingMs is already 0
-  // (set wherever lockedUntil is cleared), so the effect just no-ops.
+  // Cuenta regresiva mientras está bloqueado; si no lo está, el efecto no hace nada.
   useEffect(() => {
     if (!lockedUntil) return;
     const tick = () => {

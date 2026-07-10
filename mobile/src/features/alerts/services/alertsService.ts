@@ -9,17 +9,14 @@ import type {
   ValidationVote,
 } from '@/types/api';
 
-/**
- * Alerts data access. Hits the real §11 endpoints (AlertsController, Fase 5).
- * UI → hooks (React Query) → this service → API.
- */
+// Acceso a datos de alertas contra el AlertsController.
 export const alertsService = {
   async list(filters: AlertFilters = {}): Promise<AlertListItemDto[]> {
     const { data } = await apiClient.get<AlertListItemDto[]>('/alerts', { params: filters });
     return data;
   },
 
-  /** Paged listing (newest-first, Skip/Take server-side). Used by the authority infinite list. */
+  // Listado paginado (más nuevas primero), para el scroll infinito de autoridad.
   async listPaged(
     filters: AlertFilters,
     page: number,
@@ -46,18 +43,16 @@ export const alertsService = {
     return data;
   },
 
-  /** Create an alert (any token, incl. anonymous). Returns the created detail. */
+  // Crea una alerta (cualquier token, incluso anónimo). Devuelve el detalle creado.
   async create(request: CreateAlertRequest): Promise<AlertDetailDto> {
     const { data } = await apiClient.post<AlertDetailDto>('/alerts', request);
     return data;
   },
 
-  /** Soft-delete (cancel) an alert. Authorized server-side (owner/guest/authority). */
+  // Cancela una alerta. La autorización la valida el servidor.
   async remove(id: string): Promise<void> {
     await apiClient.delete(`/alerts/${id}`);
   },
-
-  // --- Mutations (citizen: validate/follow · authority: status) -------------
 
   async validate(id: string, vote: ValidationVote): Promise<void> {
     await apiClient.post(`/alerts/${id}/validate`, { vote });

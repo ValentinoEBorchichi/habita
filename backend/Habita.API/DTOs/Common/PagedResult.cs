@@ -1,10 +1,8 @@
 namespace Habita.API.DTOs.Common;
 
-/// <summary>
-/// A single page of results plus the metadata a client needs to page through the rest.
-/// <see cref="Total"/> is the full count matching the query (across all pages); the slice
-/// is computed in the database with Skip/Take.
-/// </summary>
+// Una página de resultados más la metadata que el cliente necesita para recorrer el resto.
+// Total es el conteo completo que matchea la query (todas las páginas); la porción se calcula
+// en la base con Skip/Take.
 public record PagedResult<T>(
     IReadOnlyList<T> Items,
     int Total,

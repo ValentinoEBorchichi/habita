@@ -3,24 +3,21 @@ using Microsoft.AspNetCore.SignalR;
 
 namespace Habita.API.Hubs;
 
-/// <summary>
-/// Real-time hub for alerts (agt.md §12). JWT travels in the handshake (the bearer is read from
-/// the <c>access_token</c> query string for <c>/hubs</c> paths in Program.cs). Clients join a
-/// per-alert group to follow a detail and a proximity group to follow the map; the server emits
-/// <c>AlertStatusChanged</c> / <c>AlertConfirmationsUpdated</c> / <c>NewAlertNearby</c> to those
-/// groups from <see cref="Habita.API.Services.AlertRealtimeNotifier"/>.
-/// </summary>
+// Hub de tiempo real para las alertas. El JWT viaja en el handshake (el bearer se lee del query
+// string access_token para las rutas /hubs en Program.cs). Los clientes se unen a un grupo por
+// alerta para seguir un detalle y a un grupo de cercanía para seguir el mapa; el servidor emite
+// los eventos a esos grupos desde AlertRealtimeNotifier.
 [Authorize]
 public class AlertsHub : Hub
 {
-    /// <summary>Join the group for a single alert (detail view).</summary>
+    // Se une al grupo de una sola alerta (vista de detalle).
     public Task SubscribeToAlert(string alertId) =>
         Groups.AddToGroupAsync(Context.ConnectionId, AlertGroups.Alert(Guid.Parse(alertId)));
 
     public Task UnsubscribeFromAlert(string alertId) =>
         Groups.RemoveFromGroupAsync(Context.ConnectionId, AlertGroups.Alert(Guid.Parse(alertId)));
 
-    /// <summary>Join the proximity group for the caller's current map area.</summary>
+    // Se une al grupo de cercanía de la zona del mapa que ve el usuario.
     public Task SubscribeToArea(double latitude, double longitude) =>
         Groups.AddToGroupAsync(Context.ConnectionId, AlertGroups.Area(latitude, longitude));
 

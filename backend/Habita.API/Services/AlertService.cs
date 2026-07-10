@@ -7,17 +7,14 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Habita.API.Services;
 
-/// <summary>
-/// Alert domain logic (agt.md §11): create, query (incl. nearby filter), validate with
-/// automatic status thresholds (§7), authority status changes, and follows. Reputation
-/// events are delegated to <see cref="IReputationService"/>. Read-side methods live in
-/// the AlertService.Queries partial.
-/// </summary>
+// Lógica de dominio de las alertas: crear, consultar, validar con umbrales automáticos,
+// cambios de estado de la autoridad y seguimientos. La reputación se delega en
+// IReputationService. Los métodos de lectura están en la parcial AlertService.Queries.
 public partial class AlertService : IAlertService
 {
-    // Automatic transition thresholds (agt.md §7).
-    private const int VerifyThreshold = 3;        // ≥3 confirmations → Verified
-    private const int FalseRejectThreshold = 2;   // ≥2 rejects (and <1 confirm) → False
+    // Umbrales de transición automática.
+    private const int VerifyThreshold = 3;        // ≥3 confirmaciones → Verificada
+    private const int FalseRejectThreshold = 2;   // ≥2 rechazos (y <1 confirmación) → Falsa
 
     private readonly AppDbContext _db;
     private readonly IReputationService _reputation;
@@ -50,15 +47,15 @@ public partial class AlertService : IAlertService
         var alert = new Alert
         {
             Id = Guid.NewGuid(),
-            ReporterId = reporterId, // null for guest reporters
-            AnonymousReporterId = anonymousReporterId, // guest token subject (null for registered)
+            ReporterId = reporterId, // null para reportantes invitados
+            AnonymousReporterId = anonymousReporterId, // sujeto del token invitado (null si registrado)
             CategoryId = request.CategoryId,
             OrganizationId = request.OrganizationId,
             Priority = request.Priority,
             Status = AlertStatus.Pending,
             Latitude = request.Latitude,
             Longitude = request.Longitude,
-            // Free-text from the user → strip any HTML/markup before persisting (stored XSS, OWASP).
+            // Texto libre del usuario: se limpia el HTML antes de guardar (XSS almacenado).
             Address = _sanitizer.Clean(request.Address) ?? string.Empty,
             Description = _sanitizer.Clean(request.Description),
             PhotoUrl = request.PhotoUrl,
@@ -66,36 +63,31 @@ public partial class AlertService : IAlertService
             UpdatedAt = now,
         };
 
-        // Master-detail write in one explicit transaction (agt.md §15 · rúbrica 4.3): the Alert
-        // (cabecera) and its initial status-log (detalle) commit together or not at all — an alert
-        // must never persist without its "creada" history entry. If either insert fails, the whole
-        // operation rolls back.
+        // Escritura cabecera-detalle en una transacción: la alerta y su primer registro de
+        // estado se guardan juntos o no se guarda nada. Si algo falla, se revierte todo.
         await using var tx = await _db.Database.BeginTransactionAsync(ct);
         _db.Alerts.Add(alert);
         await _db.SaveChangesAsync(ct);
         await AddInitialStatusLogAsync(alert, ct);
         await tx.CommitAsync(ct);
 
-        // Push only High-priority reports to the map in real time (urgent only, no noise §12);
-        // Medium/Low surface on the next TanStack Query refetch. The list item is per-user-neutral.
+        // Solo las alertas de prioridad alta se empujan al mapa en tiempo real; las de prioridad
+        // media/baja aparecen en la próxima recarga.
         if (alert.Priority == Priority.High)
         {
-            alert.Category = category; // loaded above; ToListItem reads Category.Name/IconKey
+            alert.Category = category; // ya cargada arriba; ToListItem lee Category.Name/IconKey
             var listItem = AlertMapper.ToListItem(alert, callerId: string.Empty, isFollowing: false, distanceMeters: null);
             await _realtime.NewAlertNearbyAsync(alert, listItem, ct);
         }
 
-        // The creator is the reporter (registered) or the guest; never an authority here.
+        // El creador es el reportante (registrado) o el invitado; nunca una autoridad acá.
         return (await GetByIdAsync(
             alert.Id, reporterId ?? anonymousReporterId ?? string.Empty, callerIsAuthority: false, ct))!;
     }
 
-    /// <summary>
-    /// Writes the initial "creada" status-log (Pending, no authority — creation is not an authority
-    /// action, and reporters may be guests without a Users row) for a just-inserted alert, inside
-    /// <see cref="CreateAsync"/>'s transaction. Marked <c>virtual</c> purely as a test seam: a
-    /// rollback test overrides it to force a mid-transaction failure (see AlertServiceTests).
-    /// </summary>
+    // Escribe el primer registro de estado ("creada", Pending, sin autoridad) de una alerta
+    // recién insertada, dentro de la transacción de CreateAsync. Es virtual solo como punto de
+    // extensión para los tests: uno de rollback lo sobreescribe para forzar una falla.
     protected virtual async Task AddInitialStatusLogAsync(Alert alert, CancellationToken ct)
     {
         _db.AlertStatusLogs.Add(new AlertStatusLog
@@ -116,15 +108,12 @@ public partial class AlertService : IAlertService
         var alert = await _db.Alerts.FirstOrDefaultAsync(a => a.Id == id, ct)
             ?? throw AppException.NotFound("La alerta no existe.");
 
-        // Nobody can validate their own report (reputation integrity, §7): a reporter could
-        // otherwise self-confirm to farm points or self-reject. Covers both the registered
-        // reporter (ReporterId) and the guest creator (AnonymousReporterId). 403, mirroring the
-        // ownership guard in CancelAsync.
+        // Nadie puede validar su propio reporte (integridad de la reputación): si no, podría
+        // autoconfirmarse para sumar puntos. Cubre al reportante registrado y al invitado.
         if (alert.ReporterId == citizenId || alert.AnonymousReporterId == citizenId)
             throw AppException.Forbidden("No podés validar tu propio reporte.");
 
-        // One validation per user (UNIQUE(AlertId, UserId)). Friendly pre-check; the unique
-        // index is the authoritative guard (see the catch below).
+        // Una validación por usuario. Chequeo amable; el índice único es la garantía real.
         if (await _db.AlertValidations.AnyAsync(v => v.AlertId == id && v.UserId == citizenId, ct))
             throw AppException.Conflict("Ya validaste esta alerta.");
 
@@ -143,11 +132,11 @@ public partial class AlertService : IAlertService
         }
         catch (DbUpdateException)
         {
-            // Lost the race against the UNIQUE(AlertId, UserId) index.
+            // Perdió la carrera contra el índice único.
             throw AppException.Conflict("Ya validaste esta alerta.");
         }
 
-        // Recompute counts and evaluate the automatic transition (only from Pending).
+        // Recalcula los conteos y evalúa la transición automática (solo desde Pending).
         alert.ConfirmationsCount = await _db.AlertValidations
             .CountAsync(v => v.AlertId == id && v.Vote == ValidationVote.Confirm, ct);
         alert.FalseCount = await _db.AlertValidations
@@ -170,17 +159,16 @@ public partial class AlertService : IAlertService
             }
         }
 
-        await _db.SaveChangesAsync(ct); // persist counts/status regardless of reputation no-ops
+        await _db.SaveChangesAsync(ct); // guarda conteos/estado sin importar la reputación
 
-        // Reputation: validator always; reporter on the auto-transition.
+        // Reputación: siempre al validador; al reportante en la transición automática.
         await _reputation.AwardValidationCastAsync(citizenId, ct);
         if (becameVerified)
             await _reputation.AwardAlertVerifiedAsync(alert.ReporterId, ct);
         else if (becameFalse)
             await _reputation.PenalizeAlertFalseByCommunityAsync(alert.ReporterId, ct);
 
-        // Confirmations always change; the status only on an automatic transition. Detail viewers
-        // get the count update; a transition also reaches the map (Verified shown / False removed).
+        // Las confirmaciones siempre cambian; el estado solo en una transición automática.
         await _realtime.ConfirmationsUpdatedAsync(alert, ct);
         if (becameVerified || becameFalse)
             await _realtime.StatusChangedAsync(alert, ct);
@@ -212,7 +200,7 @@ public partial class AlertService : IAlertService
         });
         await _db.SaveChangesAsync(ct);
 
-        // Reputation on first entry into the new state.
+        // Reputación al entrar por primera vez al nuevo estado.
         if (request.Status != previous)
         {
             switch (request.Status)
@@ -229,7 +217,7 @@ public partial class AlertService : IAlertService
             }
         }
 
-        // KEY use case (§15): the citizen viewing this alert's detail sees the change live.
+        // El ciudadano que está viendo el detalle de esta alerta ve el cambio en vivo.
         await _realtime.StatusChangedAsync(alert, ct);
 
         return (await GetByIdAsync(id, authorityId, callerIsAuthority: true, ct))!;
@@ -241,7 +229,7 @@ public partial class AlertService : IAlertService
             throw AppException.NotFound("La alerta no existe.");
 
         if (await IsFollowingAsync(id, citizenId, ct))
-            return; // idempotent
+            return; // idempotente
 
         _db.AlertFollows.Add(new AlertFollow
         {
@@ -256,7 +244,7 @@ public partial class AlertService : IAlertService
         }
         catch (DbUpdateException)
         {
-            // Already following (raced the UNIQUE index) — treat as success.
+            // Ya lo seguía (perdió la carrera contra el índice único); se trata como éxito.
         }
     }
 
@@ -265,7 +253,7 @@ public partial class AlertService : IAlertService
         var follow = await _db.AlertFollows
             .FirstOrDefaultAsync(f => f.AlertId == id && f.UserId == citizenId, ct);
         if (follow is null)
-            return; // idempotent
+            return; // idempotente
 
         _db.AlertFollows.Remove(follow);
         await _db.SaveChangesAsync(ct);
@@ -274,7 +262,7 @@ public partial class AlertService : IAlertService
     public async Task CancelAsync(
         Guid id, string callerId, bool callerIsAuthority, CancellationToken ct = default)
     {
-        // Already-cancelled alerts read as gone (404), matching the read-side filtering.
+        // Las alertas ya canceladas se ven como inexistentes (404), igual que en las lecturas.
         var alert = await _db.Alerts.FirstOrDefaultAsync(
             a => a.Id == id && a.Status != AlertStatus.Cancelled, ct)
             ?? throw AppException.NotFound("La alerta no existe.");
@@ -284,7 +272,7 @@ public partial class AlertService : IAlertService
         if (!callerIsAuthority && !isOwner)
             throw AppException.Forbidden("No podés eliminar esta alerta.");
 
-        // Only an untouched Pending alert (nobody validated it yet) can be cancelled.
+        // Solo se puede cancelar una alerta Pending sin actividad (nadie la validó todavía).
         if (alert.Status != AlertStatus.Pending || alert.ConfirmationsCount > 0 || alert.FalseCount > 0)
             throw AppException.Conflict("Esta alerta ya no se puede eliminar porque tiene actividad.");
 
@@ -292,7 +280,7 @@ public partial class AlertService : IAlertService
         alert.UpdatedAt = DateTime.UtcNow;
         await _db.SaveChangesAsync(ct);
 
-        // Cancelled reads as gone everywhere → tell the map/detail so the marker disappears live.
+        // Cancelada se ve como inexistente: se avisa al mapa/detalle para que el marcador desaparezca.
         await _realtime.StatusChangedAsync(alert, ct);
     }
 }

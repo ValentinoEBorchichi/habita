@@ -1,9 +1,7 @@
 namespace Habita.API.Infrastructure;
 
-/// <summary>
-/// Domain error in the auth flow (bad credentials, invalid refresh/reset token, etc.).
-/// Mapped to a ProblemDetails response by <see cref="GlobalExceptionHandler"/>.
-/// </summary>
+// Error de dominio del flujo de autenticación (credenciales inválidas, token de refresh/reset
+// inválido, etc.). GlobalExceptionHandler lo mapea a una respuesta ProblemDetails.
 public class AuthException : Exception
 {
     public int StatusCode { get; }

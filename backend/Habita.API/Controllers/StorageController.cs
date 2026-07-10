@@ -14,10 +14,8 @@ public class StorageController : ControllerBase
 
     public StorageController(IStorageService storage) => _storage = storage;
 
-    /// <summary>
-    /// Upload grant for an alert photo. Reporters (Anonymous or Citizen) only — the same
-    /// roles that can create alerts. The client uploads to Firebase directly with the token.
-    /// </summary>
+    // Permiso de subida para la foto de una alerta. Solo reportantes (anónimo o ciudadano), los
+    // mismos roles que pueden crear alertas. El cliente sube a Firebase directo con el token.
     [HttpPost("upload-token")]
     [Authorize(Roles = "Anonymous,Citizen")]
     public async Task<ActionResult<UploadTokenResponse>> CreateUploadToken(

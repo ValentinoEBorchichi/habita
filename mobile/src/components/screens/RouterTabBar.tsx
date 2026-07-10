@@ -8,7 +8,7 @@ export interface TabItemConfig {
   badge?: number;
 }
 
-/** Structural subset of @react-navigation's BottomTabBarProps we actually use. */
+// Subconjunto de BottomTabBarProps de @react-navigation que realmente usamos.
 interface RouterTabBarProps {
   state: { index: number; routes: { key: string; name: string }[] };
   navigation: {
@@ -21,11 +21,8 @@ interface RouterTabBarProps {
   };
 }
 
-/**
- * Builds the custom `tabBar` for an expo-router `<Tabs>` that renders the
- * Fase-3 `NavBar` (Lucide icons §7.5, active route highlighted). `config` keys
- * are route file names; only listed routes appear as tabs.
- */
+// Construye el tabBar custom para un <Tabs> de expo-router usando el NavBar. Las claves
+// de `config` son nombres de archivo de ruta; solo esas rutas aparecen como pestañas.
 export function makeTabBar(config: Record<string, TabItemConfig>) {
   return function RouterTabBar({ state, navigation }: RouterTabBarProps) {
     const activeKey = state.routes[state.index]?.name ?? '';

@@ -1,9 +1,7 @@
 namespace Habita.API.Infrastructure;
 
-/// <summary>
-/// Domain error in any feature (not-found, forbidden, conflict, validation, …).
-/// Mapped to an RFC 7807 ProblemDetails response by <see cref="GlobalExceptionHandler"/>.
-/// </summary>
+// Error de dominio de cualquier feature (no encontrado, prohibido, conflicto, validación, …).
+// GlobalExceptionHandler lo mapea a una respuesta ProblemDetails (RFC 7807).
 public class AppException : Exception
 {
     public int StatusCode { get; }

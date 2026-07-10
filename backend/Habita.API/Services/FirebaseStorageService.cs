@@ -6,12 +6,9 @@ using Microsoft.Extensions.Options;
 
 namespace Habita.API.Services;
 
-/// <summary>
-/// Real Firebase Storage implementation: mints a short-lived V4 signed URL so the client
-/// uploads the photo straight to the bucket (agt.md §3.6). The service-account private key
-/// stays server-side; only the time-boxed URL is handed out (§8). The credential and bucket
-/// come from the "Firebase" config section — nothing is hardcoded.
-/// </summary>
+// Implementación real de Firebase Storage: genera una URL firmada V4 de corta duración para que
+// el cliente suba la foto directo al bucket. La clave privada de la cuenta de servicio queda en
+// el servidor; solo se entrega la URL temporal. La credencial y el bucket vienen de la config.
 public class FirebaseStorageService : IStorageService
 {
     private readonly FirebaseOptions _options;
@@ -20,9 +17,9 @@ public class FirebaseStorageService : IStorageService
     public FirebaseStorageService(IOptions<FirebaseOptions> options, IHostEnvironment env)
     {
         _options = options.Value;
-        // Re-validate here too (also done at startup) so the signer never loads a bad path.
+        // Se revalida acá también (además del arranque) para que el signer nunca cargue una ruta mala.
         var credentialPath = _options.ResolveAndValidate(env.ContentRootPath);
-        // The credential is parsed once, on first upload (the path is already validated above).
+        // La credencial se parsea una sola vez, en la primera subida.
         _signer = new Lazy<Task<UrlSigner>>(() => CreateSignerAsync(credentialPath));
     }
 
@@ -39,7 +36,7 @@ public class FirebaseStorageService : IStorageService
         var objectPath = $"alerts/{userId}/{Guid.NewGuid():N}{ext}";
         var expiry = TimeSpan.FromMinutes(_options.UploadUrlExpiryMinutes);
 
-        // Signed PUT URL the client uploads the binary to.
+        // URL firmada de PUT a la que el cliente sube el binario.
         var signer = await _signer.Value;
         var uploadUrl = await signer.SignAsync(
             _options.StorageBucket, objectPath, expiry, HttpMethod.Put, cancellationToken: ct);
@@ -51,11 +48,8 @@ public class FirebaseStorageService : IStorageService
             ExpiresAtUtc: DateTime.UtcNow.Add(expiry));
     }
 
-    /// <summary>
-    /// Permanent URL stored as Alert.PhotoUrl. Uses the Firebase download endpoint, which is
-    /// governed by Storage Security Rules (a public `allow read` makes it readable without a
-    /// token) — unlike the raw storage.googleapis.com endpoint, which needs IAM/ACL access.
-    /// </summary>
+    // URL permanente que se guarda en Alert.PhotoUrl. Usa el endpoint de descarga de Firebase,
+    // regido por las Storage Security Rules (con un `allow read` público es legible sin token).
     private string PublicUrlFor(string objectPath) =>
         $"https://firebasestorage.googleapis.com/v0/b/{_options.StorageBucket}/o/{Uri.EscapeDataString(objectPath)}?alt=media";
 

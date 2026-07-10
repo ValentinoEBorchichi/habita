@@ -20,36 +20,23 @@ import { useAlertComposer, type Coords } from './useAlertComposer';
 export interface CreateAlertBottomSheetProps {
   visible: boolean;
   onClose: () => void;
-  /** GPS already resolved by the map (used as background start, §3.8). */
   initialCoords: Coords | null;
 }
 
-/** True for the "Otro" category (free-text → Description). */
+// True para la categoría "Otro" (texto libre → Description).
 function isOtherCategory(c?: CategoryDto): boolean {
   return !!c && (c.slug === 'otro' || c.displayOrder >= 90);
 }
 
-/**
- * Gap (ms) left between dismissing one native <Modal> and presenting the next. On Android RN
- * only one Modal window can be presented at a time: overlapping present/dismiss strands a
- * transparent, touch-absorbing window that survives even a remount and blocks the next FAB tap
- * (bug #1 — "can't report a second alert"). It must be ≥ the modal transition (~300ms slide/fade),
- * so the previous Modal is fully gone before the next appears. Serializing the post-submit dialogs
- * (sheet → success → register) is what actually fixes it; the old 1-frame requestAnimationFrame
- * defer was far too short.
- */
+// Espera (ms) entre cerrar un Modal y abrir el siguiente. En Android RN solo puede
+// haber un Modal a la vez; solaparlos deja una ventana transparente que bloquea el
+// siguiente toque del FAB. Debe ser mayor que la transición del modal (~300ms).
 const MODAL_SERIALIZE_MS = 380;
 
-/** Which post-submit dialog is on screen (at most one native Modal at a time). */
 type PostSubmit = 'none' | 'success' | 'register';
 
-/**
- * Crear alerta (F1/F8): 3 pasos sobre BottomSheet. 0 campos obligatorios salvo
- * categoría (métrica MVP <40s). Optimistic UI + modal de éxito; si el reporter es
- * anónimo, sugiere registrarse. POST /api/alerts (Fase 5) vía useCreateAlert.
- *
- * Thin orchestrator: camera/gallery/GPS/rationale live in useAlertComposer (§5).
- */
+// Crear alerta en 3 pasos sobre un BottomSheet. Solo la categoría es obligatoria.
+// UI optimista + modal de éxito; si el reportante es anónimo, sugiere registrarse.
 export function CreateAlertBottomSheet({ visible, onClose, initialCoords }: CreateAlertBottomSheetProps) {
   const { spacing } = useTheme();
   const toast = useToast();
@@ -67,7 +54,7 @@ export function CreateAlertBottomSheet({ visible, onClose, initialCoords }: Crea
   const [notify, setNotify] = useState(true);
   const [postSubmit, setPostSubmit] = useState<PostSubmit>('none');
 
-  // Pending serialize timer; cleared on unmount so a remount (next FAB) can't fire a stale setState.
+  // Timer de serialización; se limpia al desmontar para no disparar un setState viejo.
   const serializeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const scheduleModal = useCallback((next: PostSubmit) => {
     if (serializeTimer.current) clearTimeout(serializeTimer.current);
@@ -95,19 +82,18 @@ export function CreateAlertBottomSheet({ visible, onClose, initialCoords }: Crea
         categoryIconKey: category.iconKey,
       });
       onClose();
-      // Serialize the native modals: present the success dialog only AFTER the BottomSheet has
-      // finished closing, so the two RNModals never overlap (see MODAL_SERIALIZE_MS — bug #1).
+      // Muestra el modal de éxito recién cuando el BottomSheet terminó de cerrarse,
+      // para que los dos modales nativos nunca se solapen.
       scheduleModal('success');
     } catch {
-      // Optimistic insert rolled back in the hook; keep the draft so nothing is lost.
+      // El hook revierte el insert optimista; se conserva el borrador.
       toast.show({ tone: 'danger', message: 'No pudimos publicar la alerta. Probá de nuevo.' });
     }
   }, [category, otherText, description, createAlert, priority, composer, notify, onClose, toast, scheduleModal]);
 
   const onSuccessClose = useCallback(() => {
     setPostSubmit('none');
-    // Guests get a soft registration nudge — but only once the success modal has fully faded out,
-    // never stacked on top of it (§ bug 1).
+    // A los invitados se les sugiere registrarse, recién cuando el modal de éxito se cerró.
     if (isAnonymous) scheduleModal('register');
   }, [isAnonymous, scheduleModal]);
 

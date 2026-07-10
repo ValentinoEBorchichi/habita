@@ -31,9 +31,9 @@ export default function AuthorityAlertsScreen() {
   const [open, setOpen] = useState(false);
 
   const query = useInfiniteAlerts(filters);
-  // Real pagination: the server returns newest-first pages (CreatedAt desc). To see urgent
-  // alerts first, use the Priority filter — we don't re-sort client-side, which would only
-  // reorder the pages already loaded and break the paged order.
+  // Paginación real: el servidor devuelve páginas de más nuevas primero. Para ver las
+  // urgentes antes, se usa el filtro de prioridad; no se reordena en el cliente porque
+  // solo reordenaría las páginas ya cargadas y rompería el orden paginado.
   const data = useMemo(
     () => query.data?.pages.flatMap((p) => p.items) ?? [],
     [query.data],

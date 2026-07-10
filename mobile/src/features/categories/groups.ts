@@ -1,10 +1,6 @@
 import type { CategoryDto } from '@/types/api';
 
-/**
- * Visual grouping of the closed category list by DisplayOrder (Camino A):
- * mascotas (10s) · granja/ruta (20s) · silvestres (30s-80s) · otro (90+).
- * The user never types an animal name — these come from GET /api/categories.
- */
+// Agrupa las categorías por DisplayOrder: mascotas · granja/ruta · silvestres · otro.
 export type CategoryGroupKey = 'mascotas' | 'granja' | 'silvestres' | 'otro';
 
 export interface CategoryGroup {
@@ -24,18 +20,18 @@ function groupKeyFor(displayOrder: number): CategoryGroupKey {
   return GROUP_DEFS.find((g) => displayOrder >= g.min && displayOrder <= g.max)?.key ?? 'otro';
 }
 
-/** Group + sort categories for the selector / filters. Empty groups are dropped. */
+// Agrupa y ordena las categorías para el selector / filtros. Descarta grupos vacíos.
 export function groupCategories(categories: CategoryDto[]): CategoryGroup[] {
   const sorted = [...categories].sort((a, b) => a.displayOrder - b.displayOrder);
   return GROUP_DEFS.map((def) => ({
     key: def.key,
     label: def.label,
-    // Anything outside every defined range falls back into "otro".
+    // Lo que quede fuera de todos los rangos cae en "otro".
     categories: sorted.filter((c) => groupKeyFor(c.displayOrder) === def.key),
   })).filter((g) => g.categories.length > 0);
 }
 
-/** Quick text filter over name/slug (selector búsqueda rápida). */
+// Filtro de texto rápido por nombre/slug.
 export function filterCategories(categories: CategoryDto[], query: string): CategoryDto[] {
   const q = query.trim().toLowerCase();
   if (!q) return categories;

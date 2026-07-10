@@ -8,11 +8,10 @@ import type { AlertListItemDto } from '@/types/api';
 export interface AlertMarker {
   id: string;
   coordinate: { latitude: number; longitude: number };
-  /** Maps to the traffic-light colors (§6) in the marker pin. */
   severity: SeverityLevel;
-  /** Created ≤ recentWindowMs ago → pulsing halo. */
+  // Creada hace ≤ recentWindowMs: halo pulsante.
   isRecent: boolean;
-  /** Reported by the current user → highlighted pin. */
+  // Reportada por el usuario actual: pin resaltado.
   isMine: boolean;
 }
 
@@ -21,7 +20,7 @@ export interface AlertMapState {
   markers: AlertMarker[];
 }
 
-/** Resistencia, Chaco — fallback center when there's no GPS and no alerts (§1). */
+// Resistencia, Chaco: centro por defecto cuando no hay GPS ni alertas.
 export const DEFAULT_REGION: Region = {
   latitude: -27.4514,
   longitude: -58.9867,
@@ -32,15 +31,12 @@ export const DEFAULT_REGION: Region = {
 export interface UseAlertMapInput {
   alerts: AlertListItemDto[];
   userCoords: { latitude: number; longitude: number } | null;
-  /** Pulse window for "recent" markers. Default 60s (§ task). */
+  // Ventana de tiempo para considerar un marcador "reciente".
   recentWindowMs?: number;
 }
 
-/**
- * Pure derivation (no network): turns the alert list + the user position into
- * map view-models (markers + initial region). The map and list keep sharing the
- * same query cache via {@link useNearbyAlerts}.
- */
+// Derivación pura (sin red): convierte la lista de alertas y la posición del usuario
+// en modelos de vista del mapa (marcadores + región inicial).
 export function useAlertMap({ alerts, userCoords, recentWindowMs = 60_000 }: UseAlertMapInput): AlertMapState {
   return useMemo(() => {
     const markers: AlertMarker[] = alerts.map((a) => ({
@@ -51,7 +47,7 @@ export function useAlertMap({ alerts, userCoords, recentWindowMs = 60_000 }: Use
       isMine: a.isMine,
     }));
 
-    // Prefer the user's position; otherwise center on the alerts; else Resistencia.
+    // Prioriza la posición del usuario; si no, centra en las alertas; si no, Resistencia.
     let region = DEFAULT_REGION;
     if (userCoords) {
       region = { ...userCoords, latitudeDelta: 0.04, longitudeDelta: 0.04 };

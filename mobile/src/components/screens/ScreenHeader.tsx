@@ -10,15 +10,15 @@ import { Typography } from '../ui/Typography';
 
 export interface ScreenHeaderProps {
   title: string;
-  /** Show the back chevron (defaults to true). */
+  // Muestra la flecha de volver (por defecto true).
   showBack?: boolean;
-  /** Optional trailing action (e.g. share, edit). */
+  // Acción opcional a la derecha (ej. compartir, editar).
   actionIcon?: IconKey;
   onAction?: () => void;
   actionLabel?: string;
 }
 
-/** Top bar for stack/detail screens. Back uses expo-router navigation. */
+// Barra superior para pantallas de detalle. El botón volver usa expo-router.
 export function ScreenHeader({
   title,
   showBack = true,

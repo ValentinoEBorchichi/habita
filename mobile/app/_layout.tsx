@@ -46,14 +46,14 @@ export default function RootLayout() {
   );
 }
 
-// Routes to onboarding / (citizen) / (authority) once the profile is loaded.
+// Enruta a onboarding / (citizen) / (authority) una vez cargado el perfil.
 function RootNavigator() {
   const { isLoading, role } = useAuth();
   const segments = useSegments();
   const router = useRouter();
   const [bootChecked, setBootChecked] = useState(false);
 
-  // Load the persisted onboarding flag once before gating navigation.
+  // Carga el flag de onboarding una vez antes de decidir la navegación.
   useEffect(() => {
     void loadOnboardingSeen().finally(() => setBootChecked(true));
   }, []);
@@ -62,17 +62,17 @@ function RootNavigator() {
     if (isLoading || !bootChecked) return;
 
     const current = segments[0];
-    // Dev-only design-system preview; never auto-redirect away from it.
+    // Vista de prueba del sistema de diseño; nunca redirigir desde ahí.
     if (current === 'kitchen-sink') return;
 
-    // No session → entry flow. The user decides at onboarding A4 ("Reportar sin
-    // cuenta" / "Crear cuenta"); auth screens are reachable from there too.
+    // Sin sesión → flujo de entrada. El usuario elige en el onboarding; las pantallas
+    // de auth también son accesibles desde ahí.
     if (!role) {
       if (current !== 'onboarding' && current !== '(auth)') router.replace('/onboarding');
       return;
     }
 
-    // Authenticated/guest: never show onboarding. Guests may still open (auth).
+    // Autenticado/invitado: nunca mostrar onboarding. Los invitados pueden abrir (auth).
     if (role === 'anonymous' && current === '(auth)') return;
 
     const targetGroup = role === 'authority' ? '(authority)' : '(citizen)';

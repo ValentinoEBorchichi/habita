@@ -2,21 +2,17 @@ using System.Globalization;
 
 namespace Habita.API.Hubs;
 
-/// <summary>
-/// Builds the SignalR group names shared by <see cref="AlertsHub"/> (clients join) and
-/// <see cref="Habita.API.Services.AlertRealtimeNotifier"/> (server emits). Keeping the keys in
-/// one place guarantees a client that joined a group receives the events sent to it.
-/// </summary>
+// Construye los nombres de grupo de SignalR que comparten AlertsHub (los clientes se unen) y
+// AlertRealtimeNotifier (el servidor emite). Tener las claves en un solo lugar garantiza que un
+// cliente que se unió a un grupo reciba los eventos enviados a él.
 public static class AlertGroups
 {
-    /// <summary>Per-alert group: everyone viewing the detail of a given alert.</summary>
+    // Grupo por alerta: todos los que están viendo el detalle de una alerta dada.
     public static string Alert(Guid id) => $"alert-{id}";
 
-    /// <summary>
-    /// Proximity group for the map. Coordinates are rounded to 1 decimal (~11 km cell);
-    /// Resistencia fits in 1–2 cells, enough for the city-scale MVP. Invariant culture so the
-    /// decimal separator never drifts with the server locale.
-    /// </summary>
+    // Grupo de cercanía para el mapa. Las coordenadas se redondean a 1 decimal (celda de ~11 km);
+    // Resistencia entra en 1–2 celdas, suficiente para el MVP. Se usa cultura invariante para que
+    // el separador decimal no cambie con el locale del servidor.
     public static string Area(double latitude, double longitude)
     {
         var lat = Math.Round(latitude, 1).ToString("0.0", CultureInfo.InvariantCulture);

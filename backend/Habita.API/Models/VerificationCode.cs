@@ -2,32 +2,30 @@ using Habita.API.Models.Enums;
 
 namespace Habita.API.Models;
 
-/// <summary>
-/// A short-lived 6-digit code for minimal identity verification (phone for guests, email for
-/// registration). One row per (Channel, Target), upserted on each request. The code itself is
-/// stored hashed (SHA-256) — never in plaintext — mirroring <see cref="RefreshToken"/>.
-/// </summary>
+// Código de 6 dígitos de corta duración para la verificación mínima de identidad (teléfono para
+// invitados, email para registro). Una fila por (Channel, Target), que se actualiza en cada pedido.
+// El código se guarda hasheado (SHA-256), nunca en texto plano, igual que RefreshToken.
 public class VerificationCode
 {
     public Guid Id { get; set; }
 
     public VerificationChannel Channel { get; set; }
 
-    /// <summary>Normalized destination: the phone number (Phone) or the email (Email).</summary>
+    // Destino normalizado: el número de teléfono o el email.
     public string Target { get; set; } = string.Empty;
 
     public string CodeHash { get; set; } = string.Empty;
 
     public DateTime ExpiresAtUtc { get; set; }
 
-    /// <summary>Failed verify attempts on the current code; resets when a new code is requested.</summary>
+    // Intentos fallidos sobre el código actual; se reinicia al pedir un código nuevo.
     public int AttemptCount { get; set; }
 
-    /// <summary>Last time a code was sent — drives the resend cooldown.</summary>
+    // Última vez que se envió un código; controla el cooldown de reenvío.
     public DateTime LastSentAtUtc { get; set; }
 
     public DateTime CreatedAtUtc { get; set; }
 
-    /// <summary>Set once the code is verified, so it can't be reused.</summary>
+    // Se setea al verificar el código para que no se pueda reutilizar.
     public DateTime? ConsumedAtUtc { get; set; }
 }

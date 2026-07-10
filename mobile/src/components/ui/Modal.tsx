@@ -15,14 +15,14 @@ export interface ModalProps {
   visible: boolean;
   title: string;
   message?: string;
-  /** Up to two actions; destructive ones get confirmation styling (§9.3). */
+  // Hasta dos acciones; las destructivas llevan estilo de confirmación.
   primaryAction?: ModalAction;
   secondaryAction?: ModalAction;
   onRequestClose?: () => void;
   children?: React.ReactNode;
 }
 
-/** Centered dialog for confirmations and short flows (Foundations §8). */
+// Diálogo centrado para confirmaciones y flujos cortos.
 export function Modal({
   visible,
   title,
@@ -44,7 +44,7 @@ export function Modal({
     >
       <Pressable style={styles.scrim} onPress={onRequestClose}>
         <Pressable
-          // Stops the scrim press from closing when tapping the card.
+          // Evita que el toque sobre la tarjeta cierre el modal.
           onPress={() => {}}
           style={[
             styles.card,

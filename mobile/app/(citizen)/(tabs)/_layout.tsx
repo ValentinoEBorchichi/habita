@@ -2,7 +2,7 @@ import { Tabs } from 'expo-router';
 
 import { makeTabBar } from '@/components/screens/RouterTabBar';
 
-// Citizen NavBar (3 tabs) — icons per Foundations §7.5.
+// NavBar del ciudadano (3 pestañas).
 const tabBar = makeTabBar({
   index: { label: 'Mapa', icon: 'map' },
   alerts: { label: 'Alertas', icon: 'alerts' },

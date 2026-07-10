@@ -26,8 +26,8 @@ export default function ProfileEditScreen() {
       ) : profile.status === 'error' ? (
         <ScreenError error={profile.error} onRetry={() => profile.refetch()} />
       ) : (
-        // Mounting the form only once data exists lets useState seed straight
-        // from the profile — no setState-in-effect hydration needed.
+        // Montar el formulario recién con los datos permite inicializar useState
+        // directo desde el perfil, sin hidratar con setState en un efecto.
         <EditForm initial={profile.data} />
       )}
     </SafeAreaView>
@@ -58,7 +58,7 @@ function EditForm({ initial }: { initial: UserMe }) {
 
   return (
     <ScrollView contentContainerStyle={{ padding: spacing.md, gap: spacing.lg }}>
-      {/* Avatar + cambiar foto (subida real = Fase 6) */}
+      {/* Avatar + cambiar foto */}
       <View style={styles.avatarBlock}>
         <View style={[styles.avatar, { backgroundColor: colors.primary100 }]}>
           <Typography variant="h1" colorValue={colors.primary500}>

@@ -9,17 +9,15 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { formatDistance, timeAgo, toSeverity, toStatusKey } from '../mappers';
 
 export interface AlertPreviewSheetProps {
-  /** The tapped marker's alert, or null to keep the sheet closed. */
+  // La alerta del marcador tocado, o null para mantener el sheet cerrado.
   alert: AlertListItemDto | null;
   onClose: () => void;
-  /** "Ver más" → full detail screen. */
+  // "Ver más" → pantalla de detalle completa.
   onSeeMore: () => void;
 }
 
-/**
- * Marker preview (mockup C8): a compact bottom sheet with photo · tipo · nivel ·
- * tiempo and a "Ver más" action that opens the full AlertDetail.
- */
+// Vista previa del marcador: un bottom sheet compacto con foto, tipo, nivel y tiempo,
+// más un botón "Ver más" que abre el detalle completo.
 export function AlertPreviewSheet({ alert, onClose, onSeeMore }: AlertPreviewSheetProps) {
   const { colors, radius, spacing } = useTheme();
 

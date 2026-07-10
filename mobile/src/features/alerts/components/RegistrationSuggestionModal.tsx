@@ -2,17 +2,14 @@ import { Modal } from '@/components/ui';
 
 export interface RegistrationSuggestionModalProps {
   visible: boolean;
-  /** "Crear cuenta" → registration (F5). */
+  // "Crear cuenta" → registro.
   onCreateAccount: () => void;
-  /** "Seguir como invitado" → dismiss. */
+  // "Seguir como invitado" → cierra.
   onDismiss: () => void;
 }
 
-/**
- * Shown to anonymous reporters right after a successful alert (mockup): a soft
- * nudge to register so they can validate, follow and keep their history (§9).
- * Never blocks — the report is already saved.
- */
+// Se muestra a los reportantes anónimos tras crear una alerta: sugiere registrarse
+// para validar, seguir y sumar reputación. Nunca bloquea; el reporte ya quedó guardado.
 export function RegistrationSuggestionModal({
   visible,
   onCreateAccount,

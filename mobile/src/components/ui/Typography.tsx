@@ -17,16 +17,14 @@ type ColorToken =
 export interface TypographyProps extends TextProps {
   variant?: TypeVariant;
   color?: ColorToken;
-  /** Explicit color override (wins over `color`). */
+  // Color explícito (tiene prioridad sobre `color`).
   colorValue?: string;
   align?: TextStyle['textAlign'];
   weightOverride?: TextStyle['fontWeight'];
 }
 
-/**
- * Single text primitive — every screen renders copy through this so the type
- * scale and Plus Jakarta Sans family are applied consistently (Foundations §8).
- */
+// Primitiva de texto única: todas las pantallas escriben a través de esto para aplicar
+// la escala tipográfica y la familia Plus Jakarta Sans de forma consistente.
 export function Typography({
   variant = 'body',
   color = 'primary',

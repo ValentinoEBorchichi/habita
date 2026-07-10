@@ -1,6 +1,6 @@
 namespace Habita.API.Models.Enums;
 
-/// <summary>How a verification code is delivered (agt.md §15 · verificación de identidad).</summary>
+// Medio por el que se entrega un código de verificación.
 public enum VerificationChannel
 {
     Phone,

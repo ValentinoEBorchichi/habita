@@ -1,9 +1,7 @@
 namespace Habita.API.Services;
 
-/// <summary>
-/// Development email sender: logs the password-reset token instead of sending mail.
-/// Swap for a real SMTP/provider implementation in production.
-/// </summary>
+// Emisor de email de desarrollo: registra el token de recuperación en logs en vez de enviar mail.
+// En producción se reemplaza por una implementación SMTP real.
 public class MockEmailSender : IEmailSender
 {
     private readonly ILogger<MockEmailSender> _logger;

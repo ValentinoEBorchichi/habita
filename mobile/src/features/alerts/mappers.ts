@@ -1,7 +1,7 @@
 import type { AlertStatusKey, SeverityLevel } from '@/constants/badges';
 import type { AlertDetailDto, AlertListItemDto, AlertStatus, Priority } from '@/types/api';
 
-/** Backend Priority → UI severity level (same traffic-light). */
+// Prioridad del backend → nivel de severidad de la UI.
 export function toSeverity(level: Priority): SeverityLevel {
   switch (level) {
     case 'Low':
@@ -13,7 +13,7 @@ export function toSeverity(level: Priority): SeverityLevel {
   }
 }
 
-/** Backend AlertStatus → UI status key (voseo labels live in constants/badges). */
+// Estado del backend → clave de estado de la UI.
 export function toStatusKey(status: AlertStatus): AlertStatusKey {
   switch (status) {
     case 'Pending':
@@ -31,7 +31,7 @@ export function toStatusKey(status: AlertStatus): AlertStatusKey {
   }
 }
 
-/** AlertCard `state` derived from the alert + viewer context. */
+// Deriva el estado visual de la AlertCard según la alerta y el usuario.
 export function toCardState(
   alert: AlertListItemDto,
   opts: { recentThresholdMin?: number } = {},
@@ -47,12 +47,12 @@ function minutesSince(iso: string): number {
   return (Date.now() - new Date(iso).getTime()) / 60000;
 }
 
-/** Whether an ISO timestamp is within `ms` of now (e.g. recent map markers ≤60s). */
+// Indica si una fecha ISO está dentro de `ms` respecto a ahora.
 export function isWithinMs(iso: string, ms: number): boolean {
   return Date.now() - new Date(iso).getTime() <= ms;
 }
 
-/** Relative time in voseo Spanish, e.g. "hace 5 min", "hace 2 h", "ayer". */
+// Tiempo relativo en español, ej. "hace 5 min", "hace 2 h", "ayer".
 export function timeAgo(iso: string): string {
   const mins = Math.max(0, Math.floor(minutesSince(iso)));
   if (mins < 1) return 'recién';
@@ -64,14 +64,14 @@ export function timeAgo(iso: string): string {
   return `hace ${days} días`;
 }
 
-/** Human distance from meters, e.g. "320 m", "1,2 km". */
+// Distancia legible a partir de metros, ej. "320 m", "1,2 km".
 export function formatDistance(meters: number | null | undefined): string | undefined {
   if (meters == null) return undefined;
   if (meters < 1000) return `${Math.round(meters)} m`;
   return `${(meters / 1000).toFixed(1).replace('.', ',')} km`;
 }
 
-/** Sort key for the authority list: higher priority + newer first. */
+// Clave de orden para la lista de autoridad: mayor prioridad y más nuevas primero.
 export function urgencyScore(a: AlertListItemDto | AlertDetailDto): number {
   const levelWeight = a.priority === 'High' ? 3 : a.priority === 'Medium' ? 2 : 1;
   const statusWeight = a.status === 'Pending' ? 2 : a.status === 'InProgress' ? 1 : 0;

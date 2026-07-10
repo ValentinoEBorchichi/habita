@@ -4,22 +4,16 @@ using Habita.API.Models.Enums;
 
 namespace Habita.API.Services;
 
-/// <summary>
-/// Alert domain logic (agt.md §11). The <paramref name="callerId"/> / <paramref name="callerRole"/>
-/// come from the JWT and drive the per-row flags (IsMine/IsFollowing/HasValidated) and the
-/// reputation/validation rules. Throws <see cref="Infrastructure.AppException"/> on domain errors
-/// (mapped to ProblemDetails).
-/// </summary>
+// Lógica de dominio de las alertas. callerId/callerRole vienen del JWT y definen los flags por
+// fila (IsMine/IsFollowing/HasValidated) y las reglas de reputación/validación. Lanza AppException
+// en errores de dominio (que se mapean a ProblemDetails).
 public interface IAlertService
 {
     Task<IReadOnlyList<AlertListItemDto>> ListAsync(
         AlertFilters filters, string callerId, CancellationToken ct = default);
 
-    /// <summary>
-    /// Paged listing ordered newest-first (CreatedAt desc, Id as a stable tiebreak). The slice is
-    /// computed in the database (Skip/Take). Filters by category/priority/status; geo distance is
-    /// not applied here (that ordering belongs to the map's non-paged <see cref="ListAsync"/>).
-    /// </summary>
+    // Listado paginado, más nuevas primero, calculado en la base (Skip/Take). Filtra por
+    // categoría/prioridad/estado; la distancia geográfica no se aplica acá.
     Task<PagedResult<AlertListItemDto>> ListPagedAsync(
         AlertFilters filters, string callerId, CancellationToken ct = default);
 
@@ -30,11 +24,9 @@ public interface IAlertService
         CreateAlertRequest request, string? reporterId, string? anonymousReporterId,
         CancellationToken ct = default);
 
-    /// <summary>
-    /// Soft-deletes (status → Cancelled) an untouched Pending alert. Allowed for an Authority or
-    /// the owner (Citizen reporter / guest creator matched by token). 403 if not allowed, 409 if
-    /// the alert already has validations or isn't Pending, 404 if missing/already cancelled.
-    /// </summary>
+    // Cancela (status → Cancelled) una alerta Pending sin actividad. La puede hacer una autoridad
+    // o el dueño. 403 si no está permitido, 409 si ya tiene validaciones o no está Pending,
+    // 404 si no existe o ya está cancelada.
     Task CancelAsync(Guid id, string callerId, bool callerIsAuthority, CancellationToken ct = default);
 
     Task<AlertDetailDto> ValidateAsync(

@@ -7,7 +7,7 @@ import type { ColorTokens } from '@/theme/tokens';
 import { Icon } from './Icon';
 import { Typography } from './Typography';
 
-/** Three visual families mapping the backend NotificationType set. */
+// Tres familias visuales que mapean los tipos de notificación del backend.
 export type NotificationKind = 'proximity' | 'validation' | 'system';
 
 export interface NotificationItemProps {
@@ -25,7 +25,7 @@ const meta: Record<NotificationKind, { icon: IconKey; tone: keyof ColorTokens }>
   system: { icon: 'notifications', tone: 'primary500' },
 };
 
-/** Single notification row with read state + deep-link target (Foundations §8). */
+// Fila de notificación con estado de leído y destino de deep link.
 export function NotificationItem({
   kind,
   title,

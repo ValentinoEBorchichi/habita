@@ -7,7 +7,7 @@ namespace Habita.Tests;
 
 public class VerificationServiceTests
 {
-    /// <summary>Capturing senders: the service hands them the plaintext code, so tests can read it.</summary>
+    // Emisores que capturan: el servicio les pasa el código en texto plano para que los tests lo lean.
     private sealed class CapturingSms : ISmsSender
     {
         public string? LastCode;
@@ -47,7 +47,7 @@ public class VerificationServiceTests
         Assert.NotNull(sms.LastCode);
         Assert.Matches("^[0-9]{6}$", sms.LastCode!);
 
-        // Does not throw → verified OK.
+        // No lanza excepción → verificado OK.
         await sut.VerifyAsync(VerificationChannel.Phone, "+5493620000000", sms.LastCode!);
     }
 
@@ -105,7 +105,7 @@ public class VerificationServiceTests
         var (sut, sms, _) = NewService(fx);
         await sut.RequestCodeAsync(VerificationChannel.Phone, "+5493624444444");
 
-        // Force expiry in the past.
+        // Se fuerza el vencimiento en el pasado.
         var row = await fx.Db.VerificationCodes.SingleAsync();
         row.ExpiresAtUtc = DateTime.UtcNow.AddMinutes(-1);
         await fx.Db.SaveChangesAsync();
@@ -126,7 +126,7 @@ public class VerificationServiceTests
             await Assert.ThrowsAsync<AppException>(() =>
                 sut.VerifyAsync(VerificationChannel.Phone, "+5493625555555", "111111"));
 
-        // Even the correct code is now rejected (must request a new one).
+        // Ahora incluso el código correcto se rechaza (hay que pedir uno nuevo).
         var ex = await Assert.ThrowsAsync<AppException>(() =>
             sut.VerifyAsync(VerificationChannel.Phone, "+5493625555555", sms.LastCode!));
         Assert.Equal(400, ex.StatusCode);

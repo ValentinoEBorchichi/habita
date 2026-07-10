@@ -1,9 +1,7 @@
 namespace Habita.API.DTOs.Alerts;
 
-/// <summary>
-/// Alert row for lists/map. Mirrors the client's AlertListItemDto (mobile/src/types/api.ts):
-/// the category is flattened (Id + Name + IconKey) and Priority/Status are strings.
-/// </summary>
+// Fila de alerta para listas/mapa. Coincide con el AlertListItemDto del cliente: la categoría
+// va aplanada (Id + Name + IconKey) y Priority/Status son strings.
 public record AlertListItemDto(
     Guid Id,
     int CategoryId,
@@ -20,9 +18,9 @@ public record AlertListItemDto(
     int FalseCount,
     DateTime CreatedAt,
     DateTime UpdatedAt,
-    // Distance from the requesting user, only when lat/lng were sent. In meters.
+    // Distancia al usuario que consulta, solo si se enviaron lat/lng. En metros.
     double? DistanceMeters,
-    // Whether the current (Citizen) caller follows this alert.
+    // Si el usuario actual (ciudadano) sigue esta alerta.
     bool IsFollowing,
-    // Whether the current caller reported this alert.
+    // Si el usuario actual reportó esta alerta.
     bool IsMine);

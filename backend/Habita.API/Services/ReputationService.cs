@@ -2,14 +2,12 @@ using Habita.API.Data;
 
 namespace Habita.API.Services;
 
-/// <summary>
-/// Applies the §7 reputation events to <see cref="Models.User.ReputationPoints"/>.
-/// Points never drop below zero. Unknown/null users (e.g. guest reporters with no DB row)
-/// are ignored, so callers don't need to special-case anonymous reporters.
-/// </summary>
+// Aplica los eventos de reputación a User.ReputationPoints. Los puntos nunca bajan de cero.
+// Los usuarios desconocidos/null (ej. reportantes invitados sin fila en la base) se ignoran, así
+// quien llama no necesita tratar de forma especial a los anónimos.
 public class ReputationService : IReputationService
 {
-    // Fixed point values (agt.md §7: +10 / +15 / +5 / −5 / −3).
+    // Valores de puntos fijos (+10 / +15 / +5 / −5 / −3).
     public const int AlertResolved = +15;
     public const int AlertVerified = +10;
     public const int ValidationCast = +5;
@@ -42,7 +40,7 @@ public class ReputationService : IReputationService
 
         var user = await _db.Users.FindAsync([userId], ct);
         if (user is null)
-            return; // guest / deleted user → no-op
+            return; // invitado / usuario borrado → no hace nada
 
         user.ReputationPoints = Math.Max(0, user.ReputationPoints + delta);
         await _db.SaveChangesAsync(ct);

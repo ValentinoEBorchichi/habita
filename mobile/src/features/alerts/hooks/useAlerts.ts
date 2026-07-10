@@ -15,7 +15,7 @@ export const alertKeys = {
   detail: (id: string) => [...alertKeys.all, 'detail', id] as const,
 };
 
-/** Nearby alerts list (citizen map + alerts tab, authority list). */
+// Lista de alertas cercanas (mapa y pestaña del ciudadano, lista de autoridad).
 export function useAlerts(filters: AlertFilters = {}) {
   return useQuery({
     queryKey: alertKeys.list(filters),
@@ -23,11 +23,8 @@ export function useAlerts(filters: AlertFilters = {}) {
   });
 }
 
-/**
- * Paginated alerts (newest-first) with real server-side Skip/Take. Drives the authority
- * list's infinite scroll: each page is fetched on demand; `getNextPageParam` stops when the
- * last page was reached. Distinct cache key from {@link useAlerts} so the map is unaffected.
- */
+// Alertas paginadas (más nuevas primero) con paginado del servidor. Alimenta el scroll
+// infinito de la lista de autoridad. Usa una clave de caché distinta de useAlerts.
 export function useInfiniteAlerts(filters: AlertFilters = {}, pageSize = DEFAULT_PAGE_SIZE) {
   return useInfiniteQuery({
     queryKey: alertKeys.paged({ ...filters, pageSize }),
@@ -62,7 +59,7 @@ export function useAlert(id: string | undefined) {
   });
 }
 
-/** Citizen: confirm / reject an alert. */
+// Ciudadano: confirmar / rechazar una alerta.
 export function useValidateAlert(id: string) {
   const qc = useQueryClient();
   return useMutation({
@@ -74,10 +71,8 @@ export function useValidateAlert(id: string) {
   });
 }
 
-/**
- * Citizen: toggle follow on an alert. Pass the current `isFollowing` so the mutation
- * knows whether to follow (POST) or unfollow (DELETE).
- */
+// Ciudadano: seguir / dejar de seguir una alerta. Se pasa el isFollowing actual para
+// saber si hay que seguir (POST) o dejar de seguir (DELETE).
 export function useFollowAlert(id: string) {
   const qc = useQueryClient();
   return useMutation({
@@ -91,11 +86,8 @@ export function useFollowAlert(id: string) {
   });
 }
 
-/**
- * Delete (soft-cancel) an alert. Allowed for the owner (Citizen / guest) or an Authority,
- * only while Pending and unvalidated — the backend enforces it. Invalidates every alert query
- * so the cancelled report disappears from the map and all lists.
- */
+// Elimina (cancela) una alerta. Permitido al dueño o a una autoridad, solo mientras
+// esté pendiente y sin validar (lo controla el backend). Invalida todas las queries.
 export function useDeleteAlert(id: string) {
   const qc = useQueryClient();
   return useMutation({
@@ -106,7 +98,7 @@ export function useDeleteAlert(id: string) {
   });
 }
 
-/** Authority: change operational status (with optional internal note). */
+// Autoridad: cambiar el estado operativo (con nota interna opcional).
 export function useSetAlertStatus(id: string) {
   const qc = useQueryClient();
   return useMutation({

@@ -3,10 +3,8 @@ using Habita.API.Models.Enums;
 
 namespace Habita.API.DTOs.Alerts;
 
-/// <summary>
-/// Body for POST /api/alerts. Any token (incl. anonymous) may create an alert.
-/// The free-text of the "Otro" category goes into <see cref="Description"/>.
-/// </summary>
+// Cuerpo de POST /api/alerts. Cualquier token (incluido anónimo) puede crear una alerta.
+// El texto libre de la categoría "Otro" va en Description.
 public record CreateAlertRequest(
     [Required] int CategoryId,
     [Required] Priority Priority,

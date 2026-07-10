@@ -1,17 +1,15 @@
 namespace Habita.API.Models;
 
-/// <summary>
-/// Persisted refresh token (hash only, never the raw value). Enables revocation
-/// and rotation: /api/auth/refresh validates the hash, revokes it and issues a new one.
-/// Guest tokens do NOT get a refresh token.
-/// </summary>
+// Refresh token persistido (solo el hash, nunca el valor crudo). Habilita revocación y rotación:
+// /api/auth/refresh valida el hash, lo revoca y emite uno nuevo. Los tokens de invitado NO tienen
+// refresh token.
 public class RefreshToken
 {
     public Guid Id { get; set; }
     public string UserId { get; set; } = string.Empty;
     public User? User { get; set; }
 
-    /// <summary>SHA-256 hash of the raw token. The raw value is returned to the client only once.</summary>
+    // Hash SHA-256 del token crudo. El valor crudo se devuelve al cliente una sola vez.
     public string TokenHash { get; set; } = string.Empty;
 
     public DateTime ExpiresAtUtc { get; set; }

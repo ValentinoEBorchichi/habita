@@ -16,12 +16,12 @@ public class UsersController : ControllerBase
 
     public UsersController(IUserService users) => _users = users;
 
-    /// <summary>Current profile from the JWT (guest = synthetic, no DB row).</summary>
+    // Perfil actual a partir del JWT (invitado = sintético, sin fila en la base).
     [HttpGet("me")]
     public async Task<ActionResult<UserMeDto>> Me(CancellationToken ct)
         => Ok(await _users.MeAsync(User.GetUserId(), User.GetRole(), ct));
 
-    /// <summary>Update the current profile. Registered users only (not guests).</summary>
+    // Actualiza el perfil actual. Solo usuarios registrados (no invitados).
     [HttpPut("me")]
     public async Task<ActionResult<UserMeDto>> UpdateMe(UpdateUserRequest request, CancellationToken ct)
     {
@@ -30,7 +30,7 @@ public class UsersController : ControllerBase
         return Ok(await _users.UpdateAsync(User.GetUserId(), request, ct));
     }
 
-    /// <summary>Register/refresh the caller's FCM push token. Registered users only.</summary>
+    // Registra/actualiza el push token FCM del usuario. Solo usuarios registrados.
     [HttpPost("push-token")]
     public async Task<IActionResult> RegisterPushToken(RegisterPushTokenRequest request, CancellationToken ct)
     {

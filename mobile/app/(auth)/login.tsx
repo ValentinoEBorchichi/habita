@@ -29,7 +29,7 @@ export default function LoginScreen() {
     try {
       await signIn(values.email.trim(), values.password);
       await reset();
-      // Role-based routing is handled by the root layout once the profile loads.
+      // El layout raíz enruta según el rol cuando carga el perfil.
     } catch (error) {
       await recordFailure();
       setServerError(getApiErrorMessage(error, 'Credenciales inválidas.'));

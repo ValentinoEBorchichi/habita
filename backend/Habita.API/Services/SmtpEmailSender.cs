@@ -5,11 +5,9 @@ using Microsoft.Extensions.Options;
 
 namespace Habita.API.Services;
 
-/// <summary>
-/// Real email via SMTP (System.Net.Mail — no extra dependency). Configured for Gmail SMTP with
-/// an app password by default (smtp.gmail.com:587, STARTTLS). Selected in DI only when the
-/// "Smtp" section is configured; otherwise <see cref="MockEmailSender"/> is used instead.
-/// </summary>
+// Email real por SMTP (System.Net.Mail, sin dependencias extra). Configurado por defecto para
+// Gmail SMTP con app password (smtp.gmail.com:587, STARTTLS). Se elige en DI solo cuando la
+// sección "Smtp" está configurada; si no, se usa MockEmailSender.
 public class SmtpEmailSender : IEmailSender
 {
     private readonly SmtpOptions _options;
@@ -49,9 +47,9 @@ public class SmtpEmailSender : IEmailSender
         }
         catch (Exception ex)
         {
-            // Don't leak SMTP internals to the caller; the endpoint still returns 204 so we never
-            // reveal whether an address exists. Surfaced in logs for operators.
-            _logger.LogError(ex, "SMTP send to {To} failed (subject: {Subject}).", to, subject);
+            // No se filtran detalles del SMTP al que llama; el endpoint igual devuelve 204 para no
+            // revelar si un email existe. Queda en logs para los operadores.
+            _logger.LogError(ex, "Falló el envío SMTP a {To} (asunto: {Subject}).", to, subject);
             throw;
         }
     }

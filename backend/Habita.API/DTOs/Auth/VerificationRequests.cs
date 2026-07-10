@@ -2,23 +2,21 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Habita.API.DTOs.Auth;
 
-/// <summary>Body for POST /auth/guest/request-code — sends a 6-digit SMS code (mocked in dev).</summary>
+// Cuerpo de POST /auth/guest/request-code — envía un código SMS de 6 dígitos (mock en dev).
 public record RequestPhoneCodeRequest(
     [Required, Phone, MaxLength(30)] string Phone);
 
-/// <summary>Body for POST /auth/guest/verify — checks the code and opens a guest session.</summary>
+// Cuerpo de POST /auth/guest/verify — verifica el código y abre una sesión de invitado.
 public record VerifyPhoneCodeRequest(
     [Required, Phone, MaxLength(30)] string Phone,
     [Required, StringLength(6, MinimumLength = 6)] string Code);
 
-/// <summary>Body for POST /auth/register/request-code — sends a 6-digit email code (real SMTP).</summary>
+// Cuerpo de POST /auth/register/request-code — envía un código de 6 dígitos por email (SMTP real).
 public record RequestEmailCodeRequest(
     [Required, EmailAddress] string Email);
 
-/// <summary>
-/// Body for POST /auth/register/verify — checks the code, then creates the Citizen account.
-/// Carries the full registration data (the client held it across the verification step).
-/// </summary>
+// Cuerpo de POST /auth/register/verify — verifica el código y crea la cuenta de ciudadano.
+// Lleva todos los datos del registro (el cliente los guardó durante el paso de verificación).
 public record VerifyRegistrationRequest(
     [Required, EmailAddress] string Email,
     [Required, StringLength(6, MinimumLength = 6)] string Code,

@@ -13,7 +13,7 @@ public class AlertServiceTests
         => new(fx.Db, new ReputationService(fx.Db), notifier ?? new RecordingRealtimeNotifier(),
             new TextSanitizer());
 
-    /// <summary>Records the SignalR emits so the tests can assert the real-time contract (§12).</summary>
+    // Registra los emits de SignalR para que los tests verifiquen el contrato de tiempo real.
     private sealed class RecordingRealtimeNotifier : IAlertRealtimeNotifier
     {
         public int NewAlertNearby { get; private set; }
@@ -100,7 +100,7 @@ public class AlertServiceTests
         var notifier = new RecordingRealtimeNotifier();
         var sut = NewService(fx, notifier);
 
-        // 3 confirmations → auto-Verified: each emits ConfirmationsUpdated, the last also StatusChanged.
+        // 3 confirmaciones → auto-Verificada: cada una emite ConfirmationsUpdated y la última también StatusChanged.
         for (var i = 0; i < 3; i++)
         {
             var citizen = fx.AddUser($"Citizen{i}");
@@ -256,8 +256,8 @@ public class AlertServiceTests
     [Fact]
     public async Task Followed_returns_the_alert_with_its_category_loaded()
     {
-        // Regression: FollowedAsync used to Include(Category) after Select(f => f.Alert),
-        // which EF Core ignores → Category null → NRE in the mapper → 500 on the "Seguidas" tab.
+        // Regresión: FollowedAsync antes hacía Include(Category) después de Select(f => f.Alert),
+        // que EF Core ignora → Category null → NRE en el mapper → 500 en la pestaña "Seguidas".
         using var fx = new TestDb();
         var citizen = fx.AddUser("Citizen");
         var alert = fx.AddAlert(fx.AddUser("Reporter").Id);
@@ -284,7 +284,7 @@ public class AlertServiceTests
         await sut.CancelAsync(alert.Id, reporter.Id, callerIsAuthority: false);
 
         Assert.Equal(AlertStatus.Cancelled, fx.StatusOf(alert.Id));
-        // Cancelled → invisible everywhere.
+        // Cancelada → invisible en todos lados.
         Assert.Null(await sut.GetByIdAsync(alert.Id, reporter.Id, callerIsAuthority: false));
         Assert.Empty(await sut.MineAsync(reporter.Id));
     }
@@ -371,8 +371,8 @@ public class AlertServiceTests
     [Fact]
     public async Task Reporter_cannot_validate_their_own_alert_returns_403()
     {
-        // Bug 2 (reputation integrity): a registered reporter must not confirm/reject their
-        // own report. No vote is recorded, the status stays Pending and no points are awarded.
+        // Integridad de reputación: un reportante registrado no puede confirmar/rechazar su propio
+        // reporte. No se registra voto, el estado sigue Pending y no se otorgan puntos.
         using var fx = new TestDb();
         var reporter = fx.AddUser("Reporter", reputation: 0);
         var alert = fx.AddAlert(reporter.Id);
@@ -390,7 +390,7 @@ public class AlertServiceTests
     [Fact]
     public async Task Guest_reporter_cannot_validate_their_own_anonymous_alert_returns_403()
     {
-        // Bug 2 (guest case): the guest creator, matched by token subject, can't validate either.
+        // Caso invitado: el creador invitado, identificado por el sujeto del token, tampoco puede validar.
         using var fx = new TestDb();
         const string guestId = "guest-xyz-789";
         var alert = fx.AddAlert(reporterId: null, anonymousReporterId: guestId);
@@ -406,9 +406,8 @@ public class AlertServiceTests
     [Fact]
     public async Task Reporter_can_still_delete_after_a_blocked_self_validation()
     {
-        // Bug 3: with self-validation blocked, the reporter can't add activity to their own
-        // alert, so an untouched Pending alert remains deletable. (Resolves the old
-        // "can't delete after self-confirming" without touching CanDelete.)
+        // Con la autovalidación bloqueada, el reportante no puede agregar actividad a su propia
+        // alerta, así que una alerta Pending sin actividad sigue siendo eliminable.
         using var fx = new TestDb();
         var reporter = fx.AddUser("Reporter");
         var alert = fx.AddAlert(reporter.Id);
@@ -424,7 +423,7 @@ public class AlertServiceTests
     [Fact]
     public async Task Reporter_can_create_multiple_alerts_in_the_same_session()
     {
-        // Bug 1: there is no per-reporter uniqueness rule — a user can report many times.
+        // No hay regla de unicidad por reportante: un usuario puede reportar muchas veces.
         using var fx = new TestDb();
         var reporter = fx.AddUser("Reporter");
         var categoryId = fx.Db.FaunaCategories.Where(c => c.IsActive).Select(c => c.Id).First();
@@ -440,7 +439,7 @@ public class AlertServiceTests
         Assert.Equal(2, (await sut.MineAsync(reporter.Id)).Count);
     }
 
-    // --- Sanitization (stored XSS, §5.3 / §2.2) -------------------------------
+    // Sanitización (XSS almacenado)
 
     [Fact]
     public async Task Creating_an_alert_strips_html_from_description_and_address()
@@ -458,7 +457,7 @@ public class AlertServiceTests
 
         var created = await sut.CreateAsync(request, reporter.Id, anonymousReporterId: null);
 
-        // Nothing dangerous persisted: no tags at all, and the plain text survives.
+        // No queda nada peligroso: sin tags, y el texto plano sobrevive.
         var stored = await fx.Db.Alerts.AsNoTracking().SingleAsync(a => a.Id == created.Id);
         Assert.DoesNotContain("<script", stored.Description);
         Assert.DoesNotContain("<", stored.Description);
@@ -486,7 +485,7 @@ public class AlertServiceTests
         Assert.Contains("Reubicado", log.InternalNote);
     }
 
-    // --- Paged listing (§3.5) -------------------------------------------------
+    // Listado paginado
 
     [Fact]
     public async Task Paged_listing_returns_the_requested_slice_and_total()
@@ -506,7 +505,7 @@ public class AlertServiceTests
         Assert.Equal(10, page1.Items.Count);
         Assert.Equal(5, page3.Items.Count); // last page: 25 − 20
 
-        // Pages don't overlap.
+        // Las páginas no se superponen.
         Assert.Empty(page1.Items.Select(i => i.Id).Intersect(page3.Items.Select(i => i.Id)));
     }
 
@@ -557,7 +556,7 @@ public class AlertServiceTests
         Assert.All(resolved.Items, i => Assert.Equal(nameof(AlertStatus.Resolved), i.Status));
     }
 
-    /// <summary>Inserts <paramref name="count"/> alerts with strictly-decreasing CreatedAt.</summary>
+    // Inserta `count` alertas con CreatedAt estrictamente decreciente.
     private static void SeedAlerts(
         TestDb fx, string reporterId, int count, AlertStatus status = AlertStatus.Pending)
     {
@@ -582,9 +581,9 @@ public class AlertServiceTests
         fx.Db.SaveChanges();
     }
 
-    // --- Master-detail transaction / rollback (§4.3) --------------------------
+    // Transacción cabecera-detalle / rollback
 
-    /// <summary>Forces a failure right after the Alert (cabecera) insert to prove the rollback.</summary>
+    // Fuerza una falla justo después del insert de la cabecera para demostrar el rollback.
     private sealed class FailingAlertService : AlertService
     {
         public FailingAlertService(TestDb fx, IAlertRealtimeNotifier notifier)
@@ -624,7 +623,7 @@ public class AlertServiceTests
                 new CreateAlertRequest(categoryId, Priority.Medium, -27.45, -58.98, "Calle 1", null, null, null),
                 reporter.Id, anonymousReporterId: null));
 
-        // Neither the cabecera nor the detalle may survive a partial failure.
+        // Ni la cabecera ni el detalle deben sobrevivir a una falla parcial.
         Assert.Equal(0, await fx.Db.Alerts.CountAsync());
         Assert.Equal(0, await fx.Db.AlertStatusLogs.CountAsync());
     }

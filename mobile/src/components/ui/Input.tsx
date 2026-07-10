@@ -18,16 +18,14 @@ export type InputType = 'text' | 'password' | 'textarea';
 export interface InputProps extends Omit<TextInputProps, 'editable'> {
   label?: string;
   type?: InputType;
-  /** Inline validation message — sets the error state when present. */
+  // Mensaje de validación en línea; activa el estado de error cuando está presente.
   error?: string;
   hint?: string;
   disabled?: boolean;
 }
 
-/**
- * Form field with focus / error / disabled states and inline validation
- * (Foundations §8 · §9.3). Supports text, password (toggle) and textarea.
- */
+// Campo de formulario con estados de foco / error / deshabilitado y validación en línea.
+// Soporta texto, contraseña (con toggle) y textarea.
 export function Input({
   label,
   type = 'text',

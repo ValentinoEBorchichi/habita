@@ -11,7 +11,7 @@ public class AlertFollowConfiguration : IEntityTypeConfiguration<AlertFollow>
         builder.ToTable("AlertFollows");
         builder.HasKey(f => f.Id);
 
-        // One follow per user per alert.
+        // Un seguimiento por usuario por alerta.
         builder.HasIndex(f => new { f.AlertId, f.UserId }).IsUnique();
 
         builder.HasOne(f => f.Alert)

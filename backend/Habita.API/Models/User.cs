@@ -11,8 +11,8 @@ public class User : IdentityUser
     public string? AvatarUrl { get; set; }
     public int NotificationRadiusMeters { get; set; } = 3000;
 
-    // Denormalized role mirror for fast reads / DTOs.
-    // AspNetUserRoles remains the source of truth for [Authorize(Roles = ...)].
+    // Copia desnormalizada del rol para lecturas rápidas / DTOs.
+    // La fuente de verdad para [Authorize(Roles = ...)] sigue siendo AspNetUserRoles.
     public UserRole Role { get; set; } = UserRole.Citizen;
     public DateTime CreatedAt { get; set; }
 }

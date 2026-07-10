@@ -6,23 +6,18 @@ export type LocationStatus = 'loading' | 'granted' | 'denied' | 'unavailable';
 export interface UserLocation {
   status: LocationStatus;
   coords: { latitude: number; longitude: number } | null;
-  /** Re-request permission + position (used by the "reintentar" action). */
+  // Vuelve a pedir permiso + posición (para la acción "reintentar").
   retry: () => void;
 }
 
-/**
- * Resolves the user's GPS position with contextual permission handling (§5.1).
- * `denied`/`unavailable` drive the "GPS no disponible" banner on the map (§4.4);
- * the app never blocks on it.
- */
+// Resuelve la posición GPS del usuario manejando el permiso. Los estados denied/
+// unavailable muestran el banner "GPS no disponible"; la app nunca se bloquea por esto.
 export function useUserLocation(): UserLocation {
   const [status, setStatus] = useState<LocationStatus>('loading');
   const [coords, setCoords] = useState<UserLocation['coords']>(null);
-  // Bumped by retry() to re-run the resolve effect.
+  // retry() lo incrementa para volver a ejecutar el efecto.
   const [attempt, setAttempt] = useState(0);
 
-  // Async work lives inline in the effect (setState only in awaited callbacks),
-  // matching the AuthProvider bootstrap pattern.
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -52,7 +47,7 @@ export function useUserLocation(): UserLocation {
     };
   }, [attempt]);
 
-  // User-initiated retry: reset to loading and re-trigger the effect.
+  // Reintento manual: vuelve a "loading" y re-dispara el efecto.
   const retry = useCallback(() => {
     setStatus('loading');
     setAttempt((n) => n + 1);

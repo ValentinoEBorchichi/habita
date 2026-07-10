@@ -12,9 +12,9 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { Icon } from './Icon';
 
 export interface SearchBarProps extends Omit<TextInputProps, 'style'> {
-  /** Opens the advanced-filters Bottom Sheet (Foundations §8 · Search Bar). */
+  // Abre el bottom sheet de filtros avanzados.
   onFilterPress?: () => void;
-  /** Number of active filters, shown as a dot/badge on the filter button. */
+  // Cantidad de filtros activos; se muestra como punto en el botón de filtros.
   activeFilters?: number;
 }
 

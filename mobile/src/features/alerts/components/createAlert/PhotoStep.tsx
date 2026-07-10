@@ -13,7 +13,7 @@ export interface PhotoStepProps {
   onClear: () => void;
 }
 
-/** Paso 1 — Foto (opcional). Camera/gallery via expo-image-picker. */
+// Paso 1: foto (opcional). Cámara o galería con expo-image-picker.
 export function PhotoStep({ photo, onTakePhoto, onPickGallery, onClear }: PhotoStepProps) {
   const { colors, radius, spacing } = useTheme();
 

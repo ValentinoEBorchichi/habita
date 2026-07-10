@@ -1,6 +1,6 @@
 namespace Habita.API.DTOs.Auth;
 
-/// <summary>Issued by guest/register/login/refresh. RefreshToken is null for guest tokens.</summary>
+// Lo emiten guest/register/login/refresh. RefreshToken es null para los tokens de invitado.
 public record AuthResponse(
     string AccessToken,
     string? RefreshToken,

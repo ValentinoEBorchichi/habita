@@ -26,10 +26,10 @@ interface AuthContextValue {
   isAnonymous: boolean;
   isAuthenticated: boolean;
   isLoading: boolean;
-  /** Opens a verified guest session: checks the phone code, then stores the guest token. */
+  // Abre una sesión de invitado verificando el código del teléfono.
   verifyGuestPhone: (phone: string, code: string) => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
-  /** Creates a Citizen account after the email code was verified. */
+  // Crea una cuenta de ciudadano una vez verificado el código del email.
   signUp: (input: SignUpInput, code: string) => Promise<void>;
   signOut: () => Promise<void>;
   refreshToken: () => Promise<boolean>;
@@ -78,7 +78,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const signOut = useCallback(async () => {
-    // No auto-guest: a signed-out user returns to the entry decision (A4).
+    // Sin invitado automático: al cerrar sesión se vuelve a la pantalla de entrada.
     await clearTokens();
     setUser(null);
   }, []);
@@ -96,25 +96,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [loadProfile]);
 
-  // When a refresh ultimately fails, drop the session. The root navigator then
-  // routes back to the entry decision (A4) — no automatic guest fallback.
+  // Si el refresh falla definitivamente, se cierra la sesión y se vuelve a la entrada.
   useEffect(() => {
     setOnAuthFailure(() => setUser(null));
     return () => setOnAuthFailure(null);
   }, []);
 
-  // Bootstrap: only RESTORE an existing session. The guest session is opened
-  // explicitly from onboarding A4 ("Reportar sin cuenta"), never automatically.
+  // Arranque: solo restaura una sesión existente. La de invitado se abre a mano
+  // desde el onboarding ("Reportar sin cuenta"), nunca de forma automática.
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
         const token = await getAccessToken();
-        // With a stored token, load the profile; on failure (expired/network)
-        // stay unauthenticated → onboarding decision.
         if (token) await loadProfile();
       } catch {
-        // No usable session; the entry flow (onboarding) takes over.
+        // Sin sesión usable; toma el control el flujo de onboarding.
       } finally {
         if (!cancelled) setIsLoading(false);
       }

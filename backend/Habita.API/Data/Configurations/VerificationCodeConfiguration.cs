@@ -15,7 +15,7 @@ public class VerificationCodeConfiguration : IEntityTypeConfiguration<Verificati
         builder.Property(v => v.Target).IsRequired().HasMaxLength(320);
         builder.Property(v => v.CodeHash).IsRequired().HasMaxLength(64);
 
-        // One active code per destination; RequestCode upserts this row.
+        // Un código activo por destino; RequestCode inserta o actualiza esta fila.
         builder.HasIndex(v => new { v.Channel, v.Target }).IsUnique();
     }
 }

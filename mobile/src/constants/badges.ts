@@ -1,9 +1,9 @@
 import type { IconKey } from './icons';
 
-/** Priority levels (mirrors backend Priority: Low/Medium/High). Same traffic-light. */
+// Niveles de prioridad (equivalen a Low/Medium/High del backend).
 export type SeverityLevel = 'low' | 'med' | 'high';
 
-/** Alert lifecycle (UI labels in voseo; maps to backend AlertStatus). */
+// Ciclo de vida de la alerta (etiquetas de la UI; mapea a AlertStatus del backend).
 export type AlertStatusKey =
   | 'activa'
   | 'verificada'
@@ -15,12 +15,12 @@ export type AlertStatusKey =
 export interface SeverityMeta {
   label: string;
   icon: IconKey;
-  /** color token keys resolved against the active theme */
+  // claves de color que se resuelven contra el tema activo
   fill: 'severityLow' | 'severityMed' | 'severityHigh';
   onFill: 'onSeverityLow' | 'onSeverityMed' | 'onSeverityHigh';
 }
 
-// Color + ícono + texto siempre (regla: el color nunca va solo).
+// Color + ícono + texto siempre (el color nunca va solo).
 export const severityMeta: Record<SeverityLevel, SeverityMeta> = {
   low: { label: 'Bajo', icon: 'info', fill: 'severityLow', onFill: 'onSeverityLow' },
   med: { label: 'Medio', icon: 'warning', fill: 'severityMed', onFill: 'onSeverityMed' },
@@ -30,7 +30,7 @@ export const severityMeta: Record<SeverityLevel, SeverityMeta> = {
 export interface StatusMeta {
   label: string;
   icon: IconKey;
-  /** semantic color token used for the tinted fill + text */
+  // color semántico usado para el fondo tenue y el texto
   tone: 'info' | 'success' | 'warning' | 'danger' | 'neutral';
 }
 

@@ -10,7 +10,7 @@ export interface FilterChipProps {
   label: string;
   selected?: boolean;
   icon?: IconKey;
-  /** Shows an X to clear this filter (Foundations §8 · Filter Chips). */
+  // Muestra una X para quitar este filtro.
   onClear?: () => void;
   onPress?: () => void;
 }

@@ -4,10 +4,8 @@ using Microsoft.AspNetCore.Mvc.Infrastructure;
 
 namespace Habita.API.Infrastructure;
 
-/// <summary>
-/// Translates unhandled exceptions into RFC 7807 ProblemDetails responses.
-/// <see cref="AuthException"/> maps to its declared status; anything else is a 500.
-/// </summary>
+// Traduce las excepciones no manejadas a respuestas ProblemDetails (RFC 7807).
+// AuthException/AppException mapean a su status declarado; cualquier otra cosa es un 500.
 public class GlobalExceptionHandler : IExceptionHandler
 {
     private readonly IProblemDetailsService _problemDetails;
@@ -32,7 +30,7 @@ public class GlobalExceptionHandler : IExceptionHandler
         };
 
         if (status >= 500)
-            _logger.LogError(exception, "Unhandled exception");
+            _logger.LogError(exception, "Excepción no manejada");
 
         context.Response.StatusCode = status;
 

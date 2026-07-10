@@ -23,7 +23,7 @@ export type ToastTone = 'info' | 'success' | 'warning' | 'danger';
 export interface ToastOptions {
   message: string;
   tone?: ToastTone;
-  /** Optional action (e.g. "Deshacer" for optimistic reverts — §9.3). */
+  // Acción opcional (ej. "Deshacer" para revertir cambios optimistas).
   actionLabel?: string;
   onAction?: () => void;
   durationMs?: number;
@@ -49,7 +49,7 @@ const toneIcon: Record<ToastTone, IconKey> = {
   danger: 'reject',
 };
 
-/** Presentational toast — exported for the kitchen-sink preview. */
+// Toast presentacional (se exporta para la pantalla de prueba del sistema de diseño).
 export function ToastView({ message, tone = 'info', actionLabel, onAction }: ToastOptions) {
   const { colors, radius } = useTheme();
   const color = toneColor(tone, colors);
@@ -80,7 +80,7 @@ interface ToastContextValue {
 
 const ToastContext = createContext<ToastContextValue | null>(null);
 
-/** Wrap the app to enable `useToast()`. Renders a single transient toast. */
+// Envuelve la app para habilitar useToast(). Muestra un único toast transitorio.
 export function ToastProvider({ children }: { children: ReactNode }) {
   const insets = useSafeAreaInsets();
   const [toast, setToast] = useState<ToastOptions | null>(null);

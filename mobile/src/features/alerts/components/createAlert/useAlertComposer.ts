@@ -9,29 +9,25 @@ import type { LocalPhoto } from '../../services/storageService';
 export type Coords = { latitude: number; longitude: number };
 
 export interface AlertComposer {
-  // Photo
+  // Foto
   photo: LocalPhoto | undefined;
   takePhoto: () => void;
   pickFromGallery: () => void;
   clearPhoto: () => void;
-  // Location
+  // Ubicación
   coords: Coords | null;
   address: string;
   setAddress: (value: string) => void;
   useMyLocation: () => void;
   locating: boolean;
-  // Permission rationale (drives PermissionRationaleModal)
+  // Justificación de permisos
   rationale: PermissionKind | null;
   allowRationale: () => void;
   dismissRationale: () => void;
 }
 
-/**
- * Device-facing side of "crear alerta": camera/gallery (expo-image-picker),
- * GPS + reverse-geocode (expo-location) and the permission-rationale flow. Keeps
- * {@link CreateAlertBottomSheet} a thin orchestrator (§5). `initialCoords` seeds
- * the draft with whatever the map already resolved (background GPS, §3.8).
- */
+// Maneja cámara/galería, GPS + geocodificación inversa y el flujo de permisos.
+// initialCoords precarga el borrador con lo que el mapa ya resolvió.
 export function useAlertComposer(initialCoords: Coords | null): AlertComposer {
   const toast = useToast();
 
@@ -50,13 +46,11 @@ export function useAlertComposer(initialCoords: Coords | null): AlertComposer {
         .join(', ');
       if (line) setAddress(line);
     } catch {
-      // ignore — manual address is the fallback (§3.8).
+      // se ignora: la dirección manual es el fallback.
     }
   }, []);
 
-  // Background GPS on mount: resolve the address from the coords the map already had.
-  // Mount-only (the sheet is remounted per open via `key`); deferred to a callback
-  // so the setState stays off the synchronous effect path.
+  // Al montar, resuelve la dirección a partir de las coords que ya tenía el mapa.
   useEffect(() => {
     if (!initialCoords) return;
     const t = setTimeout(() => void reverseGeocode(initialCoords), 0);
@@ -64,7 +58,6 @@ export function useAlertComposer(initialCoords: Coords | null): AlertComposer {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // --- Photo ----------------------------------------------------------------
   const applyAsset = (res: ImagePicker.ImagePickerResult) => {
     if (res.canceled || !res.assets.length) return;
     const a = res.assets[0];
@@ -93,7 +86,6 @@ export function useAlertComposer(initialCoords: Coords | null): AlertComposer {
 
   const clearPhoto = useCallback(() => setPhoto(undefined), []);
 
-  // --- Location -------------------------------------------------------------
   const fetchLocation = useCallback(async () => {
     setLocating(true);
     try {
@@ -115,7 +107,6 @@ export function useAlertComposer(initialCoords: Coords | null): AlertComposer {
     toast.show({ tone: 'warning', message: 'Activá la ubicación desde los ajustes del teléfono.' });
   }, [fetchLocation, toast]);
 
-  // --- Permission rationale -------------------------------------------------
   const allowRationale = useCallback(async () => {
     const kind = rationale;
     setRationale(null);

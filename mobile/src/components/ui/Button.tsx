@@ -24,7 +24,7 @@ export interface ButtonProps extends Omit<PressableProps, 'children' | 'style'> 
   fullWidth?: boolean;
   iconLeft?: IconKey;
   iconRight?: IconKey;
-  /** Glyph for variant='icon'. */
+  // Ícono para variant='icon'.
   icon?: IconKey;
 }
 
@@ -47,7 +47,7 @@ export function Button({
   const isDisabled = !!disabled || loading;
   const height = HEIGHTS[size];
 
-  // Resolve fill + foreground per variant.
+  // Resuelve el fondo y el color de contenido según la variante.
   let bg = 'transparent';
   let fg = colors.onPrimary;
   let borderColor = 'transparent';

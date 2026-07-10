@@ -1,24 +1,22 @@
 namespace Habita.API.Services;
 
-/// <summary>
-/// Reputation events (agt.md §7). The point values are fixed; each method applies one
-/// event to a user. Anonymous reporters have no AspNetUsers row, so passing a null/unknown
-/// userId is a safe no-op (guests never accrue reputation).
-/// </summary>
+// Eventos de reputación. Los valores de puntos son fijos; cada método aplica un evento a un
+// usuario. Los reportantes anónimos no tienen fila en AspNetUsers, así que pasar un userId
+// null/desconocido no hace nada (los invitados nunca acumulan reputación).
 public interface IReputationService
 {
-    /// <summary>+15 — the user's alert was marked Resolved by an authority.</summary>
+    // +15 — la alerta del usuario fue marcada como Resuelta por una autoridad.
     Task AwardAlertResolvedAsync(string? userId, CancellationToken ct = default);
 
-    /// <summary>+10 — the user's alert reached Verified (≥3 confirmations or authority).</summary>
+    // +10 — la alerta del usuario llegó a Verificada (≥3 confirmaciones o autoridad).
     Task AwardAlertVerifiedAsync(string? userId, CancellationToken ct = default);
 
-    /// <summary>+5 — the user cast a validation on an alert.</summary>
+    // +5 — el usuario emitió una validación sobre una alerta.
     Task AwardValidationCastAsync(string? userId, CancellationToken ct = default);
 
-    /// <summary>−3 — the user's alert was auto-marked False by the community.</summary>
+    // −3 — la alerta del usuario fue marcada como Falsa automáticamente por la comunidad.
     Task PenalizeAlertFalseByCommunityAsync(string? userId, CancellationToken ct = default);
 
-    /// <summary>−5 — the user's alert was marked False by an authority.</summary>
+    // −5 — la alerta del usuario fue marcada como Falsa por una autoridad.
     Task PenalizeAlertFalseByAuthorityAsync(string? userId, CancellationToken ct = default);
 }

@@ -53,7 +53,7 @@ export default function AuthorityStatsScreen() {
     </View>
   );
 
-  // §4.4 loading: skeleton driven by the headline summary query.
+  // Cargando: skeleton gobernado por la query del resumen principal.
   if (summary.status === 'pending') {
     return (
       <SafeAreaView style={[styles.safe, { backgroundColor: colors.bg }]} edges={['top']}>
@@ -71,7 +71,6 @@ export default function AuthorityStatsScreen() {
     );
   }
 
-  // §4.4 error.
   if (summary.status === 'error') {
     return (
       <SafeAreaView style={[styles.safe, { backgroundColor: colors.bg }]} edges={['top']}>
@@ -89,7 +88,7 @@ export default function AuthorityStatsScreen() {
       <ScrollView contentContainerStyle={{ padding: spacing.md, gap: spacing.lg }}>
         {header}
 
-        {/* Summary cards: always shown (state of the operation). */}
+        {/* Tarjetas resumen: siempre visibles (estado de la operación). */}
         <View style={styles.statsRow}>
           <View style={styles.statCol}>
             <StatCard label="Activas" value={s.totalActive} icon="alerts" />
@@ -125,7 +124,7 @@ export default function AuthorityStatsScreen() {
   );
 }
 
-/** Heatmap section with its own loading/empty handling (independent query). */
+// Sección del mapa de calor, con su propio manejo de carga/vacío (query independiente).
 function HeatmapCard({ query }: { query: ReturnType<typeof useStatsHeatmap> }) {
   const { colors, spacing, radius } = useTheme();
   return (
@@ -153,7 +152,7 @@ function HeatmapCard({ query }: { query: ReturnType<typeof useStatsHeatmap> }) {
   );
 }
 
-/** Bar chart by fauna category (simple Views, no chart dependency · §5). */
+// Gráfico de barras por categoría de fauna (Views simples, sin librería de gráficos).
 function CategoryChartCard({ query }: { query: ReturnType<typeof useStatsByCategory> }) {
   const { spacing } = useTheme();
   return (

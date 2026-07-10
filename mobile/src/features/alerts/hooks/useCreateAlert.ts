@@ -7,27 +7,24 @@ import { alertsService } from '../services/alertsService';
 import { storageService, type LocalPhoto } from '../services/storageService';
 import { alertKeys } from './useAlerts';
 
-/** Resistencia, Chaco — last-resort coords when there's no GPS and no geocode (§1). */
+// Resistencia, Chaco: coords de último recurso cuando no hay GPS ni geocodificación.
 const FALLBACK_COORDS = { latitude: -27.4514, longitude: -58.9867 };
 
 export interface CreateAlertInput {
-  /** The only required field (métrica MVP <40s). */
+  // Único campo obligatorio.
   categoryId: number;
   priority?: Priority;
   photo?: LocalPhoto;
   latitude?: number;
   longitude?: number;
-  /** Reverse-geocoded GPS address or manual text; falls back to "Ubicación aproximada". */
+  // Dirección geocodificada o texto manual; si no, "Ubicación aproximada".
   address?: string;
-  /** Optional notes + the "Otro" free text. */
+  // Notas opcionales + el texto libre de "Otro".
   description?: string;
-  /**
-   * ⚠️ Local-only today: the backend has no "notify neighbors" field; the
-   * NewAlertNearby fan-out lands with SignalR (Fase 7/8). Kept so the UI toggle
-   * persists the user's intent and is ready to wire. Not sent to the API yet.
-   */
+  // Por ahora solo local: el backend aún no tiene el campo. Se conserva para que el
+  // toggle guarde la intención del usuario y quede listo para conectar.
   notifyNeighbors?: boolean;
-  /** Category display, only for the optimistic marker/list item. */
+  // Solo para el marcador/ítem optimista.
   categoryName?: string;
   categoryIconKey?: string;
 }
@@ -58,12 +55,9 @@ function toOptimistic(input: CreateAlertInput): AlertListItemDto {
   };
 }
 
-/**
- * Create-alert flow: uploads the photo to Firebase Storage, posts the alert, shows it
- * optimistically on the map/list, and invalidates the alert queries so the new
- * report appears for real (§ task 4). A photoless alert is valid; the photo never
- * blocks the submit.
- */
+// Flujo de crear alerta: sube la foto, publica la alerta, la muestra de forma
+// optimista e invalida las queries. La alerta sin foto es válida; la foto nunca
+// bloquea el envío.
 export function useCreateAlert() {
   const qc = useQueryClient();
   const [isUploadingPhoto, setUploadingPhoto] = useState(false);
@@ -76,7 +70,7 @@ export function useCreateAlert() {
         try {
           photoUrl = await storageService.uploadPhoto(input.photo);
         } catch {
-          photoUrl = null; // photo never blocks the report
+          photoUrl = null; // la foto nunca bloquea el reporte
         } finally {
           setUploadingPhoto(false);
         }
@@ -99,7 +93,7 @@ export function useCreateAlert() {
       await qc.cancelQueries({ queryKey: alertKeys.all });
       const previous = qc.getQueriesData<AlertListItemDto[]>({ queryKey: alertKeys.all });
       const optimistic = toOptimistic(input);
-      // Only the nearby "list" caches (map + Alerts tab); mine/followed refresh on settle.
+      // Solo las cachés de "list" (mapa + pestaña Alertas); mías/seguidas se refrescan al final.
       qc.setQueriesData<AlertListItemDto[]>(
         { predicate: (q) => Array.isArray(q.queryKey) && q.queryKey.includes('list') },
         (old) => (old ? [optimistic, ...old] : old),

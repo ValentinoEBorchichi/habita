@@ -14,7 +14,6 @@ interface Slide {
   body: string;
 }
 
-// Copy + icons per mockup A2 · A3 · A4.
 const SLIDES: Slide[] = [
   {
     icon: 'camera',
@@ -41,7 +40,7 @@ export default function OnboardingScreen() {
   const { width } = useWindowDimensions();
   const scrollRef = useRef<ScrollView>(null);
 
-  // If the intro was already seen, open straight at the decision slide (A4).
+  // Si ya se vio la intro, abre directo en la última pantalla (la de decisión).
   const initialIndex = onboardingSeenSync() ? LAST : 0;
   const [index, setIndex] = useState(initialIndex);
 
@@ -51,15 +50,13 @@ export default function OnboardingScreen() {
     if (to === LAST) void markOnboardingSeen();
   };
 
-  // F1 — Reportar sin cuenta: ahora pasa por verificación de teléfono (agt.md §15)
-  // antes de abrir la sesión guest. La pantalla de teléfono entra al mapa al verificar.
+  // Reportar sin cuenta: primero verifica el teléfono y luego abre la sesión de invitado.
   const onReportAnon = () => {
     void markOnboardingSeen();
     router.push('/(auth)/phone');
   };
 
-  // F5 — Crear cuenta: go to registration (the root navigator routes to the map
-  // once the account is created and the session loads).
+  // Crear cuenta: va al registro; el navegador raíz lleva al mapa al crearse la sesión.
   const onCreateAccount = () => {
     void markOnboardingSeen();
     router.push('/(auth)/register');
@@ -75,7 +72,7 @@ export default function OnboardingScreen() {
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.bg }]}>
-      {/* "Saltar" only on the intro slides (A2/A3) — the decision can't be skipped. */}
+      {/* "Saltar" solo en las slides de intro; la decisión no se puede saltar. */}
       <View style={styles.skipRow}>
         {!isDecision ? (
           <Button title="Saltar" variant="tertiary" size="sm" onPress={() => goTo(LAST)} />
@@ -120,9 +117,8 @@ export default function OnboardingScreen() {
         </View>
 
         {isDecision ? (
-          // A4 — the entry decision: two buttons. Stretch the container so both
-          // fullWidth buttons resolve to the same (full) width — the footer centers
-          // its children, so without this each button shrinks to its own text width.
+          // Pantalla de decisión: dos botones. El contenedor se estira para que ambos
+          // ocupen el ancho completo (si no, cada uno se encoge al ancho de su texto).
           <View style={{ gap: spacing.sm, alignSelf: 'stretch' }}>
             <Button title="Reportar sin cuenta" onPress={onReportAnon} fullWidth />
             <Button title="Crear cuenta" variant="secondary" onPress={onCreateAccount} fullWidth />

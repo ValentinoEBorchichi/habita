@@ -1,6 +1,6 @@
 namespace Habita.API.Services;
 
-/// <summary>Sends SMS verification codes (phone identity check for guests).</summary>
+// Envía códigos de verificación por SMS (chequeo de identidad por teléfono para invitados).
 public interface ISmsSender
 {
     Task SendVerificationCodeAsync(string phone, string code, CancellationToken ct = default);

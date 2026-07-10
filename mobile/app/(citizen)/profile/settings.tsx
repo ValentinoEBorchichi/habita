@@ -17,7 +17,7 @@ function formatRadius(m: number): string {
   return m < 1000 ? `${m} m` : `${(m / 1000).toFixed(m % 1000 === 0 ? 0 : 1)} km`;
 }
 
-/** Configuración (mockup G4 · F13): radio de avisos + tipos de fauna + privacidad. */
+// Configuración: radio de avisos + tipos de fauna + privacidad.
 export default function SettingsScreen() {
   const { colors, spacing } = useTheme();
   const profile = useProfile();
@@ -66,7 +66,7 @@ function SettingsForm({ initial }: { initial: UserMe }) {
 
   return (
     <ScrollView contentContainerStyle={{ padding: spacing.md, gap: spacing.lg }}>
-      {/* Notificaciones · radio de avisos (slider 100 m – 5 km) */}
+      {/* Notificaciones: radio de avisos (100 m – 5 km) */}
       <View style={{ gap: spacing.sm }}>
         <Typography variant="label" color="secondary">
           Notificaciones

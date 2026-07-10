@@ -1,12 +1,7 @@
 import { env } from './env';
 
-/**
- * Firebase client skeleton.
- *
- * Only the public web config lives here (used for Storage uploads and FCM
- * registration from the client). The Admin SDK / private key stays on the
- * backend. Initialization is wired up in a later phase.
- */
+// Solo la config pública de Firebase (para subir a Storage y registrar FCM desde el
+// cliente). El Admin SDK / clave privada quedan en el backend.
 export const firebaseConfig = {
   apiKey: env.firebase.apiKey,
   projectId: env.firebase.projectId,
@@ -14,5 +9,5 @@ export const firebaseConfig = {
 } as const;
 
 export function initFirebase(): void {
-  // Initialization (getApp/initializeApp) is implemented in a later phase.
+  // La inicialización se implementa en una fase posterior.
 }

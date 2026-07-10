@@ -42,22 +42,16 @@ export type CitizenMode = 'anon' | 'registered';
 export interface AlertDetailViewProps {
   id: string;
   variant: DetailVariant;
-  /** Citizen action set: anon = share only, registered = validate/follow/share. */
   mode?: CitizenMode;
 }
 
-/**
- * Shared alert detail (§4.2). One component, actions adapted by `variant`/`mode`.
- * Covers all §4.4 states: loading · loaded · unavailable · error · offline, and
- * the mockup variants E1 (anon) · E2 (registered) · E3 (ya validada) · I2 (op.).
- */
+// Detalle de alerta compartido: las acciones se adaptan según variant/mode.
 export function AlertDetailView({ id, variant, mode = 'registered' }: AlertDetailViewProps) {
   const { colors, spacing } = useTheme();
   const router = useRouter();
   const toast = useToast();
   const query = useAlert(id);
-  // Live updates: keeps this detail's cache in sync via SignalR and signals status changes
-  // (e.g. an authority changing the status) so the badge can play a brief highlight.
+  // Mantiene la caché del detalle sincronizada por SignalR y avisa los cambios de estado.
   const { statusPulseKey } = useAlertRealtime(id);
 
   const validate = useValidateAlert(id);
@@ -79,7 +73,7 @@ export function AlertDetailView({ id, variant, mode = 'registered' }: AlertDetai
     });
   };
 
-  // --- Loading: skeleton photo + text (§4.4) -------------------------------
+  // Cargando: skeleton de foto + texto.
   if (query.status === 'pending') {
     return (
       <Screen title={title}>
@@ -93,7 +87,7 @@ export function AlertDetailView({ id, variant, mode = 'registered' }: AlertDetai
     );
   }
 
-  // --- Error (no cache): banner + reintentar -------------------------------
+  // Error sin caché: banner + reintentar.
   if (query.status === 'error' && !alert) {
     return (
       <Screen title={title}>
@@ -110,7 +104,7 @@ export function AlertDetailView({ id, variant, mode = 'registered' }: AlertDetai
     );
   }
 
-  // --- E4 · unavailable: marked false (citizen) ----------------------------
+  // Ciudadano: alerta marcada como falsa, ya no disponible.
   if (variant === 'citizen' && alert.status === 'False') {
     return (
       <Screen title={title}>
@@ -195,7 +189,7 @@ export function AlertDetailView({ id, variant, mode = 'registered' }: AlertDetai
           </View>
         </Card>
 
-        {/* Reporter: level name (F14), not raw points */}
+        {/* Reportante: se muestra el nivel, no los puntos */}
         <View style={styles.repRow}>
           <View style={[styles.avatar, { backgroundColor: colors.surfaceVar }]}>
             <Typography variant="bodyMed">{alert.reporterDisplayName.charAt(0).toUpperCase()}</Typography>
@@ -213,7 +207,6 @@ export function AlertDetailView({ id, variant, mode = 'registered' }: AlertDetai
 
         {alert.description ? <Typography variant="body">{alert.description}</Typography> : null}
 
-        {/* --- Actions (pushed to the bottom) --- */}
         <View style={styles.actions}>
           {variant === 'citizen' ? (
             <CitizenActions
@@ -247,8 +240,7 @@ export function AlertDetailView({ id, variant, mode = 'registered' }: AlertDetai
             </View>
           )}
 
-          {/* Eliminar reporte: visible solo si el server dice que el caller puede (dueño/guest/autoridad
-              + Pending sin validaciones). Confirma con un Modal antes de ejecutar. */}
+          {/* Eliminar reporte: solo si el server lo permite. Confirma con un modal antes. */}
           {alert.canDelete ? (
             <View style={{ marginTop: spacing.sm }}>
               <Button
@@ -294,7 +286,6 @@ export function AlertDetailView({ id, variant, mode = 'registered' }: AlertDetai
   );
 }
 
-/** Citizen action block — E1 (anon) · E2 (registered) · E3 (ya validada). */
 function CitizenActions({
   mode,
   isMine,
@@ -326,12 +317,12 @@ function CitizenActions({
     <Button title="Compartir" variant="secondary" iconLeft="share" onPress={onShare} fullWidth />
   );
 
-  // E1 · anónimo: solo compartir.
+  // Anónimo: solo compartir.
   if (mode === 'anon') {
     return <View style={{ gap: spacing.sm }}>{shareButton}</View>;
   }
 
-  // E3 · ya validada: tarjeta de confirmación + compartir.
+  // Ya validada: tarjeta de confirmación + compartir.
   if (hasValidated) {
     return (
       <View style={{ gap: spacing.sm }}>
@@ -346,9 +337,8 @@ function CitizenActions({
     );
   }
 
-  // E2 · registrado: prompt + confirmar/falsa + seguir + compartir.
-  // Excepción: el propio reporter no puede validar su alerta (integridad de reputación);
-  // en su lugar ve un aviso. Seguir/compartir siguen disponibles.
+  // Registrado: validar + seguir + compartir. El reportante no puede validar su
+  // propia alerta, pero sí seguirla y compartirla.
   return (
     <View style={{ gap: spacing.sm }}>
       {isMine ? (
@@ -383,10 +373,7 @@ function CitizenActions({
   );
 }
 
-/**
- * StatusBadge that plays a brief scale/opacity pulse whenever `pulseKey` bumps (a live status
- * change arrived via SignalR). Subtle by design — no toast. The first render (pulseKey 0) is silent.
- */
+// Badge que hace un pulso breve cuando llega un cambio de estado por SignalR.
 function LiveStatusBadge({ statusKey, pulseKey }: { statusKey: AlertStatusKey; pulseKey: number }) {
   const [scale] = useState(() => new Animated.Value(1));
   const firstRender = useRef(true);
@@ -409,7 +396,7 @@ function LiveStatusBadge({ statusKey, pulseKey }: { statusKey: AlertStatusKey; p
   );
 }
 
-// Thin wrapper so every state shares the same header + safe area.
+// Envoltorio para que todos los estados compartan el mismo header y safe area.
 function Screen({ title, children }: { title: string; children: React.ReactNode }) {
   const { colors } = useTheme();
   return (
@@ -424,7 +411,6 @@ interface StatusChoice {
   status: AlertStatus;
   label: string;
   icon: 'inProgress' | 'resolved' | 'reject';
-  /** A mandatory note/motive is required before saving (F17). */
   noteRequired?: boolean;
   noteLabel?: string;
 }
@@ -469,7 +455,7 @@ function ChangeStatusSheet({
           />
         ))}
 
-        {/* Note: optional for "En camino", mandatory for "Resuelto" / "Falsa" (F17). */}
+        {/* Nota: opcional para "En camino", obligatoria para "Resuelto" / "Falsa". */}
         <Input
           type="textarea"
           label={choice?.noteLabel ?? 'Nota interna (opcional)'}

@@ -1,10 +1,8 @@
 namespace Habita.API.DTOs.Alerts;
 
-/// <summary>
-/// Full alert for the detail view. Mirrors the client's AlertDetailDto, which extends
-/// AlertListItemDto with reporter info + whether the caller already validated. The reporter
-/// is shown as "Vecino anónimo" with 0 reputation when the alert was created by a guest.
-/// </summary>
+// Alerta completa para la vista de detalle. Coincide con el AlertDetailDto del cliente, que
+// agrega los datos del reportante y si el usuario ya validó. Si la alerta la creó un invitado,
+// el reportante se muestra como "Vecino anónimo" con 0 de reputación.
 public record AlertDetailDto(
     Guid Id,
     int CategoryId,
@@ -28,6 +26,6 @@ public record AlertDetailDto(
     string ReporterDisplayName,
     int ReporterReputation,
     bool HasValidated,
-    // True when the caller may soft-delete this alert: they own it (Citizen reporter or the guest
-    // who created it) or they're an Authority, AND it's still Pending with no validations.
+    // True si el usuario puede eliminar esta alerta: es el dueño (reportante o el invitado que la
+    // creó) o es autoridad, Y además sigue Pending y sin validaciones.
     bool CanDelete);

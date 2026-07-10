@@ -1,14 +1,12 @@
 namespace Habita.API.Services;
 
-/// <summary>
-/// Geo helpers for the nearby-alerts filter. A bounding box prefilters in SQL (using the
-/// (Latitude, Longitude) index); the exact Haversine distance is then computed in memory.
-/// </summary>
+// Utilidades geográficas para el filtro de alertas cercanas. Un rectángulo prefiltra en SQL
+// (usando el índice (Latitude, Longitude)); la distancia Haversine exacta se calcula en memoria.
 public static class GeoDistance
 {
     private const double EarthRadiusMeters = 6_371_000;
 
-    /// <summary>Great-circle distance between two points, in meters.</summary>
+    // Distancia de círculo máximo entre dos puntos, en metros.
     public static double Meters(double lat1, double lng1, double lat2, double lng2)
     {
         var dLat = ToRad(lat2 - lat1);
@@ -20,10 +18,8 @@ public static class GeoDistance
         return EarthRadiusMeters * c;
     }
 
-    /// <summary>
-    /// Latitude/longitude deltas that bound a circle of <paramref name="radiusKm"/> around
-    /// the given latitude — used as a cheap SQL prefilter before the exact distance check.
-    /// </summary>
+    // Deltas de latitud/longitud que acotan un círculo de radiusKm alrededor de la latitud dada;
+    // se usan como prefiltro barato en SQL antes del cálculo exacto de distancia.
     public static (double dLat, double dLng) BoundingDeltas(double lat, double radiusKm)
     {
         var dLat = radiusKm / 111.0;

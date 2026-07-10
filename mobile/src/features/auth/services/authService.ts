@@ -17,26 +17,24 @@ export const authService = {
     return apiClient.post<AuthResponse>('/auth/register', input).then((r) => r.data);
   },
 
-  // --- Identity verification (agt.md §15) -----------------------------------
-
-  /** Guest flow: send a 6-digit SMS code (mocked in dev → backend logs it). */
+  // Invitado: envía un código SMS de 6 dígitos (en dev el backend lo registra en logs).
   requestGuestCode(phone: string): Promise<void> {
     return apiClient.post('/auth/guest/request-code', { phone }).then(() => undefined);
   },
 
-  /** Guest flow: verify the code → guest session (JWT carries the verified phone). */
+  // Invitado: verifica el código → sesión de invitado (el JWT lleva el teléfono verificado).
   verifyGuestCode(phone: string, code: string): Promise<AuthResponse> {
     return apiClient
       .post<AuthResponse>('/auth/guest/verify', { phone, code })
       .then((r) => r.data);
   },
 
-  /** Register flow: send a 6-digit email code (real SMTP). 409 if the email is taken. */
+  // Registro: envía un código de 6 dígitos por email. 409 si el email ya existe.
   requestRegisterCode(email: string): Promise<void> {
     return apiClient.post('/auth/register/request-code', { email }).then(() => undefined);
   },
 
-  /** Register flow: verify the code → creates the Citizen account, returns tokens. */
+  // Registro: verifica el código → crea la cuenta de ciudadano y devuelve los tokens.
   verifyRegister(input: SignUpInput, code: string): Promise<AuthResponse> {
     return apiClient
       .post<AuthResponse>('/auth/register/verify', { ...input, code })

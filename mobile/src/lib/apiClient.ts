@@ -18,8 +18,6 @@ export const apiClient: AxiosInstance = axios.create({
   headers: { 'Content-Type': 'application/json' },
 });
 
-// --- Token storage -----------------------------------------------------------
-
 export async function getAccessToken(): Promise<string | null> {
   return SecureStore.getItemAsync(ACCESS_TOKEN_KEY);
 }
@@ -38,7 +36,7 @@ export async function setRefreshToken(token: string | null): Promise<void> {
   else await SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY);
 }
 
-/** Persists the pair returned by any /auth endpoint. */
+// Guarda el par de tokens que devuelve cualquier endpoint de /auth.
 export async function storeTokens(auth: AuthResponse): Promise<void> {
   await setAccessToken(auth.accessToken);
   await setRefreshToken(auth.refreshToken);
@@ -49,16 +47,12 @@ export async function clearTokens(): Promise<void> {
   await setRefreshToken(null);
 }
 
-// --- Auth-failure hook -------------------------------------------------------
-
-// The AuthProvider registers a callback so it can fall back to a guest session
-// when the refresh token is no longer valid.
+// El AuthProvider registra un callback para cerrar la sesión cuando el refresh
+// token deja de ser válido.
 let onAuthFailure: (() => void) | null = null;
 export function setOnAuthFailure(handler: (() => void) | null): void {
   onAuthFailure = handler;
 }
-
-// --- Interceptors ------------------------------------------------------------
 
 apiClient.interceptors.request.use(async (config) => {
   const token = await getAccessToken();
@@ -66,7 +60,7 @@ apiClient.interceptors.request.use(async (config) => {
   return config;
 });
 
-// Single in-flight refresh shared by every queued request.
+// Un único refresh en curso, compartido por todas las peticiones encoladas.
 let refreshPromise: Promise<string | null> | null = null;
 
 async function refreshAccessToken(): Promise<string | null> {
@@ -74,7 +68,7 @@ async function refreshAccessToken(): Promise<string | null> {
   if (!refreshToken) return null;
 
   try {
-    // Bare axios call (no interceptors) so a 401 here doesn't recurse.
+    // Llamada axios pelada (sin interceptores) para que un 401 acá no recurra.
     const { data } = await axios.post<AuthResponse>(
       `${env.apiUrl}/api/auth/refresh`,
       { refreshToken },

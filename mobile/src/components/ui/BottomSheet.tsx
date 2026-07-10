@@ -13,25 +13,23 @@ import { useTheme } from '@/theme/ThemeProvider';
 
 import { Typography } from './Typography';
 
-// Reanimated shared values are mutated by design from gesture handlers and the
-// open/close effect; the React-Compiler immutability rule doesn't model them.
+// Los shared values de Reanimated se mutan a propósito desde los gestos y el efecto
+// de abrir/cerrar; la regla de inmutabilidad del React-Compiler no los contempla.
 /* eslint-disable react-hooks/immutability */
 
 export interface BottomSheetProps {
   visible: boolean;
   onClose: () => void;
   title?: string;
-  /** Fraction of screen height (0–0.9). Clamped to 90% max (Foundations §8). */
+  // Fracción del alto de pantalla (0–0.9); se limita a 90% como máximo.
   heightRatio?: number;
   children: React.ReactNode;
 }
 
 const CLOSE_THRESHOLD = 120;
 
-/**
- * Modal bottom sheet with a drag handle and swipe-to-dismiss (Foundations §8 ·
- * §9.2). Caps at 90% of the screen; tap on the scrim also closes.
- */
+// Bottom sheet modal con manija y arrastre para cerrar. Máximo 90% de la pantalla;
+// el toque en el fondo también cierra.
 export function BottomSheet({
   visible,
   onClose,

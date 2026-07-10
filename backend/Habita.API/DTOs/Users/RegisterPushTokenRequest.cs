@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Habita.API.DTOs.Users;
 
-/// <summary>Body for POST /api/users/push-token. Upserts the caller's FCM token.</summary>
+// Cuerpo de POST /api/users/push-token. Inserta o actualiza el token FCM del usuario.
 public record RegisterPushTokenRequest(
     [Required] string FcmToken,
     [Required, MaxLength(20)] string Platform);

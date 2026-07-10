@@ -7,14 +7,14 @@ public interface IAuthService
     Task<AuthResponse> CreateGuestAsync(CancellationToken ct = default);
     Task<AuthResponse> RegisterAsync(RegisterRequest request, CancellationToken ct = default);
 
-    // --- Identity verification (agt.md §15) -----------------------------------
-    /// <summary>Sends an SMS code to start a verified guest session.</summary>
+    // Verificación de identidad
+    // Envía un código SMS para iniciar una sesión de invitado verificada.
     Task RequestGuestCodeAsync(RequestPhoneCodeRequest request, CancellationToken ct = default);
-    /// <summary>Verifies the phone code and issues a guest token with the phone claim.</summary>
+    // Verifica el código del teléfono y emite un token de invitado con el claim del teléfono.
     Task<AuthResponse> VerifyGuestPhoneAsync(VerifyPhoneCodeRequest request, CancellationToken ct = default);
-    /// <summary>Sends an email code to start registration (pre-checks the email is free).</summary>
+    // Envía un código por email para iniciar el registro (verifica antes que el email esté libre).
     Task RequestRegisterCodeAsync(RequestEmailCodeRequest request, CancellationToken ct = default);
-    /// <summary>Verifies the email code and creates the Citizen account.</summary>
+    // Verifica el código del email y crea la cuenta de ciudadano.
     Task<AuthResponse> VerifyRegistrationAsync(VerifyRegistrationRequest request, CancellationToken ct = default);
     Task<AuthResponse> LoginAsync(LoginRequest request, CancellationToken ct = default);
     Task<AuthResponse> RefreshAsync(RefreshRequest request, CancellationToken ct = default);

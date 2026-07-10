@@ -1,12 +1,10 @@
 namespace Habita.API.Services;
 
-/// <summary>
-/// Neutralizes user-supplied free text before it is persisted (OWASP: stored XSS).
-/// Applies to plain-text fields (descriptions, addresses, names, notes): all HTML markup
-/// is stripped so a payload like <c>&lt;script&gt;…&lt;/script&gt;</c> never reaches the DB.
-/// </summary>
+// Neutraliza el texto libre del usuario antes de guardarlo (XSS almacenado). Aplica a los campos
+// de texto plano (descripciones, direcciones, nombres, notas): se quita todo el HTML para que un
+// payload como <script>…</script> nunca llegue a la base.
 public interface ITextSanitizer
 {
-    /// <summary>Strips HTML/markup and trims. Returns null for null input (patch semantics).</summary>
+    // Quita HTML/markup y recorta. Devuelve null si la entrada es null.
     string? Clean(string? input);
 }

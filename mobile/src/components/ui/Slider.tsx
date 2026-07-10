@@ -12,12 +12,9 @@ export interface SliderProps {
   onChange: (value: number) => void;
 }
 
-/**
- * Minimal continuous slider (Foundations §8 — used by the notification radius in
- * Configuración G4). Built on PanResponder to avoid a new dependency. The
- * responder is recreated per render so its callbacks always see the latest
- * width / props (no refs, no stale closures).
- */
+// Slider continuo mínimo (lo usa el radio de notificación en Configuración). Se apoya
+// en PanResponder para no agregar dependencias; se recrea en cada render para que sus
+// callbacks siempre vean el ancho y props actuales.
 export function Slider({ min, max, step = 1, value, onChange }: SliderProps) {
   const { colors, radius } = useTheme();
   const [width, setWidth] = useState(1);

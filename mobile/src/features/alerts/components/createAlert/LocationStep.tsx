@@ -15,10 +15,8 @@ export interface LocationStepProps {
   onToggleNotify: (value: boolean) => void;
 }
 
-/**
- * Paso 3 — Ubicación (GPS o dirección manual) + descripción + "notificar vecinos".
- * Nada es obligatorio; el GPS nunca bloquea (§3.8).
- */
+// Paso 3: ubicación (GPS o dirección manual) + descripción + "notificar vecinos".
+// Nada es obligatorio; el GPS nunca bloquea.
 export function LocationStep({
   coords,
   address,

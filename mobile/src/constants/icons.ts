@@ -50,13 +50,9 @@ import {
   type LucideIcon,
 } from 'lucide-react-native';
 
-/**
- * Central Lucide icon registry (agt.md §6 · Foundations §7.5).
- * Keyed by the Lucide kebab name so that FaunaCategory.IconKey strings coming
- * from the backend (`turtle`, `paw-print`, …) resolve directly.
- */
+// Registro de íconos Lucide, indexado por el nombre kebab que envía el backend.
 export const icons = {
-  // navegación / tabs (§7.5)
+  // navegación
   map: Map,
   alerts: TriangleAlert,
   profile: User,
@@ -90,40 +86,36 @@ export const icons = {
   close: X,
   info: Info,
   time: Clock,
-  // categorías de animales (FaunaCategory.IconKey seed — §7 / Camino A).
-  // Mascotas
+  // categorías de animales (mascotas)
   dog: Dog,
   cat: Cat,
   rabbit: Rabbit,
-  egg: Egg, // Gallina (⚠️ fallback: no hay gallina en Lucide)
+  egg: Egg, // Gallina
   bird: Bird,
-  // Granja / ruta
-  milk: Milk, // Vaca (⚠️ fallback: no hay vaca)
-  'piggy-bank': PiggyBank, // Chancho (⚠️ con forma de cerdo)
-  // Silvestres
-  fish: Fish, // Yacaré (⚠️ fallback: animal de agua)
+  // granja
+  milk: Milk, // Vaca
+  'piggy-bank': PiggyBank, // Chancho
+  // silvestres
+  fish: Fish, // Yacaré
   rat: Rat,
-  squirrel: Squirrel, // Mono carayá (⚠️ fallback)
-  worm: Worm, // Serpiente (⚠️ fallback)
-  mouse: Mouse, // Comadreja (⚠️ fallback)
-  feather: Feather, // Ave silvestre (◑)
+  squirrel: Squirrel, // Mono carayá
+  worm: Worm, // Serpiente
+  mouse: Mouse, // Comadreja
+  feather: Feather, // Ave silvestre
   turtle: Turtle,
   bug: Bug, // Insecto / Alacrán
-  // Genérico / fallback
+  // genérico
   'paw-print': PawPrint,
 } as const satisfies Record<string, LucideIcon>;
 
 export type IconKey = keyof typeof icons;
 
-/** Default glyph for any unmapped/unknown fauna category key. */
 export const FALLBACK_CATEGORY_ICON: IconKey = 'paw-print';
 
-/** Resolve a FaunaCategory.IconKey (from the API) to a Lucide component. */
 export function getCategoryIcon(iconKey: string | null | undefined): LucideIcon {
   return icons[resolveCategoryIconKey(iconKey)];
 }
 
-/** Narrow a raw FaunaCategory.IconKey string to a known IconKey (or fallback). */
 export function resolveCategoryIconKey(iconKey: string | null | undefined): IconKey {
   if (iconKey && iconKey in icons) return iconKey as IconKey;
   return FALLBACK_CATEGORY_ICON;

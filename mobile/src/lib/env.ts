@@ -1,7 +1,4 @@
-/**
- * Centralized access to public environment variables.
- * All client-exposed vars use the EXPO_PUBLIC_ prefix (see .env.example).
- */
+// Acceso centralizado a las variables de entorno públicas (prefijo EXPO_PUBLIC_).
 export const env = {
   apiUrl: process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:5000',
   signalrUrl:

@@ -7,7 +7,7 @@ public enum AlertStatus
     False,
     InProgress,
     Resolved,
-    // Soft-delete: the reporter (Citizen or the guest who created it) or an Authority cancelled an
-    // untouched Pending alert. Cancelled alerts are excluded from every read (map + all lists).
+    // Baja lógica: el reportante o una autoridad cancelaron una alerta Pending sin actividad.
+    // Las alertas canceladas se excluyen de todas las lecturas (mapa + todas las listas).
     Cancelled
 }

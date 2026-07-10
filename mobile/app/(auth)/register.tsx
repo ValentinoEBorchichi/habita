@@ -39,7 +39,7 @@ export default function RegisterScreen() {
     defaultValues: { displayName: '', zone: '' },
   });
 
-  // Live password rules (B3) — mirror the backend Identity policy (see schemas.ts):
+  // Reglas de contraseña en vivo, iguales a la política del backend:
   // 8+ caracteres · minúscula · mayúscula · número · carácter especial.
   const password = step1.watch('password') ?? '';
 
@@ -48,8 +48,8 @@ export default function RegisterScreen() {
     setStep(2);
   });
 
-  // Step 2 no longer creates the account: it sends the email code (verificación de identidad,
-  // agt.md §15) and advances to step 3. The account is created after the code is verified.
+  // El paso 2 no crea la cuenta: envía el código por email y avanza al paso 3.
+  // La cuenta se crea recién cuando se verifica el código.
   const onStep2 = step2.handleSubmit(async (values) => {
     if (!credentials) return;
     setServerError(null);
@@ -147,7 +147,7 @@ export default function RegisterScreen() {
                 destination={pending?.email ?? ''}
                 onVerify={async (code) => {
                   if (!pending) return;
-                  // On success the root navigator routes to (citizen) once the profile loads.
+                  // Al verificar, el navegador raíz lleva a (citizen) cuando carga el perfil.
                   await signUp(pending, code);
                 }}
                 onResend={() => authService.requestRegisterCode(pending?.email ?? '')}

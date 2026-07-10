@@ -27,12 +27,12 @@ function toneColor(tone: StatusMeta['tone'], colors: ColorTokens): string {
   }
 }
 
-/** Lifecycle state of an alert with a tinted fill + icon + text (Foundations §8). */
+// Estado del ciclo de vida de una alerta con fondo tenue + ícono + texto.
 export function StatusBadge({ status, size = 'md' }: StatusBadgeProps) {
   const { colors, radius } = useTheme();
   const meta = statusMeta[status];
-  // Defensive: an unknown/unmapped status (e.g. a new backend state the client doesn't know yet)
-  // must never crash a render. Render nothing rather than dereference an undefined meta.
+  // Defensivo: un estado desconocido (uno nuevo del backend que el cliente aún no conoce)
+  // no debe romper el render. Se muestra nada en vez de acceder a un meta indefinido.
   if (!meta) return null;
   const tone = toneColor(meta.tone, colors);
   const iconSize = size === 'sm' ? 12 : 14;
@@ -44,7 +44,7 @@ export function StatusBadge({ status, size = 'md' }: StatusBadgeProps) {
       style={[
         styles.badge,
         {
-          backgroundColor: tone + '1F', // ~12% tint over surface
+          backgroundColor: tone + '1F', // ~12% de tinte sobre la superficie
           borderColor: tone + '4D',
           borderRadius: radius.full,
           paddingVertical: size === 'sm' ? 2 : 4,

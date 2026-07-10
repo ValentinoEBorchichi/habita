@@ -2,11 +2,9 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Habita.API.DTOs;
 
-/// <summary>
-/// Body for POST /api/categories (Authority). <see cref="Slug"/> must be unique and kebab-case;
-/// it is the stable identifier and cannot be changed afterwards. <see cref="Name"/> is sanitized
-/// server-side (free text). New categories are created active.
-/// </summary>
+// Cuerpo de POST /api/categories (autoridad). Slug debe ser único y en kebab-case; es el
+// identificador estable y no se puede cambiar después. Name se limpia en el servidor.
+// Las categorías nuevas se crean activas.
 public record CreateCategoryRequest(
     [Required, MaxLength(80)] string Name,
     [Required, MaxLength(80), RegularExpression("^[a-z0-9-]+$",

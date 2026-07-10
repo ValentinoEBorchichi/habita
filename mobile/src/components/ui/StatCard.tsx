@@ -11,14 +11,14 @@ export interface StatCardProps {
   label: string;
   value: string | number;
   icon?: IconKey;
-  /** Optional delta caption, e.g. "+12% esta semana". */
+  // Texto opcional de variación, ej. "+12% esta semana".
   trend?: string;
   trendDirection?: 'up' | 'down' | 'flat';
-  /** Override the value color (e.g. severity red for "Urgentes"). */
+  // Color del valor (ej. rojo de severidad para "Urgentes").
   valueColor?: string;
 }
 
-/** Authority dashboard KPI tile (Foundations §8 · Statistic Card). */
+// Tarjeta de KPI del panel de autoridad.
 export function StatCard({ label, value, icon, trend, trendDirection = 'flat', valueColor }: StatCardProps) {
   const { colors } = useTheme();
 

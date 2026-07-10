@@ -16,7 +16,7 @@ export interface CategoryPriorityStepProps {
   categories: CategoryDto[];
   selectedId?: number;
   onSelect: (category: CategoryDto) => void;
-  /** True when the selected category is "Otro" → free-text enabled. */
+  // True cuando la categoría elegida es "Otro" → habilita el texto libre.
   isOther: boolean;
   otherText: string;
   onOtherText: (text: string) => void;
@@ -24,11 +24,8 @@ export interface CategoryPriorityStepProps {
   onPriority: (priority: Priority) => void;
 }
 
-/**
- * Paso 2 — Categoría (único obligatorio) + prioridad. Closed selector from
- * GET /api/categories grouped by DisplayOrder (reusa Camino A); "Otro" habilita
- * texto libre opcional → Description.
- */
+// Paso 2: categoría (único obligatorio) + prioridad. Selector agrupado por
+// DisplayOrder; "Otro" habilita un texto libre opcional.
 export function CategoryPriorityStep({
   categories,
   selectedId,

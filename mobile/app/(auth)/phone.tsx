@@ -14,11 +14,8 @@ import { authService } from '@/features/auth/services/authService';
 import { getApiErrorMessage } from '@/lib/apiError';
 import { useTheme } from '@/theme/ThemeProvider';
 
-/**
- * Reportar sin cuenta (A4) → verificación mínima de identidad por teléfono (agt.md §15).
- * Paso 1: pedir teléfono → SMS con código (mock en dev). Paso 2: VerificationCodeView →
- * al verificar, abre la sesión guest (JWT con el teléfono) y entra al mapa.
- */
+// Reportar sin cuenta → verificación por teléfono. Paso 1: pedir teléfono y enviar el
+// código por SMS. Paso 2: al verificar, abre la sesión de invitado y entra al mapa.
 export default function PhoneVerifyScreen() {
   const { colors, spacing } = useTheme();
   const router = useRouter();

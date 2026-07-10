@@ -5,12 +5,11 @@ import MapView, { Circle, PROVIDER_GOOGLE, type Region } from 'react-native-maps
 import type { HeatmapPointDto } from '@/types/api';
 import { useTheme } from '@/theme/ThemeProvider';
 
-// react-native-maps uses Google Maps on Android (needs the app.json key); Apple Maps on iOS.
-// We render weighted Circle overlays (not the provider-specific <Heatmap>) so intensity works
-// on BOTH providers — see agt.md §15 (Fase 9) and §17.4.
+// Android usa Google Maps (necesita la key de app.json), iOS usa Apple Maps.
+// Se dibujan círculos con peso en lugar del <Heatmap> del proveedor, así funciona en ambos.
 const provider = Platform.OS === 'android' ? PROVIDER_GOOGLE : undefined;
 
-// Resistencia, Chaco — fallback center when there are no points (matches the app's GPS fallback).
+// Resistencia, Chaco: centro por defecto cuando no hay puntos.
 const RESISTENCIA: Region = {
   latitude: -27.45,
   longitude: -58.98,
@@ -22,7 +21,7 @@ export interface StatsHeatmapProps {
   points: HeatmapPointDto[];
 }
 
-/** Geographic heat: one translucent circle per point, radius/opacity scaled by its weight. */
+// Mapa de calor: un círculo translúcido por punto, con radio/opacidad según su peso.
 export function StatsHeatmap({ points }: StatsHeatmapProps) {
   const { colors, radius } = useTheme();
 
@@ -42,8 +41,8 @@ export function StatsHeatmap({ points }: StatsHeatmapProps) {
         pointerEvents="none"
       >
         {points.map((p, i) => {
-          const intensity = p.weight / maxWeight; // 0..1
-          // Layered glow: a wide faint circle + a tighter, stronger core.
+          const intensity = p.weight / maxWeight;
+          // Dos capas: un círculo amplio y tenue + un núcleo más chico e intenso.
           return (
             <View key={`${p.latitude}_${p.longitude}_${i}`}>
               <Circle
@@ -68,7 +67,7 @@ export function StatsHeatmap({ points }: StatsHeatmapProps) {
   );
 }
 
-/** Bounding box of the points (with padding) → an initial region; falls back to Resistencia. */
+// Calcula la región inicial a partir de los puntos; si no hay, cae en Resistencia.
 function regionFor(points: HeatmapPointDto[]): Region {
   if (points.length === 0) return RESISTENCIA;
 

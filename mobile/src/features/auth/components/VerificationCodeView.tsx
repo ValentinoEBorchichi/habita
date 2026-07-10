@@ -9,22 +9,20 @@ import { getApiErrorMessage } from '@/lib/apiError';
 import { useTheme } from '@/theme/ThemeProvider';
 
 export interface VerificationCodeViewProps {
-  /** Drives the copy: "a tu teléfono" vs "a tu email". */
+  // Define el texto: "a tu teléfono" vs "a tu email".
   channel: 'phone' | 'email';
-  /** Destination shown to the user, e.g. "+54 9 362…" or "ana@mail.com". */
+  // Destino que se muestra al usuario, ej. "+54 9 362…" o "ana@mail.com".
   destination: string;
-  /** Validate the 6-digit code. Resolve = success (caller navigates); reject = error is shown. */
+  // Valida el código de 6 dígitos. Éxito = navega el que llama; error = se muestra.
   onVerify: (code: string) => Promise<void>;
-  /** Re-request a code; called by "Reenviar" once the cooldown elapses. */
+  // Vuelve a pedir un código; lo llama "Reenviar" al terminar el cooldown.
   onResend: () => Promise<void>;
-  /** Seconds the resend stays disabled after each send. Default 60. */
+  // Segundos que el reenvío queda deshabilitado tras cada envío.
   resendCooldownSec?: number;
 }
 
-/**
- * Shared 6-digit verification screen reused by the phone (guest) and email (register) flows
- * (agt.md §15). Pure UI: the parent owns the request/verify side effects via the callbacks.
- */
+// Pantalla de verificación de 6 dígitos, compartida por los flujos de teléfono y email.
+// Solo UI: el padre maneja las llamadas mediante los callbacks.
 export function VerificationCodeView({
   channel,
   destination,
@@ -42,7 +40,7 @@ export function VerificationCodeView({
   const target = channel === 'phone' ? 'teléfono' : 'email';
   const canVerify = /^[0-9]{6}$/.test(code) && !verifying;
 
-  // A code was just sent right before this view appears → arm the resend cooldown.
+  // Se acaba de enviar un código antes de mostrar esta vista: arma el cooldown de reenvío.
   useEffect(() => {
     cooldown.start();
     // eslint-disable-next-line react-hooks/exhaustive-deps

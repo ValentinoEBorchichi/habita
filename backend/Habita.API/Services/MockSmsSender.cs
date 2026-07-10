@@ -1,11 +1,7 @@
 namespace Habita.API.Services;
 
-/// <summary>
-/// Development SMS sender: logs the code instead of sending a real SMS, mirroring
-/// <see cref="MockEmailSender"/>.
-/// TODO(Twilio): replace with a real provider (Twilio) in a future phase — swap this DI
-/// registration for a TwilioSmsSender; the verification flow stays unchanged.
-/// </summary>
+// Emisor de SMS de desarrollo: registra el código en logs en vez de enviar un SMS real, igual que
+// MockEmailSender. Más adelante se puede reemplazar por un proveedor real sin cambiar el flujo.
 public class MockSmsSender : ISmsSender
 {
     private readonly ILogger<MockSmsSender> _logger;

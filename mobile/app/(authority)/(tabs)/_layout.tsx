@@ -2,7 +2,7 @@ import { Tabs } from 'expo-router';
 
 import { makeTabBar } from '@/components/screens/RouterTabBar';
 
-// Authority NavBar (4 tabs) — icons per Foundations §7.5.
+// NavBar de autoridad (4 pestañas).
 const tabBar = makeTabBar({
   index: { label: 'Panel', icon: 'dashboard' },
   alerts: { label: 'Alertas', icon: 'alerts' },

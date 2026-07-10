@@ -17,7 +17,7 @@ export default function CitizenProfileScreen() {
   const { isAnonymous, signOut } = useAuth();
   const profile = useProfile();
 
-  // Anonymous: no profile tab content — invite to register (sitemap: Perfil [registrado]).
+  // Anónimo: sin contenido de perfil; se invita a registrarse.
   if (isAnonymous) {
     return (
       <SafeAreaView style={[styles.safe, { backgroundColor: colors.bg }]} edges={['top']}>
@@ -60,7 +60,7 @@ export default function CitizenProfileScreen() {
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.bg }]} edges={['top']}>
       <ScrollView contentContainerStyle={{ padding: spacing.md, gap: spacing.md }}>
-        {/* Header: avatar + name + zone */}
+        {/* Encabezado: avatar + nombre + zona */}
         <View style={styles.header}>
           <View style={[styles.avatar, { backgroundColor: colors.primary100 }]}>
             <Typography variant="h1" colorValue={colors.primary500}>
@@ -76,10 +76,10 @@ export default function CitizenProfileScreen() {
           <Button variant="icon" icon="edit" onPress={() => router.push('/profile/edit')} accessibilityLabel="Editar perfil" />
         </View>
 
-        {/* Reputation (F14): level badge + progress to next tier */}
+        {/* Reputación: nivel + progreso al siguiente */}
         <ReputationCard points={user.reputationPoints} />
 
-        {/* Settings list (mockup G1: Mis reportes + Configuración) */}
+        {/* Lista de accesos: Mis reportes + Configuración */}
         <View style={{ gap: 2 }}>
           <SettingRow icon="time" label="Mis reportes" onPress={() => router.push('/profile/history')} />
           <SettingRow icon="settings" label="Configuración" onPress={() => router.push('/profile/settings')} />

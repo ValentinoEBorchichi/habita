@@ -41,7 +41,7 @@ public class UserService : IUserService
         var user = await _users.FindByIdAsync(userId)
             ?? throw AppException.NotFound("El usuario no existe.");
 
-        // Free-text fields are sanitized (stored XSS); AvatarUrl is a URL from our own upload flow.
+        // Los campos de texto libre se limpian (XSS almacenado); AvatarUrl es una URL de nuestro flujo de subida.
         if (request.DisplayName is not null) user.DisplayName = _sanitizer.Clean(request.DisplayName) ?? string.Empty;
         if (request.Zone is not null) user.Zone = _sanitizer.Clean(request.Zone);
         if (request.AvatarUrl is not null) user.AvatarUrl = request.AvatarUrl;

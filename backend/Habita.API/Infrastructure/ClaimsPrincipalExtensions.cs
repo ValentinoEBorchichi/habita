@@ -5,11 +5,11 @@ namespace Habita.API.Infrastructure;
 
 public static class ClaimsPrincipalExtensions
 {
-    /// <summary>The token subject (user id, or the synthetic guest id for anonymous tokens).</summary>
+    // El sujeto del token (id de usuario, o el id sintético de invitado en tokens anónimos).
     public static string GetUserId(this ClaimsPrincipal user)
         => user.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
 
-    /// <summary>The role from the token, defaulting to Anonymous.</summary>
+    // El rol del token, con Anonymous por defecto.
     public static string GetRole(this ClaimsPrincipal user)
         => user.FindFirstValue(ClaimTypes.Role) ?? nameof(UserRole.Anonymous);
 

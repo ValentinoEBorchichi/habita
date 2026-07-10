@@ -5,20 +5,18 @@ using Microsoft.AspNetCore.SignalR;
 
 namespace Habita.API.Services;
 
-/// <summary>
-/// Emits the alert real-time events (agt.md §12) to the right SignalR groups. Keeps the hub
-/// plumbing out of <see cref="AlertService"/> so the domain logic stays free of SignalR types and
-/// stays testable (the tests inject a no-op).
-/// </summary>
+// Emite los eventos de tiempo real de las alertas a los grupos de SignalR correctos. Deja la
+// parte del hub fuera de AlertService para que la lógica de dominio no dependa de SignalR y sea
+// testeable (los tests inyectan una implementación vacía).
 public interface IAlertRealtimeNotifier
 {
-    /// <summary>A new High-priority alert appeared in its area → push it to the map.</summary>
+    // Apareció una alerta nueva de prioridad alta en su zona → se empuja al mapa.
     Task NewAlertNearbyAsync(Alert alert, AlertListItemDto listItem, CancellationToken ct = default);
 
-    /// <summary>Confirmations/rejects changed → update the detail viewers.</summary>
+    // Cambiaron las confirmaciones/rechazos → se actualiza a quienes ven el detalle.
     Task ConfirmationsUpdatedAsync(Alert alert, CancellationToken ct = default);
 
-    /// <summary>The alert's status changed → update the detail viewers and the map.</summary>
+    // Cambió el estado de la alerta → se actualiza el detalle y el mapa.
     Task StatusChangedAsync(Alert alert, CancellationToken ct = default);
 }
 
@@ -39,8 +37,8 @@ public sealed class AlertRealtimeNotifier : IAlertRealtimeNotifier
     public async Task StatusChangedAsync(Alert alert, CancellationToken ct = default)
     {
         var payload = ToStatus(alert);
-        // Detail viewers (per-alert group) and the map (proximity group): a status change can both
-        // flip the badge in the detail and add/remove a marker (Verified/False/Resolved/Cancelled).
+        // Se avisa al grupo del detalle y al de la zona: un cambio de estado puede cambiar el badge
+        // en el detalle y agregar/quitar un marcador en el mapa.
         await _hub.Clients.Group(AlertGroups.Alert(alert.Id)).SendAsync("AlertStatusChanged", payload, ct);
         await _hub.Clients.Group(AlertGroups.Area(alert.Latitude, alert.Longitude))
             .SendAsync("AlertStatusChanged", payload, ct);

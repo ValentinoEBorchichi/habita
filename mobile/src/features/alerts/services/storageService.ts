@@ -3,14 +3,14 @@ import * as FileSystem from 'expo-file-system/legacy';
 import { apiClient } from '@/lib/apiClient';
 import type { UploadTokenRequest, UploadTokenResponse } from '@/types/api';
 
-/** A photo picked from the camera/gallery (expo-image-picker asset, trimmed). */
+// Foto tomada de la cámara/galería.
 export interface LocalPhoto {
   uri: string;
   mimeType?: string;
   fileName?: string;
 }
 
-/** Derive a file extension from the asset (fileName → mimeType → .jpg). */
+// Deduce la extensión del archivo (nombre → mimeType → jpg).
 function extensionFor(photo: LocalPhoto): string | undefined {
   const fromName = photo.fileName?.split('.').pop();
   if (fromName && fromName.length <= 5) return fromName.toLowerCase();
@@ -25,11 +25,9 @@ export const storageService = {
     return data;
   },
 
-  /**
-   * Uploads a photo straight to Firebase Storage and returns the public URL to
-   * store as Alert.photoUrl. The backend mints a short-lived signed URL; we PUT
-   * the binary to it directly (the private key never reaches the client).
-   */
+  // Sube la foto directo a Firebase Storage y devuelve la URL pública para guardar
+  // en Alert.photoUrl. El backend genera una URL firmada temporal; el cliente hace
+  // el PUT del binario (la clave privada nunca llega al cliente).
   async uploadPhoto(photo: LocalPhoto): Promise<string> {
     const contentType = photo.mimeType ?? 'application/octet-stream';
     const token = await storageService.requestUploadToken({
@@ -37,10 +35,9 @@ export const storageService = {
       fileExtension: extensionFor(photo),
     });
 
-    // PUT the binary straight to the signed URL with expo-file-system (NOT
-    // fetch(uri).blob()): on Android the blob path frequently uploads an empty body
-    // — HTTP 200 but a 0-byte object — so the photo "subió" yet renders blank. This
-    // streams the real file bytes natively.
+    // Se hace el PUT con expo-file-system (no fetch(uri).blob()): en Android el
+    // camino del blob suele subir un cuerpo vacío (200 pero 0 bytes) y la foto sale
+    // en blanco. Esto envía los bytes reales del archivo de forma nativa.
     const result = await FileSystem.uploadAsync(token.uploadUrl, photo.uri, {
       httpMethod: 'PUT',
       uploadType: FileSystem.FileSystemUploadType.BINARY_CONTENT,

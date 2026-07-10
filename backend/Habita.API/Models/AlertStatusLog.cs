@@ -9,8 +9,8 @@ public class AlertStatusLog
     public Guid AlertId { get; set; }
     public Alert Alert { get; set; } = null!;
 
-    // Null for the initial "creada" entry (a system/creation event, not an authority action;
-    // reporters may be guests with no Users row). Set to the acting authority on status changes.
+    // Null en el registro inicial de "creada" (evento del sistema, no acción de una autoridad;
+    // el reportante puede ser invitado sin fila en Users). En los cambios de estado lleva la autoridad.
     public string? AuthorityId { get; set; }
     public User? Authority { get; set; }
 

@@ -1,8 +1,5 @@
-/**
- * Reputation levels (F14 · wireframe §3.4). Points are earned via
- * ReputationService events (+10/+15/+5/−5/−3); the level is the visible tier
- * shown in the profile and on the alert reporter.
- */
+// Niveles de reputación. Los puntos se ganan con eventos del ReputationService;
+// el nivel es el rango visible que se muestra en el perfil y en el reportante.
 
 export type ReputationLevelKey = 'nuevo' | 'vecino_activo' | 'confiable' | 'referente';
 
@@ -10,7 +7,7 @@ export interface ReputationLevel {
   key: ReputationLevelKey;
   name: string;
   min: number;
-  /** Inclusive upper bound; Infinity for the top tier. */
+  // Límite superior inclusivo; Infinity para el nivel máximo.
   max: number;
   description: string;
 }
@@ -25,13 +22,13 @@ export const REPUTATION_LEVELS: ReputationLevel[] = [
 export interface ReputationStatus {
   points: number;
   level: ReputationLevel;
-  /** Next tier, or null when already at the top (Referente). */
+  // Siguiente nivel, o null si ya está en el máximo.
   next: ReputationLevel | null;
-  /** 0–1 progress from the current tier's floor to the next tier's floor. */
+  // Progreso 0–1 desde el piso del nivel actual hasta el del siguiente.
   progress: number;
 }
 
-/** Resolve the reputation tier + progress toward the next tier for `points`. */
+// Resuelve el nivel de reputación y el progreso hacia el siguiente para `points`.
 export function getReputation(points: number): ReputationStatus {
   const safe = Number.isFinite(points) ? Math.max(0, points) : 0;
   const index = REPUTATION_LEVELS.findIndex((l) => safe >= l.min && safe <= l.max);
@@ -45,7 +42,7 @@ export function getReputation(points: number): ReputationStatus {
   return { points: safe, level, next, progress };
 }
 
-/** Short tier name for inline use (e.g. "Reputación: Confiable"). */
+// Nombre corto del nivel para usar en línea (ej. "Reputación: Confiable").
 export function reputationLevelName(points: number): string {
   return getReputation(points).level.name;
 }

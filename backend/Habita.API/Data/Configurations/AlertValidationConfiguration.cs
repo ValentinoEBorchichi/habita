@@ -13,7 +13,7 @@ public class AlertValidationConfiguration : IEntityTypeConfiguration<AlertValida
 
         builder.Property(v => v.Vote).HasConversion<string>().HasMaxLength(16);
 
-        // One vote per user per alert.
+        // Un voto por usuario por alerta.
         builder.HasIndex(v => new { v.AlertId, v.UserId }).IsUnique();
 
         builder.HasOne(v => v.Alert)

@@ -6,10 +6,10 @@ using QuestPDF.Infrastructure;
 
 namespace Habita.API.Services;
 
-/// <summary>A single alert row in the PDF table (period sample).</summary>
+// Una fila de alerta en la tabla del PDF (muestra del período).
 public record StatsReportRow(DateTime CreatedAt, string CategoryName, Priority Priority, AlertStatus Status, string Address);
 
-/// <summary>Everything the PDF needs, gathered by <see cref="StatsService"/> (keeps the document pure).</summary>
+// Todo lo que necesita el PDF, recolectado por StatsService (mantiene el documento puro).
 public record StatsReportData(
     StatsPeriod Period,
     DateTime GeneratedAtUtc,
@@ -17,13 +17,11 @@ public record StatsReportData(
     IReadOnlyList<CategoryCountDto> ByCategory,
     IReadOnlyList<StatsReportRow> Alerts);
 
-/// <summary>
-/// QuestPDF stats report (Community license, set at startup): branded header, period, numeric
-/// summary, status breakdown, alert table and per-category counts. A presentable deliverable.
-/// </summary>
+// Reporte de estadísticas en PDF con QuestPDF: encabezado de marca, período, resumen numérico,
+// desglose por estado, tabla de alertas y conteos por categoría.
 public static class StatsReportDocument
 {
-    // Design System brand tokens (agt.md §6).
+    // Colores de marca del sistema de diseño.
     private const string Brand = "#1A6B47";
     private const string BrandLight = "#E8F3EE";
     private const string Ink = "#1A2420";
@@ -79,7 +77,7 @@ public static class StatsReportDocument
         {
             col.Spacing(20);
 
-            // Numeric summary cards.
+            // Tarjetas de resumen numérico.
             var s = data.Summary;
             col.Item().Row(row =>
             {
@@ -90,15 +88,15 @@ public static class StatsReportDocument
                 SummaryCard(row.RelativeItem(), "Nuevas", s.NewInPeriod, Med);
             });
 
-            // Status breakdown (full snapshot).
+            // Desglose por estado (foto completa).
             col.Item().Element(c => SectionTitle(c, "Estado actual de las alertas"));
             col.Item().Element(c => StatusTable(c, s.ByStatus));
 
-            // Alerts table (period sample).
+            // Tabla de alertas (muestra del período).
             col.Item().Element(c => SectionTitle(c, $"Alertas del período ({data.Alerts.Count})"));
             col.Item().Element(c => AlertsTable(c, data.Alerts));
 
-            // By category.
+            // Por categoría.
             col.Item().Element(c => SectionTitle(c, "Alertas por categoría"));
             col.Item().Element(c => CategoryTable(c, data.ByCategory));
         });
@@ -144,11 +142,11 @@ public static class StatsReportDocument
         {
             table.ColumnsDefinition(c =>
             {
-                c.ConstantColumn(80);  // date
-                c.RelativeColumn(2);   // category
-                c.ConstantColumn(70);  // priority
-                c.ConstantColumn(80);  // status
-                c.RelativeColumn(3);   // address
+                c.ConstantColumn(80);  // fecha
+                c.RelativeColumn(2);   // categoría
+                c.ConstantColumn(70);  // prioridad
+                c.ConstantColumn(80);  // estado
+                c.RelativeColumn(3);   // dirección
             });
 
             table.Header(h =>

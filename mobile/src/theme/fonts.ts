@@ -1,7 +1,4 @@
-/**
- * Plus Jakarta Sans loading (task §6.3). Loaded via expo-font through the
- * @expo-google-fonts package (all weights: 400/500/600/700/800).
- */
+// Carga de Plus Jakarta Sans (todos los pesos: 400/500/600/700/800) vía expo-font.
 import {
   PlusJakartaSans_400Regular,
   PlusJakartaSans_500Medium,
@@ -13,7 +10,7 @@ import {
 
 import type { FontWeightKey } from './tokens';
 
-/** Maps a semantic weight to its loaded font-family name. */
+// Mapea un peso semántico al nombre de la font-family cargada.
 export const fontFamily: Record<FontWeightKey, string> = {
   regular: 'PlusJakartaSans_400Regular',
   medium: 'PlusJakartaSans_500Medium',
@@ -22,7 +19,7 @@ export const fontFamily: Record<FontWeightKey, string> = {
   extrabold: 'PlusJakartaSans_800ExtraBold',
 };
 
-/** Loads every weight; returns `[loaded, error]`. Use to gate the splash. */
+// Carga todos los pesos; devuelve [loaded, error]. Sirve para retener el splash.
 export function useAppFonts() {
   return useFonts({
     PlusJakartaSans_400Regular,

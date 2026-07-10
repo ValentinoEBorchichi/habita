@@ -11,10 +11,7 @@ interface ControlledTextFieldProps<T extends FieldValues>
   type?: InputType;
 }
 
-/**
- * Design-system Input wired to react-hook-form with inline zod error display.
- * Kept as the form-bound wrapper around <Input/>.
- */
+// Input del sistema de diseño conectado a react-hook-form, con error de zod en línea.
 export function ControlledTextField<T extends FieldValues>({
   control,
   name,

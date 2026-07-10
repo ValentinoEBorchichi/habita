@@ -4,12 +4,10 @@ using Microsoft.Extensions.Configuration;
 
 namespace Habita.Tests;
 
-/// <summary>
-/// Boots the API for integration tests. Supplies dummy Firebase config (and a throwaway
-/// credential file) so the startup fail-fast in Program.cs is satisfied without needing the
-/// real firebase-admin.json. The UrlSigner is built lazily, so the dummy file is never read
-/// unless a test actually requests an upload token.
-/// </summary>
+// Levanta la API para los tests de integración. Provee una config de Firebase de mentira (y un
+// archivo de credencial descartable) para satisfacer la validación de arranque de Program.cs sin
+// necesitar el firebase-admin.json real. El UrlSigner se construye de forma perezosa, así que el
+// archivo falso nunca se lee salvo que un test pida un token de subida.
 public class TestAppFactory : WebApplicationFactory<Program>
 {
     private readonly string _dummyCredentialPath =

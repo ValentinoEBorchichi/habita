@@ -6,20 +6,19 @@ public class Alert
 {
     public Guid Id { get; set; }
 
-    // Nullable: anonymous (guest) reporters have no AspNetUsers row, so their
-    // alerts are stored with a null reporter (Fase 5). Registered reporters always set it.
+    // Nullable: los reportantes invitados no tienen fila en AspNetUsers, así que sus alertas se
+    // guardan con reporter null. Los reportantes registrados siempre lo tienen.
     public string? ReporterId { get; set; }
     public User? Reporter { get; set; }
 
-    // The guest JWT subject (synthetic id) when the creator is anonymous; null for registered
-    // reporters. Not an FK (guests have no AspNetUsers row). Lets a guest delete their own alert
-    // within their session by matching the current token (agt.md §15 · Fase 6.x).
+    // El sujeto del JWT invitado (id sintético) cuando el creador es anónimo; null si es registrado.
+    // No es FK. Permite que un invitado borre su propia alerta durante la sesión comparando el token.
     public string? AnonymousReporterId { get; set; }
 
     public int CategoryId { get; set; }
     public FaunaCategory Category { get; set; } = null!;
 
-    // Optional: organism the alert is routed to (derivation, used later).
+    // Opcional: organismo al que se deriva la alerta (se usa más adelante).
     public int? OrganizationId { get; set; }
     public Organization? Organization { get; set; }
 

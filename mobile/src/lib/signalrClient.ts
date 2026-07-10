@@ -11,17 +11,15 @@ import { env } from './env';
 
 const ACCESS_TOKEN_KEY = 'habita.accessToken';
 
-/** Server→client event names (agt.md §12). Keep in sync with AlertRealtimeNotifier. */
+// Nombres de eventos servidor→cliente. Debe coincidir con AlertRealtimeNotifier.
 export const AlertHubEvents = {
   newAlertNearby: 'NewAlertNearby',
   confirmationsUpdated: 'AlertConfirmationsUpdated',
   statusChanged: 'AlertStatusChanged',
 } as const;
 
-/**
- * Indefinite reconnect with capped exponential backoff. The built-in policy gives up after ~30s;
- * a mobile app that backgrounds/loses signal for minutes needs to keep trying.
- */
+// Reconexión indefinida con backoff exponencial acotado; la política por defecto
+// se rinde a los ~30s y una app móvil puede perder señal por minutos.
 const backoffPolicy: IRetryPolicy = {
   nextRetryDelayInMilliseconds: (ctx) => {
     const steps = [0, 2000, 5000, 10000, 30000];
@@ -44,16 +42,14 @@ function build(): HubConnection {
     .build();
 }
 
-/** The shared AlertsHub connection (built lazily, not started here). */
+// Conexión compartida al AlertsHub (se construye perezosamente, no se inicia acá).
 export function getSignalrConnection(): HubConnection {
   if (!connection) connection = build();
   return connection;
 }
 
-/**
- * Ref-counted start: the connection comes up on the first subscriber and is reused by the rest.
- * Concurrent callers share one in-flight start. Returns the live connection.
- */
+// Inicio con conteo de referencias: la conexión se levanta con el primer suscriptor
+// y el resto la reutiliza. Los llamados concurrentes comparten un mismo inicio.
 export async function ensureStarted(): Promise<HubConnection> {
   refCount += 1;
   const conn = getSignalrConnection();
@@ -75,29 +71,23 @@ export async function ensureStarted(): Promise<HubConnection> {
   }
 }
 
-/**
- * Release a subscriber. When the last one leaves, stop the connection so a backgrounded app
- * isn't holding a socket open. Safe to call after a failed start.
- */
+// Libera un suscriptor. Cuando se va el último, detiene la conexión para no dejar
+// un socket abierto en segundo plano.
 export async function release(): Promise<void> {
   refCount = Math.max(0, refCount - 1);
   if (refCount === 0 && connection) {
     const conn = connection;
     connection = null;
     await conn.stop().catch(() => {
-      // Already stopping/stopped — nothing to do.
+      // ya se estaba deteniendo; nada que hacer.
     });
   }
 }
 
-/**
- * Register a callback for when SignalR transparently reconnects. Server-side group memberships are
- * per-connection and a reconnect issues a NEW connection id, so subscribers must re-join their
- * groups here. Returns an unsubscribe.
- */
+// Registra un callback para cuando SignalR reconecta. Los grupos son por conexión y
+// la reconexión genera un id nuevo, así que hay que volver a unirse a los grupos.
 export function onReconnected(cb: () => void): () => void {
-  // signalr has no off() for onreconnected handlers, so we guard with a disposed flag the
-  // returned unsubscribe flips. The handler stays registered but becomes a no-op.
+  // signalr no tiene off() para onreconnected: se usa una bandera que anula el handler.
   let disposed = false;
   getSignalrConnection().onreconnected(() => {
     if (!disposed) cb();

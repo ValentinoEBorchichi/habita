@@ -6,7 +6,7 @@ import { categoriesAdminService } from '../services/categoriesAdminService';
 
 const adminKey = ['categories', 'all'] as const;
 
-/** Invalidate both the admin list and the public active list (used by the create-alert selector). */
+// Invalida tanto la lista de admin como la lista pública de activas.
 function useInvalidateCategories() {
   const qc = useQueryClient();
   return () => {
@@ -15,7 +15,7 @@ function useInvalidateCategories() {
   };
 }
 
-/** All categories incl. inactive (Authority management panel). */
+// Todas las categorías, incluidas las inactivas (panel de autoridad).
 export function useAllCategories() {
   return useQuery({
     queryKey: adminKey,

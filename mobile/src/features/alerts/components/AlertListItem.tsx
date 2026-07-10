@@ -9,7 +9,7 @@ export interface AlertListItemProps {
   onPress?: () => void;
 }
 
-/** Maps an Alert DTO onto the design-system AlertCard (Fase 3). */
+// Adapta un DTO de alerta a la AlertCard del sistema de diseño.
 export function AlertListItem({ alert, mode, onPress }: AlertListItemProps) {
   return (
     <AlertCard

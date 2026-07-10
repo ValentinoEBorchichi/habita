@@ -3,11 +3,8 @@ using Habita.API.Models.Enums;
 
 namespace Habita.API.DTOs.Alerts;
 
-/// <summary>
-/// Body for PUT /api/alerts/{id}/status (Authority only). <see cref="InternalNote"/> is
-/// mandatory when resolving (internal note) or marking false (reason); both persist to
-/// <see cref="Models.AlertStatusLog.InternalNote"/>.
-/// </summary>
+// Cuerpo de PUT /api/alerts/{id}/status (solo autoridad). InternalNote es obligatorio al
+// resolver (nota interna) o marcar como falsa (motivo); ambos se guardan en AlertStatusLog.
 public record ChangeStatusRequest(
     [Required] AlertStatus Status,
     [MaxLength(1000)] string? InternalNote) : IValidatableObject

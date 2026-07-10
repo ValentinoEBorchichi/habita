@@ -5,11 +5,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Habita.API.Data;
 
-/// <summary>
-/// Development seeding for data that cannot live in migration HasData:
-/// Identity roles, hashed users, and FK-bound alerts.
-/// Lookup tables (FaunaCategories, Organizations) are seeded via migrations.
-/// </summary>
+// Seed de desarrollo para datos que no pueden ir en el HasData de las migraciones:
+// roles de Identity, usuarios con contraseña y alertas con FK. Las tablas de lookup
+// (FaunaCategories, Organizations) se cargan por migraciones.
 public static class DbSeeder
 {
     public static async Task SeedAsync(IServiceProvider services)
@@ -21,9 +19,9 @@ public static class DbSeeder
 
         await db.Database.MigrateAsync();
 
-        // FaunaCategories were seeded via HasData with explicit ids (1–23). On Postgres the
-        // identity sequence can still sit at 1, so the first Authority-created category would
-        // collide on the PK. Advance the sequence past MAX(Id). (SQLite/tests don't need this.)
+        // FaunaCategories se cargó con ids explícitos (1–23). En Postgres la secuencia puede
+        // seguir en 1 y la primera categoría creada por una autoridad chocaría en la PK. Se
+        // avanza la secuencia más allá del MAX(Id). (SQLite/tests no lo necesitan.)
         if (db.Database.ProviderName?.Contains("Npgsql") == true)
         {
             await db.Database.ExecuteSqlRawAsync(
@@ -83,12 +81,9 @@ public static class DbSeeder
         await TopUpAlertsAsync(db, citizen, targetTotal: 60);
     }
 
-    /// <summary>
-    /// Ensures there are at least <paramref name="targetTotal"/> alerts so the paged listing (§3.5)
-    /// has enough data to demo. Adds only the difference (never resets), so real test data is kept.
-    /// Deterministic (fixed RNG seed) → stable coordinates/timestamps across runs. Alerts are spread
-    /// over the last ~two months with varied category / priority / status, around Resistencia.
-    /// </summary>
+    // Garantiza al menos targetTotal alertas para que el listado paginado tenga datos de demo.
+    // Solo agrega la diferencia (nunca resetea). Determinístico (semilla fija de RNG), con alertas
+    // repartidas en los últimos ~dos meses, categoría/prioridad/estado variados, alrededor de Resistencia.
     private static async Task TopUpAlertsAsync(AppDbContext db, User citizen, int targetTotal)
     {
         var current = await db.Alerts.CountAsync();
@@ -100,7 +95,7 @@ public static class DbSeeder
         if (categoryIds.Count == 0)
             return;
 
-        // Non-Cancelled statuses only (Cancelled reads as gone everywhere).
+        // Solo estados no cancelados (Cancelled se ve como inexistente en todos lados).
         var statuses = new[]
         {
             AlertStatus.Pending, AlertStatus.Verified, AlertStatus.InProgress,
@@ -113,11 +108,11 @@ public static class DbSeeder
             "España", "Los Teros", "Provincias Unidas", "Mate Cosido", "Villa Prosperidad",
         };
 
-        // Resistencia city center; alerts scatter within a few km of it.
+        // Centro de Resistencia; las alertas se dispersan a unos pocos km.
         const double baseLat = -27.4514;
         const double baseLng = -58.9867;
 
-        var rng = new Random(20260702); // fixed seed → deterministic seed data
+        var rng = new Random(20260702); // semilla fija → datos de seed determinísticos
         var now = DateTime.UtcNow;
         var toCreate = targetTotal - current;
         var batch = new List<Alert>(toCreate);
@@ -125,7 +120,7 @@ public static class DbSeeder
         for (var i = 0; i < toCreate; i++)
         {
             var status = statuses[rng.Next(statuses.Length)];
-            // Confirmations coherent with the status (Verified needs ≥ 3; §7 threshold).
+            // Confirmaciones coherentes con el estado (Verified necesita ≥ 3).
             var confirmations = status switch
             {
                 AlertStatus.Verified => rng.Next(3, 6),
@@ -134,10 +129,10 @@ public static class DbSeeder
             };
             var falseCount = status == AlertStatus.False ? rng.Next(2, 4) : 0;
 
-            // ~1 in 5 alerts is a guest report (null reporter + synthetic anonymous id).
+            // ~1 de cada 5 alertas es de invitado (reporter null + id anónimo sintético).
             var isGuest = rng.Next(5) == 0;
 
-            // Spread over ~60 days, distinct timestamps.
+            // Repartidas en ~60 días, con timestamps distintos.
             var createdAt = now.AddDays(-rng.Next(0, 60)).AddMinutes(-rng.Next(0, 1440)).AddSeconds(-i);
 
             batch.Add(new Alert
@@ -148,7 +143,7 @@ public static class DbSeeder
                 CategoryId = categoryIds[rng.Next(categoryIds.Count)],
                 Priority = priorities[rng.Next(priorities.Length)],
                 Status = status,
-                Latitude = baseLat + (rng.NextDouble() - 0.5) * 0.10,  // ≈ ±5.5 km
+                Latitude = baseLat + (rng.NextDouble() - 0.5) * 0.10,  // ≈ ±5,5 km
                 Longitude = baseLng + (rng.NextDouble() - 0.5) * 0.10,
                 Address = $"Calle {rng.Next(100, 2500)}, Barrio {barrios[rng.Next(barrios.Length)]}, Resistencia",
                 Description = "Avistamiento reportado por un vecino de la zona.",

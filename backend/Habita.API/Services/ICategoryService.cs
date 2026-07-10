@@ -4,18 +4,18 @@ namespace Habita.API.Services;
 
 public interface ICategoryService
 {
-    /// <summary>Active categories, ordered for the report selector (public GET).</summary>
+    // Categorías activas, ordenadas para el selector de reporte (GET público).
     Task<IReadOnlyList<CategoryDto>> GetActiveAsync(CancellationToken ct = default);
 
-    /// <summary>All categories incl. inactive, for the Authority management panel.</summary>
+    // Todas las categorías, incluidas las inactivas, para el panel de autoridad.
     Task<IReadOnlyList<CategoryAdminDto>> GetAllAsync(CancellationToken ct = default);
 
-    /// <summary>Creates a category (Authority). 409 if the slug already exists.</summary>
+    // Crea una categoría (autoridad). 409 si el slug ya existe.
     Task<CategoryAdminDto> CreateAsync(CreateCategoryRequest request, CancellationToken ct = default);
 
-    /// <summary>Updates a category (Authority). Slug is immutable. 404 if missing.</summary>
+    // Actualiza una categoría (autoridad). El slug es inmutable. 404 si no existe.
     Task<CategoryAdminDto> UpdateAsync(int id, UpdateCategoryRequest request, CancellationToken ct = default);
 
-    /// <summary>Logical delete (IsActive = false) — preserves the FK/history of existing alerts.</summary>
+    // Baja lógica (IsActive = false); conserva la FK/historial de las alertas existentes.
     Task DeactivateAsync(int id, CancellationToken ct = default);
 }

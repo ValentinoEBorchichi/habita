@@ -38,7 +38,7 @@ public class ReputationServiceTests
         using var fx = new TestDb();
         var sut = new ReputationService(fx.Db);
 
-        // Must not throw (guest reporters have no DB row).
+        // No debe lanzar excepción (los reportantes invitados no tienen fila en la base).
         await sut.AwardAlertVerifiedAsync(null);
         await sut.AwardAlertVerifiedAsync("does-not-exist");
     }

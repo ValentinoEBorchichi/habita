@@ -23,7 +23,7 @@ public class AlertConfiguration : IEntityTypeConfiguration<Alert>
         builder.HasIndex(a => a.CreatedAt);
         builder.HasIndex(a => a.ReporterId);
 
-        // Optional: guest-created alerts have no reporter row (Fase 5).
+        // Opcional: las alertas creadas por invitados no tienen fila de reportante.
         builder.HasOne(a => a.Reporter)
             .WithMany()
             .HasForeignKey(a => a.ReporterId)

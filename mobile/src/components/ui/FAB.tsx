@@ -8,15 +8,15 @@ import { Typography } from './Typography';
 
 export interface FABProps {
   icon?: IconKey;
-  /** Label turns the FAB into its extended variant. */
+  // Con label el FAB pasa a su variante extendida.
   label?: string;
   disabled?: boolean;
   onPress?: () => void;
-  /** Absolute placement helper (bottom-right by default). */
+  // Posición absoluta (abajo a la derecha por defecto).
   position?: ViewStyle;
 }
 
-/** Primary report entry point (Foundations §8 · FAB — Reportar). */
+// Punto de entrada principal para reportar.
 export function FAB({ icon = 'report', label, disabled = false, onPress, position }: FABProps) {
   const { colors, radius } = useTheme();
   const extended = !!label;

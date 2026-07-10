@@ -11,7 +11,7 @@ import { useUserLocation } from '@/features/map/hooks/useUserLocation';
 import { isNetworkError } from '@/lib/network';
 import { useTheme } from '@/theme/ThemeProvider';
 
-/** Authority map — read-only view of active alerts (sitemap §3.1). */
+// Mapa de autoridad: vista de solo lectura de las alertas activas.
 export default function AuthorityMapScreen() {
   const { colors, spacing } = useTheme();
   const router = useRouter();
@@ -24,7 +24,7 @@ export default function AuthorityMapScreen() {
   );
   const offline = query.isError && isNetworkError(query.error) && data.length > 0;
 
-  // Same view-model derivation as the citizen map: markers + initial region.
+  // Misma derivación que el mapa del ciudadano: marcadores + región inicial.
   const map = useAlertMap({
     alerts: data,
     userCoords: location.status === 'granted' ? location.coords : null,
@@ -51,7 +51,7 @@ export default function AuthorityMapScreen() {
             <Button title="Reintentar" variant="secondary" onPress={() => query.refetch()} />
           </View>
         ) : (
-          // Real interactive map (Fase 6): markers por prioridad, pulse, punto del usuario.
+          // Mapa interactivo: marcadores por prioridad, pulso y punto del usuario.
           <AlertMapView
             markers={map.markers}
             region={map.region}
@@ -60,7 +60,7 @@ export default function AuthorityMapScreen() {
           />
         )}
 
-        {/* Empty state overlaid on the live map (§4.4 vacío). */}
+        {/* Estado vacío sobre el mapa. */}
         {query.status === 'success' && data.length === 0 ? (
           <View style={styles.center} pointerEvents="box-none">
             <EmptyState icon="resolved" title="Sin alertas activas" message="No hay casos abiertos en el mapa." />

@@ -9,15 +9,12 @@ import { Typography } from './Typography';
 export interface SeverityBadgeProps {
   level: SeverityLevel;
   size?: 'sm' | 'md';
-  /** Hide the text label only when an a11y label is provided elsewhere. */
+  // Ocultar el texto solo si hay una etiqueta de accesibilidad en otro lado.
   showText?: boolean;
 }
 
-/**
- * Communicates priority with color + icon + text together (Foundations §8 /
- * regla: el color nunca va solo). Defaults to all three. Kept the internal name
- * SeverityBadge; the user-facing concept is "Prioridad" (Camino A).
- */
+// Comunica la prioridad con color + ícono + texto juntos (el color nunca va solo).
+// El nombre interno es SeverityBadge; de cara al usuario el concepto es "Prioridad".
 export function SeverityBadge({ level, size = 'md', showText = true }: SeverityBadgeProps) {
   const { colors, radius } = useTheme();
   const meta = severityMeta[level];

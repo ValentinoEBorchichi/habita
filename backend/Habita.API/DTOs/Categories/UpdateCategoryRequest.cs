@@ -2,10 +2,8 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Habita.API.DTOs;
 
-/// <summary>
-/// Body for PUT /api/categories/{id} (Authority). The slug is intentionally NOT editable
-/// (stable identifier). Use <see cref="IsActive"/> = false as the logical delete / reactivation.
-/// </summary>
+// Cuerpo de PUT /api/categories/{id} (autoridad). El slug a propósito NO es editable (es el
+// identificador estable). Se usa IsActive = false como baja lógica / reactivación.
 public record UpdateCategoryRequest(
     [Required, MaxLength(80)] string Name,
     [Required, MaxLength(60)] string IconKey,

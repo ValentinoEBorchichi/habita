@@ -7,10 +7,8 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { Banner } from '../ui/Banner';
 import { Button } from '../ui/Button';
 
-/**
- * Full-screen error state (§4.4): red banner + "Reintentar". When the failure is
- * a network error it switches to the amber offline tone.
- */
+// Estado de error a pantalla completa: banner rojo + "Reintentar". Si es error de
+// red, cambia al tono ámbar de sin conexión.
 export function ScreenError({
   error,
   onRetry,
@@ -39,10 +37,8 @@ export function ScreenError({
   );
 }
 
-/**
- * Inline "working from cache" notice shown above stale content when a refetch
- * failed offline (§4.4: lista cacheada + badge "Última actualización").
- */
+// Aviso de "mostrando datos guardados" sobre contenido viejo cuando falla una
+// recarga estando sin conexión.
 export function OfflineNotice({ lastUpdated }: { lastUpdated?: string }) {
   return (
     <Banner
@@ -54,7 +50,7 @@ export function OfflineNotice({ lastUpdated }: { lastUpdated?: string }) {
   );
 }
 
-/** GPS-unavailable banner for the map (§4.4 / §5.1). Never blocks the screen. */
+// Banner de GPS no disponible para el mapa. Nunca bloquea la pantalla.
 export function GpsNotice({ onRetry }: { onRetry?: () => void }) {
   const { spacing } = useTheme();
   return (
@@ -73,10 +69,9 @@ export function GpsNotice({ onRetry }: { onRetry?: () => void }) {
 }
 
 interface QueryStatesProps {
-  /** TanStack Query status. */
   status: 'pending' | 'error' | 'success';
   error?: unknown;
-  /** Whether cached/stale data is available despite an error. */
+  // Si hay datos cacheados disponibles a pesar del error.
   hasData?: boolean;
   isEmpty?: boolean;
   onRetry?: () => void;
@@ -85,11 +80,8 @@ interface QueryStatesProps {
   children: ReactNode;
 }
 
-/**
- * Centralizes the loading / loaded / empty / error decision (§4.4) so every
- * screen renders states consistently. Offline-with-cache is handled by the
- * screen itself (it still shows `children` + an OfflineNotice).
- */
+// Centraliza la decisión de cargando / cargado / vacío / error para que todas las
+// pantallas rendericen los estados igual.
 export function QueryStates({
   status,
   error,

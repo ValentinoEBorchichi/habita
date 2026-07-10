@@ -1,10 +1,8 @@
 namespace Habita.API.Configuration;
 
-/// <summary>
-/// SMTP settings for real email (Gmail SMTP with an app password works out of the box).
-/// Lives in appsettings.Development.json / User Secrets (gitignored). When not configured the
-/// app falls back to <see cref="Services.MockEmailSender"/> (logs the code) so dev isn't blocked.
-/// </summary>
+// Configuración SMTP para el email real (Gmail SMTP con app password funciona directo). Vive en
+// appsettings.Development.json / User Secrets (ignorado por git). Si no está configurado, la app
+// cae en MockEmailSender (registra el código) para no bloquear el desarrollo.
 public class SmtpOptions
 {
     public const string SectionName = "Smtp";
@@ -13,9 +11,9 @@ public class SmtpOptions
     public int Port { get; set; } = 587;
     public string Username { get; set; } = string.Empty;
     public string Password { get; set; } = string.Empty;
-    /// <summary>From address; defaults to <see cref="Username"/> when empty.</summary>
+    // Dirección de origen; por defecto usa Username si está vacía.
     public string FromEmail { get; set; } = string.Empty;
-    /// <summary>Optional sender display name (e.g. "Habita").</summary>
+    // Nombre visible del remitente, opcional (ej. "Habita").
     public string FromName { get; set; } = string.Empty;
 
     public bool IsConfigured =>

@@ -1,12 +1,9 @@
 namespace Habita.API.DTOs.Alerts;
 
-/// <summary>
-/// Compact payload for the <c>AlertStatusChanged</c> and <c>AlertConfirmationsUpdated</c> SignalR
-/// events (agt.md §12). Intentionally free of per-user fields (IsMine/HasValidated/CanDelete):
-/// these go out to a whole group, so the client patches the shared fields in its TanStack Query
-/// cache and refetches the detail to reconcile the per-user ones. Status is a string to match the
-/// client contract ('Pending'/'Verified'/…).
-/// </summary>
+// Payload compacto para los eventos SignalR AlertStatusChanged y AlertConfirmationsUpdated.
+// A propósito sin campos por usuario (IsMine/HasValidated/CanDelete): se envían a todo un grupo,
+// así el cliente parchea los campos compartidos en su caché y recarga el detalle para reconciliar
+// los propios. Status es string para coincidir con el contrato del cliente.
 public record AlertRealtimeStatus(
     Guid AlertId,
     string Status,

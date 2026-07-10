@@ -2,11 +2,8 @@ import { useLocalSearchParams } from 'expo-router';
 
 import { AlertDetailView } from '@/features/alerts/components/AlertDetailView';
 
-/**
- * Operational alert detail (authority). Reachable from dashboard · alerts · map
- * and the deep link `habita://authority/alert/{id}`. Enables the change-status
- * flow; resolved/false alerts lock the actions (§4.4).
- */
+// Detalle operativo de la alerta (autoridad). Habilita el cambio de estado; las
+// alertas resueltas o falsas bloquean las acciones.
 export default function AuthorityAlertDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   return <AlertDetailView id={id} variant="authority" />;

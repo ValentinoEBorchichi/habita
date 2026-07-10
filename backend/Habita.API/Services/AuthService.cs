@@ -41,11 +41,9 @@ public class AuthService : IAuthService
     public Task<AuthResponse> CreateGuestAsync(CancellationToken ct = default)
         => Task.FromResult(BuildGuest(phone: null));
 
-    /// <summary>
-    /// Builds a guest session (Anonymous JWT, no DB user, no refresh). When it expires (24h) the
-    /// client requests another. A verified <paramref name="phone"/> is embedded as a token claim
-    /// so the session carries the verified phone without extra persistence (agt.md §15).
-    /// </summary>
+    // Arma una sesión de invitado (JWT anónimo, sin usuario en base, sin refresh). Al expirar
+    // (24h) el cliente pide otra. El teléfono verificado va como claim del token para que la
+    // sesión lo lleve sin persistir nada extra.
     private AuthResponse BuildGuest(string? phone)
     {
         var guestId = Guid.NewGuid().ToString();
@@ -62,11 +60,8 @@ public class AuthService : IAuthService
             request.Email, request.Password, request.DisplayName, request.Zone,
             emailConfirmed: false, ct);
 
-    /// <summary>
-    /// Creates a Citizen (account + role in one transaction) and issues tokens. Shared by the
-    /// legacy direct register and the verified register flow; the latter passes
-    /// <paramref name="emailConfirmed"/> = true since the email was just code-verified.
-    /// </summary>
+    // Crea un ciudadano (cuenta + rol en una transacción) y emite los tokens. Lo comparten el
+    // registro directo y el registro verificado; este último pasa emailConfirmed = true.
     private async Task<AuthResponse> CreateCitizenAsync(
         string email, string password, string displayName, string? zone,
         bool emailConfirmed, CancellationToken ct)
@@ -79,16 +74,15 @@ public class AuthService : IAuthService
             UserName = email,
             Email = email,
             EmailConfirmed = emailConfirmed,
-            // Free-text profile fields are sanitized before persisting (stored XSS, OWASP).
+            // Los campos de texto libre se limpian antes de guardar (XSS almacenado).
             DisplayName = _sanitizer.Clean(displayName) ?? string.Empty,
             Zone = _sanitizer.Clean(zone),
-            Role = UserRole.Citizen, // denormalized mirror, written in the same row.
+            Role = UserRole.Citizen, // copia desnormalizada, guardada en la misma fila.
             CreatedAt = DateTime.UtcNow,
         };
 
-        // Mirror (User.Role) and source of truth (AspNetUserRoles) stay consistent
-        // within a single transaction: if the role assignment fails, the user insert
-        // is rolled back too.
+        // La copia (User.Role) y la fuente de verdad (AspNetUserRoles) quedan consistentes en una
+        // sola transacción: si falla la asignación del rol, también se revierte el insert del usuario.
         await using var tx = await _db.Database.BeginTransactionAsync(ct);
 
         var created = await _users.CreateAsync(user, password);
@@ -119,7 +113,7 @@ public class AuthService : IAuthService
     public async Task RequestRegisterCodeAsync(
         RequestEmailCodeRequest request, CancellationToken ct = default)
     {
-        // Fail early (and don't waste a code) if the email is already taken.
+        // Falla temprano (y no gasta un código) si el email ya está registrado.
         if (await _users.FindByEmailAsync(request.Email) is not null)
             throw new AuthException(StatusCodes.Status409Conflict, "Ese email ya está registrado.");
 
@@ -156,7 +150,7 @@ public class AuthService : IAuthService
         var user = await _users.FindByIdAsync(stored.UserId)
             ?? throw new AuthException(StatusCodes.Status401Unauthorized, "Refresh token inválido o expirado.");
 
-        // Rotation: revoke the used token and issue a fresh pair.
+        // Rotación: revoca el token usado y emite un par nuevo.
         var role = await ResolveRoleAsync(user);
         var response = await IssueForUserAsync(user, role, ct, replaces: stored);
         return response;
@@ -164,7 +158,7 @@ public class AuthService : IAuthService
 
     public async Task ForgotPasswordAsync(ForgotPasswordRequest request, CancellationToken ct = default)
     {
-        // Never reveal whether the email exists.
+        // Nunca revelar si el email existe.
         var user = await _users.FindByEmailAsync(request.Email);
         if (user is null)
             return;
@@ -215,7 +209,7 @@ public class AuthService : IAuthService
 
     private async Task<string> ResolveRoleAsync(User user)
     {
-        // Source of truth is AspNetUserRoles, never User.Role.
+        // La fuente de verdad es AspNetUserRoles, nunca User.Role.
         var roles = await _users.GetRolesAsync(user);
         if (roles.Contains(nameof(UserRole.Authority))) return nameof(UserRole.Authority);
         if (roles.Contains(nameof(UserRole.Citizen))) return nameof(UserRole.Citizen);

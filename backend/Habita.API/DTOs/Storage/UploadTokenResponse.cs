@@ -1,10 +1,7 @@
 namespace Habita.API.DTOs.Storage;
 
-/// <summary>
-/// Short-lived upload grant for Firebase Storage. The client PUTs the photo binary directly
-/// to <see cref="UploadUrl"/> (the signed URL), then stores <see cref="PublicUrl"/> as
-/// Alert.PhotoUrl.
-/// </summary>
+// Permiso de subida de corta duración para Firebase Storage. El cliente hace el PUT del binario
+// de la foto a UploadUrl (la URL firmada) y luego guarda PublicUrl como Alert.PhotoUrl.
 public record UploadTokenResponse(
     string UploadUrl,
     string PublicUrl,

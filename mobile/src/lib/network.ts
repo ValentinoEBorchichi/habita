@@ -1,20 +1,13 @@
 import { isAxiosError } from 'axios';
 
-/**
- * True when the request never reached the server (no response): airplane mode,
- * DNS failure, connection refused, timeout. Drives the offline UX state (§4.4).
- */
+// True cuando la petición nunca llegó al servidor (sin respuesta): modo avión,
+// fallo de DNS, conexión rechazada o timeout. Alimenta el estado de sin conexión.
 export function isNetworkError(error: unknown): boolean {
   return isAxiosError(error) && !error.response;
 }
 
-/**
- * True when the server responded but the endpoint is not implemented yet
- * (404 / 501). Used by the alerts/stats services to fall back to dev fixtures
- * while AlertsController / StatsController are still pending (agt.md §11).
- *
- * TODO(Fase 4+): remove the mock fallback once these endpoints ship.
- */
+// True cuando el servidor respondió pero el endpoint aún no está implementado (404/501).
+// Lo usan los servicios para caer en datos de prueba mientras faltan controladores.
 export function isNotImplemented(error: unknown): boolean {
   if (!isAxiosError(error)) return false;
   const status = error.response?.status;

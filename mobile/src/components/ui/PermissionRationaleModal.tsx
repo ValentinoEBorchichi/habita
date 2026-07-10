@@ -10,9 +10,9 @@ export type PermissionKind = 'camera' | 'location';
 export interface PermissionRationaleModalProps {
   visible: boolean;
   kind: PermissionKind;
-  /** User accepted → trigger the OS permission prompt. */
+  // El usuario aceptó → dispara el pedido de permiso del sistema.
   onAllow: () => void;
-  /** User declined the rationale ("Ahora no"). */
+  // El usuario rechazó la explicación ("Ahora no").
   onDismiss: () => void;
 }
 
@@ -29,10 +29,8 @@ const COPY: Record<PermissionKind, { icon: 'camera' | 'location'; title: string;
   },
 };
 
-/**
- * Contextual permission rationale (§5.1): explains why before the OS prompt, so a
- * denial never feels like a dead end. Shown before requesting camera/location.
- */
+// Explica el porqué del permiso antes del pedido del sistema, para que una negativa
+// no sea un callejón sin salida. Se muestra antes de pedir cámara/ubicación.
 export function PermissionRationaleModal({ visible, kind, onAllow, onDismiss }: PermissionRationaleModalProps) {
   const { colors } = useTheme();
   const copy = COPY[kind];

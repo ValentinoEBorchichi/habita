@@ -26,7 +26,7 @@ interface ThemeContextValue {
   spacing: Spacing;
   radius: Radius;
   typography: Typography;
-  /** Ready-to-spread RN text style for a typography variant. */
+  // Estilo de texto de RN listo para aplicar según la variante tipográfica.
   font: (variant: TypeVariant) => TextStyle;
 }
 
@@ -55,10 +55,8 @@ function makeValue(mode: ThemeMode): ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue>(makeValue('light'));
 
-/**
- * Theme by role (agt.md §4.4): authority = dark, everyone else = light.
- * Pass `mode` to force a theme (used by the kitchen-sink dev screen).
- */
+// Tema según el rol: autoridad = oscuro, el resto = claro. Se puede pasar `mode`
+// para forzar un tema (lo usa la pantalla de prueba del sistema de diseño).
 export function ThemeProvider({
   children,
   mode: forcedMode,

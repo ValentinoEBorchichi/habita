@@ -36,13 +36,13 @@ public class CategoryService : ICategoryService
     {
         var slug = request.Slug.Trim().ToLowerInvariant();
 
-        // Friendly pre-check; the UNIQUE index on Slug is the authoritative guard (catch below).
+        // Chequeo amable; el índice único de Slug es la garantía real (ver el catch).
         if (await _db.FaunaCategories.AnyAsync(c => c.Slug == slug, ct))
             throw AppException.Conflict("Ya existe una categoría con ese slug.");
 
         var category = new FaunaCategory
         {
-            Name = _sanitizer.Clean(request.Name) ?? string.Empty, // free text → strip HTML (XSS)
+            Name = _sanitizer.Clean(request.Name) ?? string.Empty, // texto libre → se quita el HTML (XSS)
             Slug = slug,
             IconKey = request.IconKey.Trim(),
             DisplayOrder = request.DisplayOrder,
@@ -57,7 +57,7 @@ public class CategoryService : ICategoryService
         }
         catch (DbUpdateException)
         {
-            // Lost the race against the UNIQUE(Slug) index.
+            // Perdió la carrera contra el índice único de Slug.
             throw AppException.Conflict("Ya existe una categoría con ese slug.");
         }
 
@@ -73,7 +73,7 @@ public class CategoryService : ICategoryService
         category.Name = _sanitizer.Clean(request.Name) ?? string.Empty;
         category.IconKey = request.IconKey.Trim();
         category.DisplayOrder = request.DisplayOrder;
-        category.IsActive = request.IsActive; // Slug is immutable.
+        category.IsActive = request.IsActive; // el slug es inmutable.
 
         await _db.SaveChangesAsync(ct);
         return ToAdminDto(category);
@@ -84,10 +84,10 @@ public class CategoryService : ICategoryService
         var category = await _db.FaunaCategories.FirstOrDefaultAsync(c => c.Id == id, ct)
             ?? throw AppException.NotFound("La categoría no existe.");
 
-        // Logical delete only: alerts reference categories, so a hard delete would break the
-        // FK/history. Reactivate via PUT (IsActive = true).
+        // Solo baja lógica: las alertas referencian categorías, un borrado real rompería la
+        // FK/historial. Se reactiva por PUT (IsActive = true).
         if (!category.IsActive)
-            return; // idempotent
+            return; // idempotente
 
         category.IsActive = false;
         await _db.SaveChangesAsync(ct);

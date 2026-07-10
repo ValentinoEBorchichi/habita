@@ -36,11 +36,8 @@ interface FormState {
 
 const EMPTY_FORM: FormState = { name: '', slug: '', iconKey: '', displayOrder: '0', isActive: true };
 
-/**
- * Authority category management (rúbrica 4.2 · ABM completo de FaunaCategory). List all
- * categories (incl. inactive), create, edit, and logical delete (baja/alta con el toggle).
- * The public create-alert selector only shows active ones (GET /categories filters IsActive).
- */
+// ABM de categorías de fauna (solo autoridad): listar todas (incluidas inactivas), crear,
+// editar y dar de baja/alta. El selector público de crear alerta solo muestra las activas.
 export default function AuthorityCategoriesScreen() {
   const { colors, spacing } = useTheme();
   const toast = useToast();

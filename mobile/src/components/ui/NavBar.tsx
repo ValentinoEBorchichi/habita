@@ -16,13 +16,13 @@ export interface NavTab {
 }
 
 export interface NavBarProps {
-  /** 3 tabs (citizen) or 4 tabs (authority) — Foundations §8 · TabBar/Navbar. */
+  // 3 pestañas (ciudadano) o 4 (autoridad).
   tabs: NavTab[];
   activeKey: string;
   onTabPress: (key: string) => void;
 }
 
-/** Bottom tab navigation. Adapts to light/dark via theme tokens. */
+// Navegación de pestañas inferior. Se adapta a claro/oscuro con los tokens del tema.
 export function NavBar({ tabs, activeKey, onTabPress }: NavBarProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();

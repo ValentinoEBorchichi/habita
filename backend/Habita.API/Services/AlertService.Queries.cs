@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Habita.API.Services;
 
-/// <summary>Read-side of <see cref="AlertService"/>: lists, detail, mine/followed, geo helpers.</summary>
+// Lado de lectura de AlertService: listados, detalle, mías/seguidas y utilidades geográficas.
 public partial class AlertService
 {
     public async Task<IReadOnlyList<AlertListItemDto>> ListAsync(
@@ -43,7 +43,7 @@ public partial class AlertService
                 : (double?)null,
         });
 
-        // Exact radius filter + nearest-first ordering when geo is present.
+        // Filtro exacto por radio + orden de más cercano primero cuando hay geo.
         if (hasGeo && filters.Radius is double radiusKm2)
             items = items.Where(x => x.Distance <= radiusKm2 * 1000);
         if (hasGeo)
@@ -54,7 +54,7 @@ public partial class AlertService
             .ToList();
     }
 
-    // Paging defaults/limits for ListPagedAsync.
+    // Valores por defecto y límites de paginación para ListPagedAsync.
     private const int DefaultPageSize = 20;
     private const int MaxPageSize = 100;
 
@@ -74,11 +74,11 @@ public partial class AlertService
         if (filters.Status is AlertStatus status)
             query = query.Where(a => a.Status == status);
 
-        // Full count for the metadata, then the page slice — both resolved in the database.
+        // Conteo total para la metadata y luego la porción de la página; ambos resueltos en la base.
         var total = await query.CountAsync(ct);
 
         var alerts = await query
-            // Id is a stable tiebreak so Skip/Take never overlaps/skips rows when CreatedAt ties.
+            // Id como desempate estable para que Skip/Take no repita ni saltee filas si empata CreatedAt.
             .OrderByDescending(a => a.CreatedAt)
             .ThenByDescending(a => a.Id)
             .Skip((page - 1) * size)
@@ -123,9 +123,9 @@ public partial class AlertService
 
     public async Task<IReadOnlyList<AlertListItemDto>> FollowedAsync(string callerId, CancellationToken ct = default)
     {
-        // Include the alert + its category through the follow nav BEFORE any projection:
-        // an Include after Select(f => f.Alert) is ignored by EF Core, leaving Category null
-        // (→ NRE in the mapper). Mapping runs in memory so the follow ordering is preserved.
+        // Se incluye la alerta + su categoría ANTES de cualquier proyección: un Include después de
+        // Select(f => f.Alert) lo ignora EF Core y deja Category en null (NRE en el mapper). El mapeo
+        // corre en memoria para conservar el orden de los seguimientos.
         var follows = await _db.AlertFollows.AsNoTracking()
             .Where(f => f.UserId == callerId && f.Alert.Status != AlertStatus.Cancelled)
             .OrderByDescending(f => f.CreatedAt)

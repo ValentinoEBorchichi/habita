@@ -1,6 +1,6 @@
 namespace Habita.API.Models.Enums;
 
-/// <summary>Reporting window for the authority stats (rolling: last 7 / 30 / 365 days).</summary>
+// Ventana de las estadísticas de autoridad (móvil: últimos 7 / 30 / 365 días).
 public enum StatsPeriod
 {
     Week,

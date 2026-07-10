@@ -29,11 +29,8 @@ export interface AlertCardProps {
   onPress?: () => void;
 }
 
-/**
- * Primary list/preview representation of a fauna alert (Foundations §8).
- * Variants: citizen / authority · severity level · with/without photo.
- * States: normal · reciente (recent pulse accent) · propia · resuelta · skeleton.
- */
+// Tarjeta principal de una alerta de fauna en listas y previsualizaciones.
+// Variantes: ciudadano / autoridad, nivel de severidad, con o sin foto.
 export function AlertCard({
   mode,
   category,
@@ -74,13 +71,13 @@ export function AlertCard({
       accessibilityLabel={state === 'propia' ? 'Tu reporte' : undefined}
       style={[
         state === 'reciente' && { borderColor: colors.primary500, borderWidth: 1.5 },
-        // Own alert: left-border accent (mockup F2) instead of a "Tuya" tag.
+        // Alerta propia: borde izquierdo de color en vez de una etiqueta "Tuya".
         state === 'propia' && { borderLeftColor: colors.primary500, borderLeftWidth: 4 },
         isResolved && { opacity: 0.7 },
       ]}
     >
       <View style={styles.row}>
-        {/* Media: photo when present, otherwise the category glyph tile. */}
+        {/* Foto si existe; si no, el ícono de la categoría. */}
         {photoUrl ? (
           <Image
             source={{ uri: photoUrl }}
@@ -100,7 +97,7 @@ export function AlertCard({
         )}
 
         <View style={styles.body}>
-          {/* Header: category + recency / own marker */}
+          {/* Encabezado: categoría + indicador de reciente */}
           <View style={styles.headerRow}>
             <Typography variant="h3" numberOfLines={1} style={styles.title}>
               {category}
@@ -110,7 +107,7 @@ export function AlertCard({
             ) : null}
           </View>
 
-          {/* Badges: severity + status (color + ícono + texto) */}
+          {/* Badges: severidad + estado */}
           <View style={styles.badges}>
             <SeverityBadge level={level} size="sm" />
             <StatusBadge status={status} size="sm" />
@@ -122,7 +119,7 @@ export function AlertCard({
             </Typography>
           ) : null}
 
-          {/* Meta row: time · distance/confirmations */}
+          {/* Meta: tiempo · distancia / confirmaciones */}
           <View style={styles.metaRow}>
             <View style={styles.metaItem}>
               <Icon name="time" size={12} color={colors.textSecondary} />

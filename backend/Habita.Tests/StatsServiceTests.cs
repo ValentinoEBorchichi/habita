@@ -7,7 +7,7 @@ namespace Habita.Tests;
 public class StatsServiceTests
 {
     static StatsServiceTests()
-        // QuestPDF needs a license set before generating any PDF (matches Program.cs).
+        // QuestPDF necesita una licencia fijada antes de generar cualquier PDF (igual que Program.cs).
         => QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 
     [Fact]
@@ -35,7 +35,7 @@ public class StatsServiceTests
         using var fx = new TestDb();
         var reporter = fx.AddUser("Reporter");
         var old = fx.AddAlert(reporter.Id, AlertStatus.Pending);
-        // Push it well outside the week window: it must still show in the status snapshot.
+        // Se la lleva bien fuera de la ventana de la semana: igual debe aparecer en la foto por estado.
         old.CreatedAt = DateTime.UtcNow.AddDays(-200);
         fx.Db.SaveChanges();
         fx.AddAlert(reporter.Id, AlertStatus.Resolved);

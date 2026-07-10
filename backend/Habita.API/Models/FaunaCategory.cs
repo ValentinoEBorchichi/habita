@@ -6,7 +6,7 @@ public class FaunaCategory
     public string Name { get; set; } = string.Empty;
     public string Slug { get; set; } = string.Empty;
 
-    // Lucide icon name (e.g. "bird"); the client maps it via constants/icons.ts.
+    // Nombre del ícono de Lucide (ej. "bird"); el cliente lo mapea en constants/icons.ts.
     public string IconKey { get; set; } = string.Empty;
     public int DisplayOrder { get; set; }
     public bool IsActive { get; set; } = true;

@@ -6,10 +6,8 @@ import type { CategoryDto } from '@/types/api';
 
 import { MOCK_CATEGORIES } from '../../alerts/mocks';
 
-/**
- * Fauna categories — real endpoint (GET /api/categories ✅). The mock is only a
- * last-resort fallback if the backend is unreachable on this route.
- */
+// Categorías de fauna (GET /api/categories). El mock es solo un respaldo de último
+// recurso si el backend no responde en esta ruta.
 async function fetchCategories(): Promise<CategoryDto[]> {
   try {
     const { data } = await apiClient.get<CategoryDto[]>('/categories');
@@ -24,6 +22,6 @@ export function useCategories() {
   return useQuery({
     queryKey: ['categories'],
     queryFn: fetchCategories,
-    staleTime: 5 * 60_000, // categories rarely change
+    staleTime: 5 * 60_000, // las categorías cambian poco
   });
 }

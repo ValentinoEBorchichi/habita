@@ -16,12 +16,9 @@ export interface MapRealtimeCoords {
   longitude: number;
 }
 
-/**
- * Live map feed: subscribes to the proximity group for `coords` and feeds the SAME `alertKeys.list`
- * caches the queries use (no parallel state). A new High-priority alert is prepended (dedup by id,
- * same pattern as the optimistic create); a status change invalidates the lists so markers recolor
- * (Verified) or drop (False/Resolved/Cancelled). Mount it next to `useNearbyAlerts` on the map.
- */
+// Feed en vivo del mapa: se suscribe a la zona de `coords` y alimenta las mismas cachés
+// de lista que usan las queries. Una alerta nueva se agrega al inicio (sin duplicar por id);
+// un cambio de estado invalida las listas para que el marcador se recoloree o desaparezca.
 export function useMapRealtime(coords: MapRealtimeCoords | null | undefined): void {
   const qc = useQueryClient();
   const latitude = coords?.latitude;
@@ -37,7 +34,7 @@ export function useMapRealtime(coords: MapRealtimeCoords | null | undefined): vo
       qc.setQueriesData<AlertListItemDto[]>(
         { predicate: (q) => Array.isArray(q.queryKey) && q.queryKey.includes('list') },
         (old) => {
-          if (!old || old.some((a) => a.id === item.id)) return old; // dedup
+          if (!old || old.some((a) => a.id === item.id)) return old; // evita duplicados
           return [item, ...old];
         },
       );
@@ -45,8 +42,8 @@ export function useMapRealtime(coords: MapRealtimeCoords | null | undefined): vo
 
     const onStatus = (_payload: AlertRealtimeStatus) => {
       if (!active) return;
-      // Status transitions (not mere confirmations) are infrequent; reconcile the lists so the
-      // marker recolors or disappears. Cancelled/False/Resolved are filtered out server-side.
+      // Los cambios de estado son poco frecuentes; se reconcilian las listas para que el
+      // marcador se recoloree o desaparezca. Cancelled/False/Resolved los filtra el servidor.
       void qc.invalidateQueries({ queryKey: alertKeys.all });
     };
 

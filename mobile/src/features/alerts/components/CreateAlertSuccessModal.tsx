@@ -6,11 +6,11 @@ import { useTheme } from '@/theme/ThemeProvider';
 
 export interface CreateAlertSuccessModalProps {
   visible: boolean;
-  /** Auto-closes after 2s (mockup); also closable by tapping outside. */
+  // Se cierra solo a los 2s; también se cierra tocando afuera.
   onClose: () => void;
 }
 
-/** Success confirmation after creating an alert. Auto-dismiss in 2s. */
+// Confirmación de éxito tras crear una alerta. Se cierra solo a los 2s.
 export function CreateAlertSuccessModal({ visible, onClose }: CreateAlertSuccessModalProps) {
   const { colors } = useTheme();
 

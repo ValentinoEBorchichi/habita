@@ -3,8 +3,8 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { Typography } from '@/components/ui';
 import { useTheme } from '@/theme/ThemeProvider';
 
-// Splash / bootstrap. The root layout resolves the session and redirects:
-// session → (citizen)/(authority) by role · no session → onboarding (A4 decision).
+// Splash / arranque. El layout raíz resuelve la sesión y redirige: con sesión, según
+// el rol a ciudadano/autoridad; sin sesión, al onboarding.
 export default function IndexScreen() {
   const { colors, spacing } = useTheme();
   return (

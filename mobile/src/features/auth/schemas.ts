@@ -1,8 +1,7 @@
 import { z } from 'zod';
 
 const email = z.string().min(1, 'Ingresá tu email').email('Email inválido');
-// Matches the ASP.NET Identity defaults the backend keeps (Program.cs only overrides
-// RequiredLength): lowercase + uppercase + digit + non-alphanumeric, min 8.
+// Coincide con las reglas del backend: mínimo 8, con minúscula, mayúscula, número y símbolo.
 const password = z
   .string()
   .min(8, 'Mínimo 8 caracteres')

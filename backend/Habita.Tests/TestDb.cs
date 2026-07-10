@@ -6,11 +6,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Habita.Tests;
 
-/// <summary>
-/// Builds an AppDbContext backed by a fresh in-memory SQLite database. SQLite (unlike the
-/// EF InMemory provider) enforces UNIQUE indexes, which the validation/follow rules rely on.
-/// The connection is kept open for the lifetime of the context.
-/// </summary>
+// Construye un AppDbContext sobre una base SQLite en memoria nueva. SQLite (a diferencia del
+// proveedor EF InMemory) hace cumplir los índices únicos, de los que dependen las reglas de
+// validación/seguimiento. La conexión se mantiene abierta mientras viva el contexto.
 public sealed class TestDb : IDisposable
 {
     private readonly SqliteConnection _connection;
@@ -29,7 +27,7 @@ public sealed class TestDb : IDisposable
         Db.Database.EnsureCreated(); // applies the model + HasData seed (categories, organizations)
     }
 
-    /// <summary>Inserts a minimal Identity user row (reporters / validators need an FK target).</summary>
+    // Inserta una fila mínima de usuario Identity (los reportantes/validadores necesitan un destino de FK).
     public User AddUser(string displayName, int reputation = 0)
     {
         var user = new User
@@ -47,8 +45,8 @@ public sealed class TestDb : IDisposable
         return user;
     }
 
-    /// <summary>Inserts a Pending alert for the given reporter (null = guest). Pass
-    /// <paramref name="anonymousReporterId"/> to simulate a guest-created alert.</summary>
+    // Inserta una alerta Pending para el reportante dado (null = invitado). Pasar
+    // anonymousReporterId para simular una alerta creada por un invitado.
     public Alert AddAlert(
         string? reporterId, AlertStatus status = AlertStatus.Pending, string? anonymousReporterId = null)
     {

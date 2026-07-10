@@ -2,7 +2,7 @@ import axios from 'axios';
 
 import type { ProblemDetails } from '@/types/api';
 
-/** Best-effort user-facing message from an axios error carrying ProblemDetails. */
+// Obtiene el mejor mensaje para el usuario a partir de un error de axios con ProblemDetails.
 export function getApiErrorMessage(error: unknown, fallback = 'Algo salió mal. Intentá de nuevo.'): string {
   if (axios.isAxiosError(error)) {
     const data = error.response?.data as ProblemDetails | undefined;
