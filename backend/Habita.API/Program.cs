@@ -149,6 +149,12 @@ builder.Services.AddSingleton<ITokenService, TokenService>();
 builder.Services.AddSingleton<ITextSanitizer, TextSanitizer>();
 builder.Services.AddScoped<IVerificationService, VerificationService>();
 
+// Geocoding (buscador de zona/dirección del mapa ciudadano): sin key configurada, el servicio
+// devuelve null solo (ver GeocodingOptions/GeocodingService), no bloquea el arranque.
+builder.Services.Configure<GeocodingOptions>(builder.Configuration.GetSection(GeocodingOptions.SectionName));
+builder.Services.AddHttpClient<IGeocodingService, GeocodingService>(client =>
+    client.Timeout = TimeSpan.FromSeconds(5));
+
 // Email: SMTP real si la sección "Smtp" está configurada; si no, el mock de dev que solo
 // registra el código/token en logs. El SMS por ahora siempre es mock.
 builder.Services.Configure<SmtpOptions>(builder.Configuration.GetSection(SmtpOptions.SectionName));

@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { ToastProvider } from '@/components/ui';
 import { AuthProvider, useAuth } from '@/features/auth/AuthProvider';
 import { loadOnboardingSeen } from '@/features/onboarding/storage';
@@ -36,7 +37,9 @@ export default function RootLayout() {
             <ThemeProvider>
               <ToastProvider>
                 <StatusBar style="auto" />
-                <RootNavigator />
+                <ErrorBoundary>
+                  <RootNavigator />
+                </ErrorBoundary>
               </ToastProvider>
             </ThemeProvider>
           </AuthProvider>

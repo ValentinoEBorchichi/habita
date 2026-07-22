@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import MapView, { Marker, PROVIDER_GOOGLE, type Region } from 'react-native-maps';
 import Animated, {
@@ -39,9 +39,23 @@ export interface AlertMapViewProps {
   onPressMarker: (id: string) => void;
 }
 
-export function AlertMapView({ markers, region, userCoords, onPressMarker }: AlertMapViewProps) {
+// Métodos imperativos expuestos al padre (ej. centrar en un resultado de geocoding).
+export interface AlertMapViewHandle {
+  centerOn: (coords: { latitude: number; longitude: number }) => void;
+}
+
+export const AlertMapView = forwardRef<AlertMapViewHandle, AlertMapViewProps>(function AlertMapView(
+  { markers, region, userCoords, onPressMarker },
+  ref,
+) {
   const { colors } = useTheme();
   const mapRef = useRef<MapView>(null);
+
+  useImperativeHandle(ref, () => ({
+    centerOn: (coords) => {
+      mapRef.current?.animateToRegion({ ...coords, latitudeDelta: 0.04, longitudeDelta: 0.04 }, 350);
+    },
+  }));
 
   // Región visible actual; determina qué clusters se muestran y a qué zoom.
   const [viewRegion, setViewRegion] = useState<Region>(region);
@@ -164,7 +178,7 @@ export function AlertMapView({ markers, region, userCoords, onPressMarker }: Ale
       ) : null}
     </View>
   );
-}
+});
 
 function severityColor(colors: ColorTokens, level: SeverityLevel): string {
   return level === 'high' ? colors.severityHigh : level === 'med' ? colors.severityMed : colors.severityLow;

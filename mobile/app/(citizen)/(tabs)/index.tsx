@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -16,8 +16,9 @@ import {
 import type { AlertStatusKey } from '@/constants/badges';
 import { AlertPreviewSheet } from '@/features/alerts/components/AlertPreviewSheet';
 import { CreateAlertBottomSheet } from '@/features/alerts/components/createAlert/CreateAlertBottomSheet';
-import { AlertMapView } from '@/features/map/components/AlertMapView';
+import { AlertMapView, type AlertMapViewHandle } from '@/features/map/components/AlertMapView';
 import { DEFAULT_REGION, useAlertMap } from '@/features/map/hooks/useAlertMap';
+import { useGeocodeSearch } from '@/features/map/hooks/useGeocodeSearch';
 import { useMapRealtime } from '@/features/map/hooks/useMapRealtime';
 import { useNearbyAlerts } from '@/features/map/hooks/useNearbyAlerts';
 import { useCategories } from '@/features/categories/hooks/useCategories';
@@ -25,7 +26,7 @@ import { filterCategories, groupCategories } from '@/features/categories/groups'
 import { useUserLocation } from '@/features/map/hooks/useUserLocation';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { isNetworkError } from '@/lib/network';
-import type { AlertFilters, CategoryDto, Priority } from '@/types/api';
+import type { AlertFilters, AlertStatus, CategoryDto, Priority } from '@/types/api';
 import { useTheme } from '@/theme/ThemeProvider';
 
 const LEVELS: { key: Priority; label: string }[] = [
@@ -34,39 +35,80 @@ const LEVELS: { key: Priority; label: string }[] = [
   { key: 'Low', label: 'Baja' },
 ];
 
+// Filtros multi-selección del mapa: OR entre valores del mismo grupo, AND entre grupos
+// distintos. Se resuelven en el cliente (ya tiene todo el dataset "cercano" cargado, igual
+// que la búsqueda por texto) para no tocar /api/alerts ni el paginado real de autoridad.
+interface MapFilters {
+  categoryIds: number[];
+  priorities: Priority[];
+  statuses: AlertStatus[];
+}
+const EMPTY_MAP_FILTERS: MapFilters = { categoryIds: [], priorities: [], statuses: [] };
+
+function toggleValue<T>(list: T[], value: T): T[] {
+  return list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
+}
+
 export default function CitizenMapScreen() {
   const { colors, spacing } = useTheme();
   const router = useRouter();
   const location = useUserLocation();
 
-  const [filters, setFilters] = useState<AlertFilters>({});
+  const [filters, setFilters] = useState<MapFilters>(EMPTY_MAP_FILTERS);
   const [search, setSearch] = useState('');
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [previewId, setPreviewId] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   // Se incrementa en cada apertura para remontar el sheet con un borrador limpio.
   const [createKey, setCreateKey] = useState(0);
+  const mapViewRef = useRef<AlertMapViewHandle>(null);
 
+  // Sin categoría/prioridad/estado: se filtran en el cliente (ver MapFilters). El servidor
+  // solo acota por posición.
   const queryFilters = useMemo<AlertFilters>(
-    () => ({ ...filters, lat: location.coords?.latitude, lng: location.coords?.longitude }),
-    [filters, location.coords],
+    () => ({ lat: location.coords?.latitude, lng: location.coords?.longitude }),
+    [location.coords],
   );
   const alerts = useNearbyAlerts(queryFilters);
   const categories = useCategories();
 
   const data = useMemo(() => alerts.data ?? [], [alerts.data]);
   const offline = alerts.isError && isNetworkError(alerts.error) && data.length > 0;
-  const activeFilters = (filters.categoryId ? 1 : 0) + (filters.priority ? 1 : 0) + (filters.status ? 1 : 0);
+  const activeFilters = filters.categoryIds.length + filters.priorities.length + filters.statuses.length;
 
-  // Búsqueda por animal: filtro local (con debounce) sobre las alertas ya cargadas.
+  // Búsqueda: si el texto matchea una categoría conocida, filtra por animal (como antes). Si
+  // no matchea ninguna, se interpreta como zona/dirección y se intenta geocoding — sin filtrar
+  // los pines por el texto (no es una categoría), solo centrando el mapa si se encuentra algo.
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
+  const q = debouncedSearch.toLowerCase();
+  const matchesCategory = useMemo(
+    () => q.length > 0 && (categories.data ?? []).some((c) => c.name.toLowerCase().includes(q)),
+    [q, categories.data],
+  );
+  const shouldGeocode = q.length > 0 && !matchesCategory;
+  const geocode = useGeocodeSearch(q, shouldGeocode);
+
   const visibleData = useMemo(() => {
-    const q = debouncedSearch.toLowerCase();
-    if (!q) return data;
-    return data.filter((a) => a.categoryName.toLowerCase().includes(q));
-  }, [data, debouncedSearch]);
+    let list = data;
+    if (filters.categoryIds.length) list = list.filter((a) => filters.categoryIds.includes(a.categoryId));
+    if (filters.priorities.length) list = list.filter((a) => filters.priorities.includes(a.priority));
+    if (filters.statuses.length) list = list.filter((a) => filters.statuses.includes(a.status));
+    if (q && matchesCategory) list = list.filter((a) => a.categoryName.toLowerCase().includes(q));
+    return list;
+  }, [data, filters, q, matchesCategory]);
 
   const map = useAlertMap({ alerts: visibleData, userCoords: location.coords });
+
+  // Centra el mapa cuando el geocoding encuentra un lugar (búsqueda de zona/dirección).
+  useEffect(() => {
+    if (geocode.data) mapViewRef.current?.centerOn(geocode.data);
+  }, [geocode.data]);
+
+  const searching = debouncedSearch.length > 0;
+  const showCategoryEmpty = searching && matchesCategory && visibleData.length === 0;
+  const showPlaceNotFound = searching && !matchesCategory && geocode.status !== 'pending' && geocode.data === null;
+  const showSearchEmpty = showCategoryEmpty || showPlaceNotFound;
+  const showQuietEmpty = !searching && data.length === 0;
 
   // Mapa en vivo: se suscribe a la zona del usuario (o a Resistencia si no hay GPS) para
   // recibir alertas y cambios de estado sin recargar manualmente.
@@ -128,6 +170,7 @@ export default function CitizenMapScreen() {
         ) : (
           // Mapa interactivo: marcadores por prioridad, pulso y punto del usuario.
           <AlertMapView
+            ref={mapViewRef}
             markers={map.markers}
             region={map.region}
             userCoords={location.status === 'granted' ? location.coords : null}
@@ -135,18 +178,21 @@ export default function CitizenMapScreen() {
           />
         )}
 
-        {/* Estado vacío sobre el mapa: distingue "sin resultados" de "no hay alertas". */}
-        {alerts.status === 'success' && visibleData.length === 0 ? (
+        {/* Estado vacío sobre el mapa: distingue "sin resultados" (categoría sin alertas o
+            lugar no encontrado) de "no hay alertas". Mismo componente para ambos casos de
+            "sin resultados", sin UI nueva. */}
+        {alerts.status === 'success' && showQuietEmpty ? (
           <View style={styles.center} pointerEvents="box-none">
-            {debouncedSearch ? (
-              <EmptyState
-                icon="search"
-                title="Sin resultados"
-                message={`No encontramos alertas de "${debouncedSearch}" en tu zona.`}
-              />
-            ) : (
-              <EmptyState icon="map" title="Todo tranquilo por acá" message="No hay alertas activas en tu zona." />
-            )}
+            <EmptyState icon="map" title="Todo tranquilo por acá" message="No hay alertas activas en tu zona." />
+          </View>
+        ) : null}
+        {alerts.status === 'success' && showSearchEmpty ? (
+          <View style={styles.center} pointerEvents="box-none">
+            <EmptyState
+              icon="search"
+              title="Sin resultados"
+              message={`No encontramos alertas ni lugares para "${debouncedSearch}" en tu zona.`}
+            />
           </View>
         ) : null}
 
@@ -189,7 +235,7 @@ export default function CitizenMapScreen() {
   );
 }
 
-const STATUS_OPTIONS: { key: AlertStatusKey; label: string; value: AlertFilters['status'] }[] = [
+const STATUS_OPTIONS: { key: AlertStatusKey; label: string; value: AlertStatus }[] = [
   { key: 'activa', label: 'Activas', value: 'Pending' },
   { key: 'verificada', label: 'Verificadas', value: 'Verified' },
 ];
@@ -203,14 +249,16 @@ function FiltersSheet({
 }: {
   visible: boolean;
   onClose: () => void;
-  filters: AlertFilters;
-  onChange: (f: AlertFilters) => void;
+  filters: MapFilters;
+  onChange: (f: MapFilters) => void;
   categories: CategoryDto[];
 }) {
   const { spacing } = useTheme();
   const [query, setQuery] = useState('');
 
-  const set = (patch: Partial<AlertFilters>) => onChange({ ...filters, ...patch });
+  const toggleCategory = (id: number) => onChange({ ...filters, categoryIds: toggleValue(filters.categoryIds, id) });
+  const togglePriority = (p: Priority) => onChange({ ...filters, priorities: toggleValue(filters.priorities, p) });
+  const toggleStatus = (s: AlertStatus) => onChange({ ...filters, statuses: toggleValue(filters.statuses, s) });
   // Lista de categorías agrupadas + búsqueda rápida.
   const groups = useMemo(() => groupCategories(filterCategories(categories, query)), [categories, query]);
 
@@ -233,8 +281,8 @@ function FiltersSheet({
                 <FilterChip
                   key={c.id}
                   label={c.name}
-                  selected={filters.categoryId === c.id}
-                  onPress={() => set({ categoryId: filters.categoryId === c.id ? undefined : c.id })}
+                  selected={filters.categoryIds.includes(c.id)}
+                  onPress={() => toggleCategory(c.id)}
                 />
               ))}
             </View>
@@ -247,8 +295,8 @@ function FiltersSheet({
             <FilterChip
               key={l.key}
               label={l.label}
-              selected={filters.priority === l.key}
-              onPress={() => set({ priority: filters.priority === l.key ? undefined : l.key })}
+              selected={filters.priorities.includes(l.key)}
+              onPress={() => togglePriority(l.key)}
             />
           ))}
         </View>
@@ -259,8 +307,8 @@ function FiltersSheet({
             <FilterChip
               key={s.key}
               label={s.label}
-              selected={filters.status === s.value}
-              onPress={() => set({ status: filters.status === s.value ? undefined : s.value })}
+              selected={filters.statuses.includes(s.value)}
+              onPress={() => toggleStatus(s.value)}
             />
           ))}
         </View>
@@ -272,7 +320,7 @@ function FiltersSheet({
             title="Limpiar"
             variant="tertiary"
             onPress={() => {
-              onChange({});
+              onChange(EMPTY_MAP_FILTERS);
               setQuery('');
             }}
             fullWidth

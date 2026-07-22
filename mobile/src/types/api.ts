@@ -157,6 +157,11 @@ export interface UploadTokenResponse {
   expiresAtUtc: string;
 }
 
+export interface GeocodeResult {
+  latitude: number;
+  longitude: number;
+}
+
 export type StatsPeriod = 'week' | 'month' | 'year';
 
 export interface StatsSummaryDto {
