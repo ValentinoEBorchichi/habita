@@ -155,6 +155,10 @@ builder.Services.Configure<GeocodingOptions>(builder.Configuration.GetSection(Ge
 builder.Services.AddHttpClient<IGeocodingService, GeocodingService>(client =>
     client.Timeout = TimeSpan.FromSeconds(5));
 
+// Validación antifraude de fotos (GPS + frescura del EXIF) antes de crear una alerta con foto.
+builder.Services.AddHttpClient<IImageValidationService, ImageValidationService>(client =>
+    client.Timeout = TimeSpan.FromSeconds(10));
+
 // Email: SMTP real si la sección "Smtp" está configurada; si no, el mock de dev que solo
 // registra el código/token en logs. El SMS por ahora siempre es mock.
 builder.Services.Configure<SmtpOptions>(builder.Configuration.GetSection(SmtpOptions.SectionName));

@@ -34,16 +34,23 @@ public class GlobalExceptionHandler : IExceptionHandler
 
         context.Response.StatusCode = status;
 
+        var problemDetails = new ProblemDetails
+        {
+            Status = status,
+            Title = title,
+            Detail = detail,
+        };
+        // ej. AppException.UnprocessableEntity(..., reason: "NoGps") → el cliente lee
+        // response.data.reason sin tener que parsear el Title/Detail en texto libre.
+        if (exception is AppException { Extensions: { } extensions })
+            foreach (var (key, value) in extensions)
+                problemDetails.Extensions[key] = value;
+
         return await _problemDetails.TryWriteAsync(new ProblemDetailsContext
         {
             HttpContext = context,
             Exception = exception,
-            ProblemDetails = new ProblemDetails
-            {
-                Status = status,
-                Title = title,
-                Detail = detail,
-            },
+            ProblemDetails = problemDetails,
         });
     }
 }

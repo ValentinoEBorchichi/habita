@@ -37,6 +37,9 @@ export interface ProblemDetails {
   status?: number;
   detail?: string;
   errors?: Record<string, string[]>;
+  // Extensions de ProblemDetails serializadas como propiedades planas (no anidadas). Hoy solo
+  // la usa el rechazo de foto antifraude: "NoGps" | "StaleTimestamp".
+  reason?: string;
 }
 
 export type Priority = 'Low' | 'Medium' | 'High';

@@ -13,8 +13,13 @@ namespace Habita.API.Controllers;
 public class AlertsController : ControllerBase
 {
     private readonly IAlertService _alerts;
+    private readonly IImageValidationService _imageValidation;
 
-    public AlertsController(IAlertService alerts) => _alerts = alerts;
+    public AlertsController(IAlertService alerts, IImageValidationService imageValidation)
+    {
+        _alerts = alerts;
+        _imageValidation = imageValidation;
+    }
 
     // Alertas con filtros opcionales (lat/lng/radio/categoría/prioridad/estado).
     [HttpGet]
@@ -41,6 +46,16 @@ public class AlertsController : ControllerBase
     [Authorize(Roles = "Anonymous,Citizen")]
     public async Task<ActionResult<AlertDetailDto>> Create(CreateAlertRequest request, CancellationToken ct)
     {
+        // Filtro antifraude previo, antes de guardar la foto: independiente de IReputationService
+        // (eso actúa después, cuando la comunidad/autoridad marca un reporte existente como falso).
+        // La foto sigue siendo opcional: si no hay PhotoUrl, no hay nada que validar.
+        if (!string.IsNullOrWhiteSpace(request.PhotoUrl))
+        {
+            var validation = await _imageValidation.ValidateAsync(request.PhotoUrl, ct);
+            if (!validation.IsValid)
+                throw RejectionFor(validation.Reason!.Value);
+        }
+
         // Los invitados no tienen fila en la base: se guarda reporter null, pero se conserva el
         // sujeto de su token en AnonymousReporterId para que puedan borrar su alerta en la sesión.
         var isGuest = User.IsAnonymous();
@@ -48,6 +63,21 @@ public class AlertsController : ControllerBase
         var anonymousReporterId = isGuest ? User.GetUserId() : null;
         var created = await _alerts.CreateAsync(request, reporterId, anonymousReporterId, ct);
         return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+    }
+
+    // 422 con "reason" en las Extensions: el cliente lo lee para mostrar el mensaje específico
+    // y ofrecer sacar otra foto o continuar sin foto (nunca bloquea el reporte entero).
+    private static AppException RejectionFor(ImageValidationReason reason)
+    {
+        var title = reason switch
+        {
+            ImageValidationReason.NoGps =>
+                "La foto no tiene datos de ubicación (GPS). Sacá otra foto con la ubicación activada, o continuá sin foto.",
+            ImageValidationReason.StaleTimestamp =>
+                "La foto no parece haber sido tomada recién (la fecha no coincide). Sacá una foto nueva, o continuá sin foto.",
+            _ => "No pudimos validar la foto. Sacá otra, o continuá sin foto.",
+        };
+        return AppException.UnprocessableEntity(title, new Dictionary<string, object?> { ["reason"] = reason.ToString() });
     }
 
     // Cancela una alerta. Autoridad o el dueño (reportante ciudadano / invitado), solo mientras

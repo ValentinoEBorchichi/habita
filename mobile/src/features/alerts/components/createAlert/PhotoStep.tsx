@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, Icon, Typography } from '@/components/ui';
+import { Banner, Button, Icon, Typography } from '@/components/ui';
 import { useTheme } from '@/theme/ThemeProvider';
 
 import type { LocalPhoto } from '../../services/storageService';
@@ -36,6 +36,13 @@ export function PhotoStep({ photo, onTakePhoto, onPickGallery, onClear }: PhotoS
           </Typography>
         </View>
       )}
+
+      {!photo ? (
+        <Banner
+          tone="warning"
+          title="Aviso importante: Asegúrese de enfocar claramente al animal. El reporte de contenido falso o imágenes que no correspondan disminuirá el nivel de reputación de su cuenta, pudiendo ocasionar la desvinculación definitiva de la plataforma."
+        />
+      ) : null}
 
       <View style={{ gap: spacing.sm }}>
         <Button title="Sacar foto" iconLeft="camera" onPress={onTakePhoto} fullWidth />

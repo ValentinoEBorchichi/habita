@@ -5,11 +5,13 @@ import { ScrollView } from 'react-native';
 import { BottomSheet, PermissionRationaleModal, Typography, useToast } from '@/components/ui';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useCategories } from '@/features/categories/hooks/useCategories';
+import { getPhotoRejectionReason, type PhotoRejectionReason } from '@/lib/apiError';
 import type { CategoryDto, Priority } from '@/types/api';
 import { useTheme } from '@/theme/ThemeProvider';
 
 import { useCreateAlert } from '../../hooks/useCreateAlert';
 import { CreateAlertSuccessModal } from '../CreateAlertSuccessModal';
+import { PhotoRejectedModal } from '../PhotoRejectedModal';
 import { RegistrationSuggestionModal } from '../RegistrationSuggestionModal';
 import { CategoryPriorityStep } from './CategoryPriorityStep';
 import { CreateAlertFooter } from './CreateAlertFooter';
@@ -53,6 +55,7 @@ export function CreateAlertBottomSheet({ visible, onClose, initialCoords }: Crea
   const [description, setDescription] = useState('');
   const [notify, setNotify] = useState(true);
   const [postSubmit, setPostSubmit] = useState<PostSubmit>('none');
+  const [photoRejection, setPhotoRejection] = useState<PhotoRejectionReason | null>(null);
 
   // Timer de serialización; se limpia al desmontar para no disparar un setState viejo.
   const serializeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -64,7 +67,10 @@ export function CreateAlertBottomSheet({ visible, onClose, initialCoords }: Crea
     if (serializeTimer.current) clearTimeout(serializeTimer.current);
   }, []);
 
-  const handleSubmit = useCallback(async () => {
+  // withoutPhoto: true viene de "Continuar sin foto" tras un rechazo — se ignora composer.photo
+  // en vez de esperar a que clearPhoto() propague (evitaría reenviar la misma foto rechazada por
+  // un closure stale, ya que el submit es inmediato y el estado del composer todavía no se actualizó).
+  const handleSubmit = useCallback(async ({ withoutPhoto = false }: { withoutPhoto?: boolean } = {}) => {
     if (!category) return;
     const other = isOtherCategory(category) && otherText.trim() ? otherText.trim() : '';
     const fullDescription = [other, description.trim()].filter(Boolean).join(' — ');
@@ -72,7 +78,7 @@ export function CreateAlertBottomSheet({ visible, onClose, initialCoords }: Crea
       await createAlert({
         categoryId: category.id,
         priority,
-        photo: composer.photo,
+        photo: withoutPhoto ? undefined : composer.photo,
         latitude: composer.coords?.latitude,
         longitude: composer.coords?.longitude,
         address: composer.address,
@@ -85,11 +91,28 @@ export function CreateAlertBottomSheet({ visible, onClose, initialCoords }: Crea
       // Muestra el modal de éxito recién cuando el BottomSheet terminó de cerrarse,
       // para que los dos modales nativos nunca se solapen.
       scheduleModal('success');
-    } catch {
+    } catch (err) {
       // El hook revierte el insert optimista; se conserva el borrador.
-      toast.show({ tone: 'danger', message: 'No pudimos publicar la alerta. Probá de nuevo.' });
+      const reason = getPhotoRejectionReason(err);
+      if (reason) {
+        setPhotoRejection(reason);
+      } else {
+        toast.show({ tone: 'danger', message: 'No pudimos publicar la alerta. Probá de nuevo.' });
+      }
     }
   }, [category, otherText, description, createAlert, priority, composer, notify, onClose, toast, scheduleModal]);
+
+  const handleRetakePhoto = useCallback(() => {
+    setPhotoRejection(null);
+    composer.clearPhoto();
+    setStep(1);
+  }, [composer]);
+
+  const handleContinueWithoutPhoto = useCallback(() => {
+    setPhotoRejection(null);
+    composer.clearPhoto();
+    void handleSubmit({ withoutPhoto: true });
+  }, [composer, handleSubmit]);
 
   const onSuccessClose = useCallback(() => {
     setPostSubmit('none');
@@ -161,6 +184,13 @@ export function CreateAlertBottomSheet({ visible, onClose, initialCoords }: Crea
         kind={composer.rationale ?? 'camera'}
         onAllow={composer.allowRationale}
         onDismiss={composer.dismissRationale}
+      />
+
+      <PhotoRejectedModal
+        visible={!!photoRejection}
+        reason={photoRejection}
+        onRetakePhoto={handleRetakePhoto}
+        onContinueWithoutPhoto={handleContinueWithoutPhoto}
       />
 
       <CreateAlertSuccessModal visible={postSubmit === 'success'} onClose={onSuccessClose} />

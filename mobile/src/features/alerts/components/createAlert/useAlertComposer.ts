@@ -36,6 +36,9 @@ export function useAlertComposer(initialCoords: Coords | null): AlertComposer {
   const [address, setAddress] = useState('');
   const [locating, setLocating] = useState(false);
   const [rationale, setRationale] = useState<PermissionKind | null>(null);
+  // Distingue el rationale de ubicación pedido desde "Sacar foto" (debe abrir la cámara al
+  // resolverse, con o sin el permiso) del pedido desde "Usar mi ubicación" (debe fetchear coords).
+  const [pendingCameraAfterLocation, setPendingCameraAfterLocation] = useState(false);
 
   const reverseGeocode = useCallback(async (c: Coords) => {
     try {
@@ -64,16 +67,34 @@ export function useAlertComposer(initialCoords: Coords | null): AlertComposer {
     setPhoto({ uri: a.uri, mimeType: a.mimeType ?? undefined, fileName: a.fileName ?? undefined });
   };
 
+  // exif: true en ambos — la validación antifraude del servidor (MetadataExtractor) necesita
+  // el GPS y la fecha de captura embebidos en el archivo; sin esto, quality<1 los descarta.
   const launchCamera = useCallback(async () => {
-    applyAsset(await ImagePicker.launchCameraAsync({ quality: 0.6, mediaTypes: ['images'] }));
+    applyAsset(
+      await ImagePicker.launchCameraAsync({ quality: 0.6, mediaTypes: ['images'], exif: true }),
+    );
   }, []);
+
+  // Antes de abrir la cámara, chequea permiso de ubicación además del de cámara: sin permiso
+  // de ubicación el SO probablemente no graba GPS en la foto, y esa foto va a rebotar en la
+  // validación del servidor. Nunca bloquea la cámara por esto — si no hay permiso (o lo
+  // rechaza), se abre igual; el caso "sin GPS" ya tiene su propio flujo de rechazo más adelante.
+  const openCameraWithLocationCheck = useCallback(async () => {
+    const locPerm = await Location.getForegroundPermissionsAsync();
+    if (!locPerm.granted && locPerm.canAskAgain) {
+      setPendingCameraAfterLocation(true);
+      setRationale('location');
+      return;
+    }
+    await launchCamera();
+  }, [launchCamera]);
 
   const takePhoto = useCallback(async () => {
     const perm = await ImagePicker.getCameraPermissionsAsync();
-    if (perm.granted) return launchCamera();
+    if (perm.granted) return openCameraWithLocationCheck();
     if (perm.canAskAgain) return setRationale('camera');
     toast.show({ tone: 'warning', message: 'Activá la cámara desde los ajustes del teléfono.' });
-  }, [launchCamera, toast]);
+  }, [openCameraWithLocationCheck, toast]);
 
   const pickFromGallery = useCallback(async () => {
     const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -81,7 +102,9 @@ export function useAlertComposer(initialCoords: Coords | null): AlertComposer {
       toast.show({ tone: 'warning', message: 'No pudimos acceder a la galería.' });
       return;
     }
-    applyAsset(await ImagePicker.launchImageLibraryAsync({ quality: 0.6, mediaTypes: ['images'] }));
+    applyAsset(
+      await ImagePicker.launchImageLibraryAsync({ quality: 0.6, mediaTypes: ['images'], exif: true }),
+    );
   }, [toast]);
 
   const clearPhoto = useCallback(() => setPhoto(undefined), []);
@@ -109,17 +132,28 @@ export function useAlertComposer(initialCoords: Coords | null): AlertComposer {
 
   const allowRationale = useCallback(async () => {
     const kind = rationale;
+    const forPhoto = pendingCameraAfterLocation;
     setRationale(null);
+    setPendingCameraAfterLocation(false);
     if (kind === 'camera') {
       const perm = await ImagePicker.requestCameraPermissionsAsync();
-      if (perm.granted) await launchCamera();
+      if (perm.granted) await openCameraWithLocationCheck();
     } else if (kind === 'location') {
       const perm = await Location.requestForegroundPermissionsAsync();
-      if (perm.status === 'granted') await fetchLocation();
+      // Venía de "Sacar foto": la cámara se abre con o sin el permiso (nunca bloquea).
+      if (forPhoto) await launchCamera();
+      else if (perm.status === 'granted') await fetchLocation();
     }
-  }, [rationale, launchCamera, fetchLocation]);
+  }, [rationale, pendingCameraAfterLocation, openCameraWithLocationCheck, launchCamera, fetchLocation]);
 
-  const dismissRationale = useCallback(() => setRationale(null), []);
+  const dismissRationale = useCallback(() => {
+    const forPhoto = pendingCameraAfterLocation;
+    setRationale(null);
+    setPendingCameraAfterLocation(false);
+    // Si venía de "Sacar foto", rechazar el permiso de ubicación no cancela la foto: se abre
+    // la cámara igual (sin GPS, esa foto puede rebotar después en la validación del servidor).
+    if (forPhoto) void launchCamera();
+  }, [pendingCameraAfterLocation, launchCamera]);
 
   return {
     photo,
