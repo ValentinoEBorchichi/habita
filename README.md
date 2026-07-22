@@ -57,6 +57,17 @@ string a tu PostgreSQL. `appsettings.json` queda con las claves vacías.
 > es el service account de Firebase Admin y **nunca** se commitea. La private key se queda en
 > el server: el cliente sube las fotos con una **signed URL V4** de corta duración.
 
+> **Geocoding (opcional, no fail-fast):** `"Geocoding": { "Key": "<tu-key>" }` habilita el
+> buscador de zona/dirección del mapa del ciudadano (`GET /api/geocode`, proxy a Google
+> Geocoding API). Es una key **distinta** de la de Google Maps del cliente (`mobile/app.json`,
+> restringida al paquete Android) — restringila por IP. Si falta o la key generó (ej.
+> `REQUEST_DENIED`, timeout), el endpoint devuelve 204 en vez de romper: la búsqueda por
+> categoría sigue funcionando igual, solo la de lugar no encuentra nada.
+
+> **Rate limiting:** `POST /auth/login`, `/auth/guest/request-code` y
+> `/auth/register/request-code` están limitados a **5 intentos / 5 min por IP** (nativo de
+> ASP.NET Core, sin config adicional).
+
 En Development, al arrancar se aplican las migraciones automáticamente (la última es
 **`AlertStatusLogAuthorityNullable`** — hace `AlertStatusLog.AuthorityId` nullable para el log
 de creación, ver más abajo) y se seedean roles + usuarios demo, ~60 alertas de prueba (para el
@@ -159,7 +170,8 @@ Los tokens y componentes reutilizables viven en `mobile/src`:
   desde el barrel: `import { Button, AlertCard, … } from '@/components/ui'`.
 
 Para ver **todos los componentes en ambos temas**, abrí la pantalla temporal
-**kitchen sink** navegando a la ruta `/kitchen-sink` (quitar antes de release).
+**kitchen sink** navegando a la ruta `/kitchen-sink`. Solo funciona en un build de **dev**
+(`__DEV__`) — en una build de release la ruta rebota sola a onboarding, no hace falta sacarla.
 
 Reglas del DS: usar siempre tokens (nunca hex sueltos), targets táctiles ≥48px,
 y el color **nunca va solo** (severidad/estado = color + ícono + texto).
@@ -185,10 +197,14 @@ app/
 ```
 
 - **Mapa del ciudadano (Fase 6):** mapa interactivo real con `react-native-maps`
-  —markers por prioridad, pulse en los recientes, tu posición— y **crear alerta**
-  desde el FAB (3 pasos, foto opcional). **Buscador** por animal/categoría (filtra los
-  markers en vivo; zona/dirección queda para una fase con geocoding) y **botón de
-  recentrar** sobre el mapa. El mapa de la autoridad sigue como placeholder.
+  —markers agrupados con `supercluster`, pulse en los recientes, tu posición— y **crear alerta**
+  desde el FAB (3 pasos, foto opcional). **Buscador**: si el texto matchea una categoría conocida
+  filtra los markers en vivo (con **selección múltiple** de categoría/prioridad/estado desde los
+  filtros — OR dentro de cada grupo, AND entre grupos); si no matchea ninguna, se interpreta como
+  zona/dirección y centra el mapa vía un proxy de **Google Geocoding API** en el backend (nunca
+  falla fuerte: sin resultado, mismo estado de "sin resultados"). **Botón de recentrar** sobre el
+  mapa. El mapa de la **autoridad** usa el mismo `AlertMapView` (no es un placeholder) y también
+  recibe alertas/cambios de estado en **tiempo real** por SignalR, igual que el del ciudadano.
 - **Eliminar reporte (soft delete):** en el detalle, el dueño (Citizen o el guest que la
   creó) o una autoridad pueden cancelar una alerta **mientras siga `Pending` y sin
   validaciones**. Confirma con un modal; la alerta cancelada desaparece del mapa y de
@@ -219,7 +235,8 @@ app/
 > **eliminar** + `upload-token`), así que alertas, categorías y perfil pegan al backend real.
 > La **foto** de las alertas usa **Firebase Storage real**: el backend firma una signed URL V4
 > y el cliente sube el binario con `expo-file-system` (no `fetch().blob()` — ver `agt.md §17`).
-> Lo único que sigue con **fixtures de dev** es **Stats** (`StatsController` llega en Fase 9).
+> **Stats también es real** (`StatsController`, resumen + heatmap + export PDF) desde Fase 9 —
+> no quedan pantallas con fixtures de dev salvo que el backend esté abajo.
 
 ---
 
