@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
 using Habita.API.Configuration;
 using Habita.API.Data;
 using Habita.API.Hubs;
@@ -9,6 +10,8 @@ using Habita.API.Models;
 using Habita.API.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
@@ -77,6 +80,37 @@ builder.Services
     });
 
 builder.Services.AddAuthorization();
+
+// Rate limiting: freno básico de fuerza bruta / spam en los endpoints de auth que verifican
+// contraseña o disparan un SMS/email (login, y los request-code de guest/registro). 5 intentos
+// cada 5 minutos por IP; sin cola (rechaza directo con 429). Nativo de ASP.NET Core, sin
+// paquete nuevo.
+builder.Services.AddRateLimiter(options =>
+{
+    options.OnRejected = async (context, ct) =>
+    {
+        context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+        var problemDetails = context.HttpContext.RequestServices.GetRequiredService<IProblemDetailsService>();
+        await problemDetails.TryWriteAsync(new ProblemDetailsContext
+        {
+            HttpContext = context.HttpContext,
+            ProblemDetails = new ProblemDetails
+            {
+                Status = StatusCodes.Status429TooManyRequests,
+                Title = "Demasiados intentos. Probá de nuevo en unos minutos.",
+            },
+        });
+    };
+
+    options.AddPolicy("auth", httpContext => RateLimitPartition.GetFixedWindowLimiter(
+        partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        factory: _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 5,
+            Window = TimeSpan.FromMinutes(5),
+            QueueLimit = 0,
+        }));
+});
 
 // CORS: abierto en desarrollo (el backend soporta el futuro cliente web desde el inicio).
 builder.Services.AddCors(options =>
@@ -157,6 +191,7 @@ else
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 app.MapControllers();
 app.MapHub<AlertsHub>("/hubs/alerts");

@@ -1,3 +1,4 @@
+import { Redirect } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -269,6 +270,11 @@ export default function KitchenSinkScreen() {
   const toast = useToast();
   const [sheet, setSheet] = useState(false);
   const [modal, setModal] = useState(false);
+
+  // Vista de prueba del sistema de diseño: no debe ser alcanzable fuera de un build de dev
+  // (ni por deep link ni tipeando la ruta a mano en una release). Va después de los hooks
+  // para no romper las Rules of Hooks.
+  if (!__DEV__) return <Redirect href="/onboarding" />;
 
   const openSheet = () => setSheet(true);
   const openModal = () => setModal(true);

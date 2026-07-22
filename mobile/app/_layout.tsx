@@ -62,8 +62,9 @@ function RootNavigator() {
     if (isLoading || !bootChecked) return;
 
     const current = segments[0];
-    // Vista de prueba del sistema de diseño; nunca redirigir desde ahí.
-    if (current === 'kitchen-sink') return;
+    // Vista de prueba del sistema de diseño; nunca redirigir desde ahí (solo en dev — en
+    // release la pantalla se auto-redirige, ver app/kitchen-sink.tsx).
+    if (current === 'kitchen-sink' && __DEV__) return;
 
     // Sin sesión → flujo de entrada. El usuario elige en el onboarding; las pantallas
     // de auth también son accesibles desde ahí.

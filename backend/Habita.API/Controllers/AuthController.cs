@@ -2,6 +2,7 @@ using Habita.API.DTOs.Auth;
 using Habita.API.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Habita.API.Controllers;
 
@@ -26,7 +27,9 @@ public class AuthController : ControllerBase
         => Ok(await _auth.RegisterAsync(request, ct));
 
     // Envía un código SMS de 6 dígitos (mock en dev) para iniciar una sesión de invitado verificada.
+    // Rate limit: 5 cada 5 min por IP (frena spam de SMS).
     [HttpPost("guest/request-code")]
+    [EnableRateLimiting("auth")]
     public async Task<IActionResult> RequestGuestCode(RequestPhoneCodeRequest request, CancellationToken ct)
     {
         await _auth.RequestGuestCodeAsync(request, ct);
@@ -39,7 +42,9 @@ public class AuthController : ControllerBase
         => Ok(await _auth.VerifyGuestPhoneAsync(request, ct));
 
     // Envía un código de 6 dígitos por email (SMTP real) para iniciar el registro. 409 si el email existe.
+    // Rate limit: 5 cada 5 min por IP (frena spam de email).
     [HttpPost("register/request-code")]
+    [EnableRateLimiting("auth")]
     public async Task<IActionResult> RequestRegisterCode(RequestEmailCodeRequest request, CancellationToken ct)
     {
         await _auth.RequestRegisterCodeAsync(request, ct);
@@ -52,7 +57,9 @@ public class AuthController : ControllerBase
         => Ok(await _auth.VerifyRegistrationAsync(request, ct));
 
     // Valida las credenciales y devuelve tokens de acceso + refresh con el rol detectado.
+    // Rate limit: 5 cada 5 min por IP (frena fuerza bruta).
     [HttpPost("login")]
+    [EnableRateLimiting("auth")]
     public async Task<ActionResult<AuthResponse>> Login(LoginRequest request, CancellationToken ct)
         => Ok(await _auth.LoginAsync(request, ct));
 
