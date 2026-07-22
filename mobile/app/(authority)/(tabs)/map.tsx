@@ -6,7 +6,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Banner, Button, EmptyState, Typography } from '@/components/ui';
 import { useAlerts } from '@/features/alerts/hooks/useAlerts';
 import { AlertMapView } from '@/features/map/components/AlertMapView';
-import { useAlertMap } from '@/features/map/hooks/useAlertMap';
+import { DEFAULT_REGION, useAlertMap } from '@/features/map/hooks/useAlertMap';
+import { useMapRealtime } from '@/features/map/hooks/useMapRealtime';
 import { useUserLocation } from '@/features/map/hooks/useUserLocation';
 import { isNetworkError } from '@/lib/network';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -29,6 +30,18 @@ export default function AuthorityMapScreen() {
     alerts: data,
     userCoords: location.status === 'granted' ? location.coords : null,
   });
+
+  // Mapa en vivo: se suscribe a la zona operativa para recibir alertas nuevas y cambios de
+  // estado sin recargar manualmente (mismo mecanismo que el mapa del ciudadano).
+  const areaCoords = useMemo(
+    () =>
+      location.coords ?? {
+        latitude: DEFAULT_REGION.latitude,
+        longitude: DEFAULT_REGION.longitude,
+      },
+    [location.coords],
+  );
+  useMapRealtime(areaCoords);
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.bg }]} edges={['top']}>
