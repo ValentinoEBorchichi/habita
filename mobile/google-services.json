@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "496584392625",
+    "project_id": "habita-app-aa88b",
+    "storage_bucket": "habita-app-aa88b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:496584392625:android:85896e034007737ded4790",
+        "android_client_info": {
+          "package_name": "com.habita.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDhhNBSaxfcV_I20WgWtGXezlqouwM-ca4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

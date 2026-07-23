@@ -1,11 +1,13 @@
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ScreenError } from '@/components/screens';
-import { Button, Card, EmptyState, Icon, Skeleton, Typography } from '@/components/ui';
+import { Banner, Button, Card, EmptyState, Icon, Skeleton, Typography } from '@/components/ui';
 import type { IconKey } from '@/constants/icons';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { usePushRegistration } from '@/features/notifications/PushRegistrationProvider';
 import { useProfile } from '@/features/profile/hooks/useProfile';
 import { getReputation } from '@/features/profile/reputation';
 import { MIN_TOUCH_TARGET } from '@/theme/tokens';
@@ -16,6 +18,8 @@ export default function CitizenProfileScreen() {
   const router = useRouter();
   const { isAnonymous, signOut } = useAuth();
   const profile = useProfile();
+  const push = usePushRegistration();
+  const [bannerDismissed, setBannerDismissed] = useState(false);
 
   // Anónimo: sin contenido de perfil; se invita a registrarse.
   if (isAnonymous) {
@@ -60,6 +64,16 @@ export default function CitizenProfileScreen() {
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.bg }]} edges={['top']}>
       <ScrollView contentContainerStyle={{ padding: spacing.md, gap: spacing.md }}>
+        {push.status === 'denied' && !bannerDismissed ? (
+          <Banner
+            tone="info"
+            icon="notifications"
+            title="Notificaciones desactivadas"
+            message="No te vamos a avisar cuando cambie el estado de tus reportes."
+            onClose={() => setBannerDismissed(true)}
+          />
+        ) : null}
+
         {/* Encabezado: avatar + nombre + zona */}
         <View style={styles.header}>
           <View style={[styles.avatar, { backgroundColor: colors.primary100 }]}>
@@ -82,6 +96,7 @@ export default function CitizenProfileScreen() {
         {/* Lista de accesos: Mis reportes + Configuración */}
         <View style={{ gap: 2 }}>
           <SettingRow icon="time" label="Mis reportes" onPress={() => router.push('/profile/history')} />
+          <SettingRow icon="notifications" label="Notificaciones" onPress={() => router.push('/notifications')} />
           <SettingRow icon="settings" label="Configuración" onPress={() => router.push('/profile/settings')} />
         </View>
 

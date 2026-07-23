@@ -12,6 +12,8 @@ public class NotificationConfiguration : IEntityTypeConfiguration<Notification>
         builder.HasKey(n => n.Id);
 
         builder.Property(n => n.Type).HasConversion<string>().HasMaxLength(32);
+        builder.Property(n => n.Title).IsRequired().HasMaxLength(200);
+        builder.Property(n => n.Body).IsRequired().HasMaxLength(500);
 
         builder.HasIndex(n => new { n.UserId, n.Read });
 

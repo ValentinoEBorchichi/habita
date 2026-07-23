@@ -9,6 +9,7 @@ export default function AuthorityLayout() {
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="authority/alert/[id]" />
       <Stack.Screen name="authority/categories" />
+      <Stack.Screen name="notifications" />
     </Stack>
   );
 }

@@ -194,3 +194,20 @@ export interface CategoryCountDto {
   iconKey: string;
   count: number;
 }
+
+export type NotificationTypeDto =
+  | 'AlertStatusChanged'
+  | 'NewAlertNearby'
+  | 'AlertConfirmed'
+  | 'AlertResolved'
+  | 'ReputationChanged';
+
+export interface NotificationDto {
+  id: string;
+  type: NotificationTypeDto;
+  alertId: string | null;
+  title: string;
+  body: string;
+  read: boolean;
+  createdAt: string;
+}

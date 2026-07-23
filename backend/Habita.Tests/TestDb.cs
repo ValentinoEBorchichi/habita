@@ -1,6 +1,7 @@
 using Habita.API.Data;
 using Habita.API.Models;
 using Habita.API.Models.Enums;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
@@ -69,6 +70,36 @@ public sealed class TestDb : IDisposable
         Db.Alerts.Add(alert);
         Db.SaveChanges();
         return alert;
+    }
+
+    // Inserta un usuario y lo asocia al rol dado en AspNetUserRoles/AspNetRoles, escribiendo
+    // directo por EF (sin UserManager/RoleManager, como el resto de este fixture). Necesario
+    // para probar lecturas que resuelven destinatarios por rol (ej. NotificationService).
+    public User AddUserWithRole(string displayName, UserRole role)
+    {
+        var user = new User
+        {
+            Id = Guid.NewGuid().ToString(),
+            UserName = $"{Guid.NewGuid():N}@test.local",
+            Email = $"{Guid.NewGuid():N}@test.local",
+            DisplayName = displayName,
+            Role = role,
+            CreatedAt = DateTime.UtcNow,
+        };
+        Db.Users.Add(user);
+
+        var roleName = role.ToString();
+        var identityRole = Db.Roles.FirstOrDefault(r => r.Name == roleName);
+        if (identityRole is null)
+        {
+            identityRole = new IdentityRole(roleName) { NormalizedName = roleName.ToUpperInvariant() };
+            Db.Roles.Add(identityRole);
+        }
+        Db.SaveChanges();
+
+        Db.UserRoles.Add(new IdentityUserRole<string> { UserId = user.Id, RoleId = identityRole.Id });
+        Db.SaveChanges();
+        return user;
     }
 
     public int ReputationOf(string userId)

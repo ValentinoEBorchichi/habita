@@ -19,15 +19,17 @@ public partial class AlertService : IAlertService
     private readonly AppDbContext _db;
     private readonly IReputationService _reputation;
     private readonly IAlertRealtimeNotifier _realtime;
+    private readonly INotificationService _notifications;
     private readonly ITextSanitizer _sanitizer;
 
     public AlertService(
         AppDbContext db, IReputationService reputation, IAlertRealtimeNotifier realtime,
-        ITextSanitizer sanitizer)
+        INotificationService notifications, ITextSanitizer sanitizer)
     {
         _db = db;
         _reputation = reputation;
         _realtime = realtime;
+        _notifications = notifications;
         _sanitizer = sanitizer;
     }
 
@@ -78,6 +80,7 @@ public partial class AlertService : IAlertService
             alert.Category = category; // ya cargada arriba; ToListItem lee Category.Name/IconKey
             var listItem = AlertMapper.ToListItem(alert, callerId: string.Empty, isFollowing: false, distanceMeters: null);
             await _realtime.NewAlertNearbyAsync(alert, listItem, ct);
+            await _notifications.NotifyAuthoritiesOfHighPriorityAlertAsync(alert, ct);
         }
 
         // El creador es el reportante (registrado) o el invitado; nunca una autoridad acá.
@@ -171,7 +174,10 @@ public partial class AlertService : IAlertService
         // Las confirmaciones siempre cambian; el estado solo en una transición automática.
         await _realtime.ConfirmationsUpdatedAsync(alert, ct);
         if (becameVerified || becameFalse)
+        {
             await _realtime.StatusChangedAsync(alert, ct);
+            await _notifications.NotifyStatusChangedAsync(alert, ct);
+        }
 
         return (await GetByIdAsync(id, citizenId, callerIsAuthority: false, ct))!;
     }
@@ -219,6 +225,7 @@ public partial class AlertService : IAlertService
 
         // El ciudadano que está viendo el detalle de esta alerta ve el cambio en vivo.
         await _realtime.StatusChangedAsync(alert, ct);
+        await _notifications.NotifyStatusChangedAsync(alert, ct);
 
         return (await GetByIdAsync(id, authorityId, callerIsAuthority: true, ct))!;
     }

@@ -5,7 +5,7 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { Icon } from './Icon';
 import { Modal } from './Modal';
 
-export type PermissionKind = 'camera' | 'location';
+export type PermissionKind = 'camera' | 'location' | 'notifications';
 
 export interface PermissionRationaleModalProps {
   visible: boolean;
@@ -16,7 +16,7 @@ export interface PermissionRationaleModalProps {
   onDismiss: () => void;
 }
 
-const COPY: Record<PermissionKind, { icon: 'camera' | 'location'; title: string; message: string }> = {
+const COPY: Record<PermissionKind, { icon: 'camera' | 'location' | 'notifications'; title: string; message: string }> = {
   camera: {
     icon: 'camera',
     title: 'Permití la cámara',
@@ -26,6 +26,11 @@ const COPY: Record<PermissionKind, { icon: 'camera' | 'location'; title: string;
     icon: 'location',
     title: 'Permití la ubicación',
     message: 'Usamos tu ubicación para marcar dónde viste al animal y avisar a los vecinos cercanos. Si preferís, podés escribir la dirección a mano.',
+  },
+  notifications: {
+    icon: 'notifications',
+    title: 'Activá las notificaciones',
+    message: 'Te avisamos cuando cambie el estado de un reporte que te importa, o si sos autoridad, cuando aparezca una alerta urgente cerca.',
   },
 };
 

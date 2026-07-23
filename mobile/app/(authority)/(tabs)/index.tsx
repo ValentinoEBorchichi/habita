@@ -4,12 +4,13 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { OfflineNotice, ScreenError } from '@/components/screens';
-import { AlertCard, BottomSheet, Button, EmptyState, Skeleton, StatCard, Typography } from '@/components/ui';
+import { AlertCard, Banner, BottomSheet, Button, EmptyState, Skeleton, StatCard, Typography } from '@/components/ui';
 import { AlertListItem } from '@/features/alerts/components/AlertListItem';
 import { useAlerts } from '@/features/alerts/hooks/useAlerts';
 import { timeAgo, urgencyScore } from '@/features/alerts/mappers';
 import { useStatsSummary } from '@/features/authority/hooks/useStats';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { usePushRegistration } from '@/features/notifications/PushRegistrationProvider';
 import { isNetworkError } from '@/lib/network';
 import { useTheme } from '@/theme/ThemeProvider';
 
@@ -17,6 +18,7 @@ export default function AuthorityDashboardScreen() {
   const { colors, spacing } = useTheme();
   const router = useRouter();
   const { user, signOut } = useAuth();
+  const push = usePushRegistration();
   const [accountOpen, setAccountOpen] = useState(false);
   const stats = useStatsSummary('week');
   const alerts = useAlerts({});
@@ -73,11 +75,26 @@ export default function AuthorityDashboardScreen() {
           </View>
           <Button
             variant="icon"
+            icon="notifications"
+            onPress={() => router.push('/notifications')}
+            accessibilityLabel="Notificaciones"
+          />
+          <Button
+            variant="icon"
             icon="settings"
             onPress={() => setAccountOpen(true)}
             accessibilityLabel="Cuenta y ajustes"
           />
         </View>
+
+        {push.status === 'denied' ? (
+          <Banner
+            tone="warning"
+            icon="notifications"
+            title="Notificaciones desactivadas"
+            message="Podés perderte alertas urgentes cerca tuyo. Activalas desde los ajustes del sistema."
+          />
+        ) : null}
 
         {offline ? <OfflineNotice lastUpdated={lastSync} /> : null}
 

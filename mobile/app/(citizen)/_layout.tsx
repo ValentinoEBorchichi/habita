@@ -10,6 +10,7 @@ export default function CitizenLayout() {
       <Stack.Screen name="profile/edit" />
       <Stack.Screen name="profile/settings" />
       <Stack.Screen name="profile/history" />
+      <Stack.Screen name="notifications" />
     </Stack>
   );
 }

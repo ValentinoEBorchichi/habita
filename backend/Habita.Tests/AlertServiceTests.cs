@@ -1,4 +1,5 @@
 using Habita.API.DTOs.Alerts;
+using Habita.API.DTOs.Notifications;
 using Habita.API.Infrastructure;
 using Habita.API.Models;
 using Habita.API.Models.Enums;
@@ -9,9 +10,10 @@ namespace Habita.Tests;
 
 public class AlertServiceTests
 {
-    private static AlertService NewService(TestDb fx, IAlertRealtimeNotifier? notifier = null)
+    private static AlertService NewService(
+        TestDb fx, IAlertRealtimeNotifier? notifier = null, INotificationService? notifications = null)
         => new(fx.Db, new ReputationService(fx.Db), notifier ?? new RecordingRealtimeNotifier(),
-            new TextSanitizer());
+            notifications ?? new RecordingNotificationService(), new TextSanitizer());
 
     // Registra los emits de SignalR para que los tests verifiquen el contrato de tiempo real.
     private sealed class RecordingRealtimeNotifier : IAlertRealtimeNotifier
@@ -41,6 +43,31 @@ public class AlertServiceTests
         }
     }
 
+    // Registra las llamadas de push/in-app para que los tests verifiquen el enganche sin tocar Firebase.
+    private sealed class RecordingNotificationService : INotificationService
+    {
+        public int AuthoritiesNotified { get; private set; }
+        public int StatusChangedNotified { get; private set; }
+
+        public Task NotifyAuthoritiesOfHighPriorityAlertAsync(Alert alert, CancellationToken ct = default)
+        {
+            AuthoritiesNotified++;
+            return Task.CompletedTask;
+        }
+
+        public Task NotifyStatusChangedAsync(Alert alert, CancellationToken ct = default)
+        {
+            StatusChangedNotified++;
+            return Task.CompletedTask;
+        }
+
+        public Task<IReadOnlyList<NotificationDto>> ListAsync(string userId, CancellationToken ct = default)
+            => Task.FromResult<IReadOnlyList<NotificationDto>>([]);
+
+        public Task MarkReadAsync(Guid id, string userId, CancellationToken ct = default)
+            => Task.CompletedTask;
+    }
+
     private static CreateAlertRequest NewAlertRequest(TestDb fx, Priority priority)
     {
         var categoryId = fx.Db.FaunaCategories.Where(c => c.IsActive).Select(c => c.Id).First();
@@ -60,6 +87,19 @@ public class AlertServiceTests
         Assert.Equal(1, notifier.NewAlertNearby);
         Assert.NotNull(notifier.LastNewAlert);
         Assert.False(notifier.LastNewAlert!.IsMine); // broadcast payload is per-user-neutral
+    }
+
+    [Fact]
+    public async Task Creating_a_high_priority_alert_notifies_authorities()
+    {
+        using var fx = new TestDb();
+        var reporter = fx.AddUser("Reporter");
+        var notifications = new RecordingNotificationService();
+        var sut = NewService(fx, notifications: notifications);
+
+        await sut.CreateAsync(NewAlertRequest(fx, Priority.High), reporter.Id, null);
+
+        Assert.Equal(1, notifications.AuthoritiesNotified);
     }
 
     [Fact]
@@ -92,6 +132,22 @@ public class AlertServiceTests
     }
 
     [Fact]
+    public async Task Changing_status_notifies_the_reporter()
+    {
+        using var fx = new TestDb();
+        var reporter = fx.AddUser("Reporter");
+        var authority = fx.AddUser("Authority");
+        var alert = fx.AddAlert(reporter.Id);
+        var notifications = new RecordingNotificationService();
+        var sut = NewService(fx, notifications: notifications);
+
+        await sut.ChangeStatusAsync(
+            alert.Id, new ChangeStatusRequest(AlertStatus.InProgress, "En camino"), authority.Id);
+
+        Assert.Equal(1, notifications.StatusChangedNotified);
+    }
+
+    [Fact]
     public async Task Validating_to_the_verify_threshold_emits_confirmations_and_a_status_change()
     {
         using var fx = new TestDb();
@@ -110,6 +166,26 @@ public class AlertServiceTests
         Assert.Equal(3, notifier.ConfirmationsUpdated);
         Assert.Equal(1, notifier.StatusChanged);
         Assert.Equal(AlertStatus.Verified, fx.StatusOf(alert.Id));
+    }
+
+    [Fact]
+    public async Task Validating_to_the_verify_threshold_notifies_the_reporter_once()
+    {
+        using var fx = new TestDb();
+        var reporter = fx.AddUser("Reporter");
+        var alert = fx.AddAlert(reporter.Id);
+        var notifications = new RecordingNotificationService();
+        var sut = NewService(fx, notifications: notifications);
+
+        for (var i = 0; i < 3; i++)
+        {
+            var citizen = fx.AddUser($"Citizen{i}");
+            await sut.ValidateAsync(alert.Id, new ValidateAlertRequest(ValidationVote.Confirm), citizen.Id);
+        }
+
+        // Solo la 3.ra validación cruza el umbral (auto-transición a Verified); las dos
+        // primeras solo actualizan confirmaciones, sin notificar cambio de estado.
+        Assert.Equal(1, notifications.StatusChangedNotified);
     }
 
     [Fact]
@@ -587,7 +663,7 @@ public class AlertServiceTests
     private sealed class FailingAlertService : AlertService
     {
         public FailingAlertService(TestDb fx, IAlertRealtimeNotifier notifier)
-            : base(fx.Db, new ReputationService(fx.Db), notifier, new TextSanitizer()) { }
+            : base(fx.Db, new ReputationService(fx.Db), notifier, new RecordingNotificationService(), new TextSanitizer()) { }
 
         protected override Task AddInitialStatusLogAsync(Alert alert, CancellationToken ct)
             => throw new InvalidOperationException("Simulated mid-transaction failure.");

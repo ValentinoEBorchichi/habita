@@ -5,6 +5,7 @@ import { ScrollView } from 'react-native';
 import { BottomSheet, PermissionRationaleModal, Typography, useToast } from '@/components/ui';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useCategories } from '@/features/categories/hooks/useCategories';
+import { usePushRegistration } from '@/features/notifications/PushRegistrationProvider';
 import { getPhotoRejectionReason, type PhotoRejectionReason } from '@/lib/apiError';
 import type { CategoryDto, Priority } from '@/types/api';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -44,6 +45,7 @@ export function CreateAlertBottomSheet({ visible, onClose, initialCoords }: Crea
   const toast = useToast();
   const router = useRouter();
   const { isAnonymous } = useAuth();
+  const push = usePushRegistration();
   const categories = useCategories();
   const { createAlert, isPending, isUploadingPhoto } = useCreateAlert();
   const composer = useAlertComposer(initialCoords);
@@ -116,9 +118,15 @@ export function CreateAlertBottomSheet({ visible, onClose, initialCoords }: Crea
 
   const onSuccessClose = useCallback(() => {
     setPostSubmit('none');
-    // A los invitados se les sugiere registrarse, recién cuando el modal de éxito se cerró.
-    if (isAnonymous) scheduleModal('register');
-  }, [isAnonymous, scheduleModal]);
+    // A los invitados se les sugiere registrarse, recién cuando el modal de éxito se cerró. Un
+    // invitado no puede registrar push token (el backend lo rechaza), así que el pedido de
+    // notificaciones solo aplica a quien ya está registrado.
+    if (isAnonymous) {
+      scheduleModal('register');
+    } else {
+      push.requestOnce();
+    }
+  }, [isAnonymous, scheduleModal, push]);
 
   return (
     <>

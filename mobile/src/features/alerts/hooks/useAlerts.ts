@@ -1,5 +1,6 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { usePushRegistration } from '@/features/notifications/PushRegistrationProvider';
 import type { AlertFilters, AlertStatus, ValidationVote } from '@/types/api';
 
 import { alertsService } from '../services/alertsService';
@@ -75,13 +76,17 @@ export function useValidateAlert(id: string) {
 // saber si hay que seguir (POST) o dejar de seguir (DELETE).
 export function useFollowAlert(id: string) {
   const qc = useQueryClient();
+  const push = usePushRegistration();
   return useMutation({
     mutationFn: (isFollowing: boolean) =>
       isFollowing ? alertsService.unfollow(id) : alertsService.follow(id),
-    onSuccess: () => {
+    onSuccess: (_data, wasFollowing) => {
       void qc.invalidateQueries({ queryKey: alertKeys.detail(id) });
       void qc.invalidateQueries({ queryKey: alertKeys.followed() });
       void qc.invalidateQueries({ queryKey: alertKeys.all });
+      // Recién empezó a seguir (no al dejar de seguir): momento "relevante" para pedir
+      // notificaciones si todavía no se pidió.
+      if (!wasFollowing) push.requestOnce();
     },
   });
 }

@@ -9,6 +9,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { ToastProvider } from '@/components/ui';
 import { AuthProvider, useAuth } from '@/features/auth/AuthProvider';
+import { useNotificationResponseHandler } from '@/features/notifications/hooks/useNotificationResponseHandler';
+import { PushRegistrationProvider } from '@/features/notifications/PushRegistrationProvider';
 import { loadOnboardingSeen } from '@/features/onboarding/storage';
 import { queryClient } from '@/lib/queryClient';
 import { useAppFonts } from '@/theme/fonts';
@@ -35,12 +37,14 @@ export default function RootLayout() {
         <SafeAreaProvider>
           <AuthProvider>
             <ThemeProvider>
-              <ToastProvider>
-                <StatusBar style="auto" />
-                <ErrorBoundary>
-                  <RootNavigator />
-                </ErrorBoundary>
-              </ToastProvider>
+              <PushRegistrationProvider>
+                <ToastProvider>
+                  <StatusBar style="auto" />
+                  <ErrorBoundary>
+                    <RootNavigator />
+                  </ErrorBoundary>
+                </ToastProvider>
+              </PushRegistrationProvider>
             </ThemeProvider>
           </AuthProvider>
         </SafeAreaProvider>
@@ -55,6 +59,7 @@ function RootNavigator() {
   const segments = useSegments();
   const router = useRouter();
   const [bootChecked, setBootChecked] = useState(false);
+  useNotificationResponseHandler();
 
   // Carga el flag de onboarding una vez antes de decidir la navegación.
   useEffect(() => {

@@ -143,6 +143,7 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IAlertService, AlertService>();
 builder.Services.AddScoped<IAlertRealtimeNotifier, AlertRealtimeNotifier>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IReputationService, ReputationService>();
 builder.Services.AddScoped<IStatsService, StatsService>();
 builder.Services.AddSingleton<ITokenService, TokenService>();
@@ -176,6 +177,11 @@ var firebase = builder.Configuration.GetSection(FirebaseOptions.SectionName).Get
 firebase.ResolveAndValidate(builder.Environment.ContentRootPath);
 builder.Services.Configure<FirebaseOptions>(builder.Configuration.GetSection(FirebaseOptions.SectionName));
 builder.Services.AddSingleton<IStorageService, FirebaseStorageService>();
+
+// Firebase Cloud Messaging (push). Reusa la misma credencial de arriba; la FirebaseApp se crea
+// perezosamente en el primer envío real (ver FirebasePushMessagingClient), así que un
+// firebase-admin.json de mentira (como el que usa TestAppFactory) nunca se llega a parsear.
+builder.Services.AddSingleton<IPushMessagingClient, FirebasePushMessagingClient>();
 
 var app = builder.Build();
 

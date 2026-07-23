@@ -14,6 +14,9 @@ public class Notification
     public Guid? AlertId { get; set; }
     public Alert? Alert { get; set; }
 
+    public string Title { get; set; } = string.Empty;
+    public string Body { get; set; } = string.Empty;
+
     public bool Read { get; set; }
     public DateTime CreatedAt { get; set; }
 }
