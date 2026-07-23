@@ -9,17 +9,17 @@ public class TextSanitizerTests
     [Fact]
     public void Removes_script_tags_and_their_content()
     {
-        var result = _sut.Clean("<script>alert('xss')</script>Serpiente grande");
+        var result = _sut.Clean("<script>report('xss')</script>Serpiente grande");
 
         Assert.DoesNotContain("<script", result);
-        Assert.DoesNotContain("alert(", result); // content of the removed tag is dropped too
+        Assert.DoesNotContain("report(", result); // content of the removed tag is dropped too
         Assert.Equal("Serpiente grande", result);
     }
 
     [Fact]
     public void Strips_event_handler_attributes_and_tags()
     {
-        var result = _sut.Clean("<img src=x onerror=alert(1)>Foto");
+        var result = _sut.Clean("<img src=x onerror=report(1)>Foto");
 
         Assert.DoesNotContain("<", result);
         Assert.DoesNotContain("onerror", result);

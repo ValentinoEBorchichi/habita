@@ -22,173 +22,6 @@ namespace Habita.API.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("Habita.API.Models.Alert", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Address")
-                        .IsRequired()
-                        .HasMaxLength(300)
-                        .HasColumnType("character varying(300)");
-
-                    b.Property<string>("AnonymousReporterId")
-                        .HasMaxLength(450)
-                        .HasColumnType("character varying(450)");
-
-                    b.Property<int>("CategoryId")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("ConfirmationsCount")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("Description")
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)");
-
-                    b.Property<int>("FalseCount")
-                        .HasColumnType("integer");
-
-                    b.Property<double>("Latitude")
-                        .HasColumnType("double precision");
-
-                    b.Property<double>("Longitude")
-                        .HasColumnType("double precision");
-
-                    b.Property<int?>("OrganizationId")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("PhotoUrl")
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
-
-                    b.Property<string>("Priority")
-                        .IsRequired()
-                        .HasMaxLength(16)
-                        .HasColumnType("character varying(16)");
-
-                    b.Property<string>("ReporterId")
-                        .HasColumnType("text");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasMaxLength(16)
-                        .HasColumnType("character varying(16)");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CategoryId");
-
-                    b.HasIndex("CreatedAt");
-
-                    b.HasIndex("OrganizationId");
-
-                    b.HasIndex("ReporterId");
-
-                    b.HasIndex("Status");
-
-                    b.HasIndex("Latitude", "Longitude");
-
-                    b.ToTable("Alerts", (string)null);
-                });
-
-            modelBuilder.Entity("Habita.API.Models.AlertFollow", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("AlertId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("UserId")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("UserId");
-
-                    b.HasIndex("AlertId", "UserId")
-                        .IsUnique();
-
-                    b.ToTable("AlertFollows", (string)null);
-                });
-
-            modelBuilder.Entity("Habita.API.Models.AlertStatusLog", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("AlertId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("AuthorityId")
-                        .HasColumnType("text");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("InternalNote")
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)");
-
-                    b.Property<string>("NewStatus")
-                        .IsRequired()
-                        .HasMaxLength(16)
-                        .HasColumnType("character varying(16)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("AlertId");
-
-                    b.HasIndex("AuthorityId");
-
-                    b.ToTable("AlertStatusLogs", (string)null);
-                });
-
-            modelBuilder.Entity("Habita.API.Models.AlertValidation", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("AlertId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("UserId")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("Vote")
-                        .IsRequired()
-                        .HasMaxLength(16)
-                        .HasColumnType("character varying(16)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("UserId");
-
-                    b.HasIndex("AlertId", "UserId")
-                        .IsUnique();
-
-                    b.ToTable("AlertValidations", (string)null);
-                });
-
             modelBuilder.Entity("Habita.API.Models.Category", b =>
                 {
                     b.Property<int>("Id")
@@ -545,9 +378,6 @@ namespace Habita.API.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<Guid?>("AlertId")
-                        .HasColumnType("uuid");
-
                     b.Property<string>("Body")
                         .IsRequired()
                         .HasMaxLength(500)
@@ -558,6 +388,9 @@ namespace Habita.API.Migrations
 
                     b.Property<bool>("Read")
                         .HasColumnType("boolean");
+
+                    b.Property<Guid?>("ReportId")
+                        .HasColumnType("uuid");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -575,7 +408,7 @@ namespace Habita.API.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("AlertId");
+                    b.HasIndex("ReportId");
 
                     b.HasIndex("UserId", "Read");
 
@@ -714,6 +547,177 @@ namespace Habita.API.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("RefreshTokens", (string)null);
+                });
+
+            modelBuilder.Entity("Habita.API.Models.Report", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<string>("AnonymousReporterId")
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ConfirmationsCount")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<int>("FalseCount")
+                        .HasColumnType("integer");
+
+                    b.Property<double>("Latitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<double>("Longitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<string>("MetadataJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("Metadata");
+
+                    b.Property<int?>("OrganizationId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("PhotoUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("Priority")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<string>("ReporterId")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryId");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("OrganizationId");
+
+                    b.HasIndex("ReporterId");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("Latitude", "Longitude");
+
+                    b.ToTable("Reports", (string)null);
+                });
+
+            modelBuilder.Entity("Habita.API.Models.ReportFollow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ReportId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("ReportId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("ReportFollows", (string)null);
+                });
+
+            modelBuilder.Entity("Habita.API.Models.ReportStatusLog", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AuthorityId")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("InternalNote")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("NewStatus")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<Guid>("ReportId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuthorityId");
+
+                    b.HasIndex("ReportId");
+
+                    b.ToTable("ReportStatusLogs", (string)null);
+                });
+
+            modelBuilder.Entity("Habita.API.Models.ReportValidation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ReportId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Vote")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("ReportId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("ReportValidations", (string)null);
                 });
 
             modelBuilder.Entity("Habita.API.Models.User", b =>
@@ -983,87 +987,6 @@ namespace Habita.API.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("Habita.API.Models.Alert", b =>
-                {
-                    b.HasOne("Habita.API.Models.Category", "Category")
-                        .WithMany("Alerts")
-                        .HasForeignKey("CategoryId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("Habita.API.Models.Organization", "Organization")
-                        .WithMany("Alerts")
-                        .HasForeignKey("OrganizationId")
-                        .OnDelete(DeleteBehavior.SetNull);
-
-                    b.HasOne("Habita.API.Models.User", "Reporter")
-                        .WithMany()
-                        .HasForeignKey("ReporterId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.Navigation("Category");
-
-                    b.Navigation("Organization");
-
-                    b.Navigation("Reporter");
-                });
-
-            modelBuilder.Entity("Habita.API.Models.AlertFollow", b =>
-                {
-                    b.HasOne("Habita.API.Models.Alert", "Alert")
-                        .WithMany("Follows")
-                        .HasForeignKey("AlertId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Habita.API.Models.User", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Alert");
-
-                    b.Navigation("User");
-                });
-
-            modelBuilder.Entity("Habita.API.Models.AlertStatusLog", b =>
-                {
-                    b.HasOne("Habita.API.Models.Alert", "Alert")
-                        .WithMany("StatusLogs")
-                        .HasForeignKey("AlertId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Habita.API.Models.User", "Authority")
-                        .WithMany()
-                        .HasForeignKey("AuthorityId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.Navigation("Alert");
-
-                    b.Navigation("Authority");
-                });
-
-            modelBuilder.Entity("Habita.API.Models.AlertValidation", b =>
-                {
-                    b.HasOne("Habita.API.Models.Alert", "Alert")
-                        .WithMany("Validations")
-                        .HasForeignKey("AlertId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Habita.API.Models.User", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Alert");
-
-                    b.Navigation("User");
-                });
-
             modelBuilder.Entity("Habita.API.Models.Category", b =>
                 {
                     b.HasOne("Habita.API.Models.Module", "Module")
@@ -1077,9 +1000,9 @@ namespace Habita.API.Migrations
 
             modelBuilder.Entity("Habita.API.Models.Notification", b =>
                 {
-                    b.HasOne("Habita.API.Models.Alert", "Alert")
+                    b.HasOne("Habita.API.Models.Report", "Report")
                         .WithMany()
-                        .HasForeignKey("AlertId")
+                        .HasForeignKey("ReportId")
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("Habita.API.Models.User", "User")
@@ -1088,7 +1011,7 @@ namespace Habita.API.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Alert");
+                    b.Navigation("Report");
 
                     b.Navigation("User");
                 });
@@ -1111,6 +1034,87 @@ namespace Habita.API.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Habita.API.Models.Report", b =>
+                {
+                    b.HasOne("Habita.API.Models.Category", "Category")
+                        .WithMany("Reports")
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Habita.API.Models.Organization", "Organization")
+                        .WithMany("Reports")
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Habita.API.Models.User", "Reporter")
+                        .WithMany()
+                        .HasForeignKey("ReporterId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Category");
+
+                    b.Navigation("Organization");
+
+                    b.Navigation("Reporter");
+                });
+
+            modelBuilder.Entity("Habita.API.Models.ReportFollow", b =>
+                {
+                    b.HasOne("Habita.API.Models.Report", "Report")
+                        .WithMany("Follows")
+                        .HasForeignKey("ReportId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Habita.API.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Report");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Habita.API.Models.ReportStatusLog", b =>
+                {
+                    b.HasOne("Habita.API.Models.User", "Authority")
+                        .WithMany()
+                        .HasForeignKey("AuthorityId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Habita.API.Models.Report", "Report")
+                        .WithMany("StatusLogs")
+                        .HasForeignKey("ReportId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Authority");
+
+                    b.Navigation("Report");
+                });
+
+            modelBuilder.Entity("Habita.API.Models.ReportValidation", b =>
+                {
+                    b.HasOne("Habita.API.Models.Report", "Report")
+                        .WithMany("Validations")
+                        .HasForeignKey("ReportId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Habita.API.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Report");
 
                     b.Navigation("User");
                 });
@@ -1166,18 +1170,9 @@ namespace Habita.API.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Habita.API.Models.Alert", b =>
-                {
-                    b.Navigation("Follows");
-
-                    b.Navigation("StatusLogs");
-
-                    b.Navigation("Validations");
-                });
-
             modelBuilder.Entity("Habita.API.Models.Category", b =>
                 {
-                    b.Navigation("Alerts");
+                    b.Navigation("Reports");
                 });
 
             modelBuilder.Entity("Habita.API.Models.Module", b =>
@@ -1187,7 +1182,16 @@ namespace Habita.API.Migrations
 
             modelBuilder.Entity("Habita.API.Models.Organization", b =>
                 {
-                    b.Navigation("Alerts");
+                    b.Navigation("Reports");
+                });
+
+            modelBuilder.Entity("Habita.API.Models.Report", b =>
+                {
+                    b.Navigation("Follows");
+
+                    b.Navigation("StatusLogs");
+
+                    b.Navigation("Validations");
                 });
 #pragma warning restore 612, 618
         }

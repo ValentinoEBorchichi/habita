@@ -15,17 +15,17 @@ public class StatsServiceTests
     {
         using var fx = new TestDb();
         var reporter = fx.AddUser("Reporter");
-        fx.AddAlert(reporter.Id, AlertStatus.Pending);
-        fx.AddAlert(reporter.Id, AlertStatus.Verified);
-        fx.AddAlert(reporter.Id, AlertStatus.InProgress);
-        fx.AddAlert(reporter.Id, AlertStatus.Resolved);
-        fx.AddAlert(reporter.Id, AlertStatus.False);
+        fx.AddReport(reporter.Id, ReportStatus.Pending);
+        fx.AddReport(reporter.Id, ReportStatus.Verified);
+        fx.AddReport(reporter.Id, ReportStatus.InProgress);
+        fx.AddReport(reporter.Id, ReportStatus.Resolved);
+        fx.AddReport(reporter.Id, ReportStatus.False);
         var sut = new StatsService(fx.Db);
 
         var summary = await sut.GetSummaryAsync(StatsPeriod.Week);
 
         Assert.Equal(3, summary.TotalActive); // Pending + Verified + InProgress
-        Assert.Equal(3, summary.Urgent);       // AddAlert is High priority → all active are urgent
+        Assert.Equal(3, summary.Urgent);       // AddReport is High priority → all active are urgent
         Assert.Equal(1, summary.ResolvedInPeriod);
     }
 
@@ -34,27 +34,27 @@ public class StatsServiceTests
     {
         using var fx = new TestDb();
         var reporter = fx.AddUser("Reporter");
-        var old = fx.AddAlert(reporter.Id, AlertStatus.Pending);
+        var old = fx.AddReport(reporter.Id, ReportStatus.Pending);
         // Se la lleva bien fuera de la ventana de la semana: igual debe aparecer en la foto por estado.
         old.CreatedAt = DateTime.UtcNow.AddDays(-200);
         fx.Db.SaveChanges();
-        fx.AddAlert(reporter.Id, AlertStatus.Resolved);
+        fx.AddReport(reporter.Id, ReportStatus.Resolved);
         var sut = new StatsService(fx.Db);
 
         var summary = await sut.GetSummaryAsync(StatsPeriod.Week);
 
-        Assert.Equal(1, summary.ByStatus.Pending);  // the 200-day-old alert still counts
+        Assert.Equal(1, summary.ByStatus.Pending);  // the 200-day-old report still counts
         Assert.Equal(1, summary.ByStatus.Resolved);
         Assert.Equal(1, summary.NewInPeriod);        // only the recent one is "new in period"
     }
 
     [Fact]
-    public async Task Cancelled_alerts_are_excluded_everywhere()
+    public async Task Cancelled_reports_are_excluded_everywhere()
     {
         using var fx = new TestDb();
         var reporter = fx.AddUser("Reporter");
-        fx.AddAlert(reporter.Id, AlertStatus.Pending);
-        fx.AddAlert(reporter.Id, AlertStatus.Cancelled);
+        fx.AddReport(reporter.Id, ReportStatus.Pending);
+        fx.AddReport(reporter.Id, ReportStatus.Cancelled);
         var sut = new StatsService(fx.Db);
 
         var summary = await sut.GetSummaryAsync(StatsPeriod.Week);
@@ -72,8 +72,8 @@ public class StatsServiceTests
     {
         using var fx = new TestDb();
         var reporter = fx.AddUser("Reporter");
-        fx.AddAlert(reporter.Id, AlertStatus.Pending);
-        fx.AddAlert(reporter.Id, AlertStatus.Verified);
+        fx.AddReport(reporter.Id, ReportStatus.Pending);
+        fx.AddReport(reporter.Id, ReportStatus.Verified);
         var sut = new StatsService(fx.Db);
 
         var byCategory = await sut.GetByCategoryAsync(StatsPeriod.Week);
@@ -84,12 +84,12 @@ public class StatsServiceTests
     }
 
     [Fact]
-    public async Task Heatmap_weights_co_located_alerts()
+    public async Task Heatmap_weights_co_located_reports()
     {
         using var fx = new TestDb();
         var reporter = fx.AddUser("Reporter");
-        fx.AddAlert(reporter.Id, AlertStatus.Pending);  // same coords (Resistencia fallback)
-        fx.AddAlert(reporter.Id, AlertStatus.Verified);
+        fx.AddReport(reporter.Id, ReportStatus.Pending);  // same coords (Resistencia fallback)
+        fx.AddReport(reporter.Id, ReportStatus.Verified);
         var sut = new StatsService(fx.Db);
 
         var heatmap = await sut.GetHeatmapAsync(StatsPeriod.Week);
@@ -103,7 +103,7 @@ public class StatsServiceTests
     {
         using var fx = new TestDb();
         var reporter = fx.AddUser("Reporter");
-        fx.AddAlert(reporter.Id, AlertStatus.Pending);
+        fx.AddReport(reporter.Id, ReportStatus.Pending);
         var sut = new StatsService(fx.Db);
 
         var bytes = await sut.ExportPdfAsync(StatsPeriod.Month);

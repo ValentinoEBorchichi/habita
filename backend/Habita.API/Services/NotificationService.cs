@@ -20,7 +20,7 @@ public class NotificationService : INotificationService
         _logger = logger;
     }
 
-    public async Task NotifyAuthoritiesOfHighPriorityAlertAsync(Alert alert, CancellationToken ct = default)
+    public async Task NotifyAuthoritiesOfHighPriorityReportAsync(Report report, CancellationToken ct = default)
     {
         // Se consulta AspNetUserRoles/AspNetRoles directo por EF en vez de UserManager.GetUsersInRoleAsync:
         // más liviano acá y testeable con el mismo TestDb en SQLite que usa el resto del proyecto,
@@ -35,36 +35,36 @@ public class NotificationService : INotificationService
             return;
 
         var title = "Alerta de prioridad alta";
-        var body = $"{alert.Category.Name} reportado en {alert.Address}";
-        var data = new Dictionary<string, string> { ["type"] = "NewAlertNearby", ["alertId"] = alert.Id.ToString() };
+        var body = $"{report.Category.Name} reportado en {report.Address}";
+        var data = new Dictionary<string, string> { ["type"] = "NewAlertNearby", ["reportId"] = report.Id.ToString() };
 
-        await DispatchAsync(recipientIds, NotificationType.NewAlertNearby, alert.Id, title, body, data, ct);
+        await DispatchAsync(recipientIds, NotificationType.NewAlertNearby, report.Id, title, body, data, ct);
     }
 
-    public async Task NotifyStatusChangedAsync(Alert alert, CancellationToken ct = default)
+    public async Task NotifyStatusChangedAsync(Report report, CancellationToken ct = default)
     {
-        var followerIds = await _db.AlertFollows
-            .Where(f => f.AlertId == alert.Id)
+        var followerIds = await _db.ReportFollows
+            .Where(f => f.ReportId == report.Id)
             .Select(f => f.UserId)
             .ToListAsync(ct);
 
         var recipientIds = followerIds.ToHashSet();
         // El reportante invitado no tiene fila de usuario ni PushToken: no puede recibir push.
-        if (!string.IsNullOrEmpty(alert.ReporterId))
-            recipientIds.Add(alert.ReporterId);
+        if (!string.IsNullOrEmpty(report.ReporterId))
+            recipientIds.Add(report.ReporterId);
 
         if (recipientIds.Count == 0)
             return;
 
         var title = "Tu reporte cambió de estado";
-        var body = $"Ahora está: {StatusLabel(alert.Status)}";
-        var data = new Dictionary<string, string> { ["type"] = "AlertStatusChanged", ["alertId"] = alert.Id.ToString() };
+        var body = $"Ahora está: {StatusLabel(report.Status)}";
+        var data = new Dictionary<string, string> { ["type"] = "AlertStatusChanged", ["reportId"] = report.Id.ToString() };
 
-        await DispatchAsync(recipientIds, NotificationType.AlertStatusChanged, alert.Id, title, body, data, ct);
+        await DispatchAsync(recipientIds, NotificationType.AlertStatusChanged, report.Id, title, body, data, ct);
     }
 
     private async Task DispatchAsync(
-        IReadOnlyCollection<string> recipientIds, NotificationType type, Guid alertId,
+        IReadOnlyCollection<string> recipientIds, NotificationType type, Guid reportId,
         string title, string body, IReadOnlyDictionary<string, string> data, CancellationToken ct)
     {
         var now = DateTime.UtcNow;
@@ -76,7 +76,7 @@ public class NotificationService : INotificationService
             Id = Guid.NewGuid(),
             UserId = userId,
             Type = type,
-            AlertId = alertId,
+            ReportId = reportId,
             Title = title,
             Body = body,
             Read = false,
@@ -90,8 +90,8 @@ public class NotificationService : INotificationService
         if (tokens.Count == 0)
         {
             _logger.LogInformation(
-                "Push {Type} (alerta {AlertId}): {RecipientCount} destinatario(s), ninguno con PushToken registrado; no se llama a FCM.",
-                type, alertId, recipientIds.Count);
+                "Push {Type} (alerta {ReportId}): {RecipientCount} destinatario(s), ninguno con PushToken registrado; no se llama a FCM.",
+                type, reportId, recipientIds.Count);
             return;
         }
 
@@ -109,8 +109,8 @@ public class NotificationService : INotificationService
             // Un push que falla nunca debe tirar abajo la creación/cambio de estado de la
             // alerta: ya quedó en el centro in-app, el push es un canal aparte y best-effort.
             _logger.LogError(ex,
-                "Push {Type} (alerta {AlertId}): falló el envío a FCM para {TokenCount} token(s).",
-                type, alertId, messages.Count);
+                "Push {Type} (alerta {ReportId}): falló el envío a FCM para {TokenCount} token(s).",
+                type, reportId, messages.Count);
             return;
         }
 
@@ -121,12 +121,12 @@ public class NotificationService : INotificationService
             // abajo de este servicio (Google → dispositivo), no en este código.
             if (result.Success)
                 _logger.LogInformation(
-                    "Push {Type} (alerta {AlertId}): FCM aceptó el mensaje para el token {TokenPrefix}...",
-                    type, alertId, TokenPrefix(result.Token));
+                    "Push {Type} (alerta {ReportId}): FCM aceptó el mensaje para el token {TokenPrefix}...",
+                    type, reportId, TokenPrefix(result.Token));
             else
                 _logger.LogWarning(
-                    "Push {Type} (alerta {AlertId}): FCM rechazó el token {TokenPrefix}... (inválido: {TokenInvalid}).",
-                    type, alertId, TokenPrefix(result.Token), result.TokenInvalid);
+                    "Push {Type} (alerta {ReportId}): FCM rechazó el token {TokenPrefix}... (inválido: {TokenInvalid}).",
+                    type, reportId, TokenPrefix(result.Token), result.TokenInvalid);
         }
 
         var invalidTokens = results.Where(r => r.TokenInvalid).Select(r => r.Token).ToHashSet();
@@ -134,8 +134,8 @@ public class NotificationService : INotificationService
             return;
 
         _logger.LogInformation(
-            "Push {Type} (alerta {AlertId}): se borran {Count} token(s) inválido(s) de PushTokens.",
-            type, alertId, invalidTokens.Count);
+            "Push {Type} (alerta {ReportId}): se borran {Count} token(s) inválido(s) de PushTokens.",
+            type, reportId, invalidTokens.Count);
         _db.PushTokens.RemoveRange(tokens.Where(t => invalidTokens.Contains(t.FcmToken)));
         await _db.SaveChangesAsync(ct);
     }
@@ -149,7 +149,7 @@ public class NotificationService : INotificationService
             .Where(n => n.UserId == userId)
             .OrderByDescending(n => n.CreatedAt)
             .Take(MaxListSize)
-            .Select(n => new NotificationDto(n.Id, n.Type.ToString(), n.AlertId, n.Title, n.Body, n.Read, n.CreatedAt))
+            .Select(n => new NotificationDto(n.Id, n.Type.ToString(), n.ReportId, n.Title, n.Body, n.Read, n.CreatedAt))
             .ToListAsync(ct);
 
     public async Task MarkReadAsync(Guid id, string userId, CancellationToken ct = default)
@@ -162,14 +162,14 @@ public class NotificationService : INotificationService
         await _db.SaveChangesAsync(ct);
     }
 
-    private static string StatusLabel(AlertStatus status) => status switch
+    private static string StatusLabel(ReportStatus status) => status switch
     {
-        AlertStatus.Pending => "Pendiente",
-        AlertStatus.Verified => "Verificada",
-        AlertStatus.False => "Falsa",
-        AlertStatus.InProgress => "En camino",
-        AlertStatus.Resolved => "Resuelta",
-        AlertStatus.Cancelled => "Cancelada",
+        ReportStatus.Pending => "Pendiente",
+        ReportStatus.Verified => "Verificada",
+        ReportStatus.False => "Falsa",
+        ReportStatus.InProgress => "En camino",
+        ReportStatus.Resolved => "Resuelta",
+        ReportStatus.Cancelled => "Cancelada",
         _ => status.ToString(),
     };
 }

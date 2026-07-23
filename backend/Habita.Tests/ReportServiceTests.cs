@@ -1,4 +1,4 @@
-using Habita.API.DTOs.Alerts;
+using Habita.API.DTOs.Reports;
 using Habita.API.DTOs.Notifications;
 using Habita.API.Infrastructure;
 using Habita.API.Models;
@@ -8,35 +8,35 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Habita.Tests;
 
-public class AlertServiceTests
+public class ReportServiceTests
 {
-    private static AlertService NewService(
-        TestDb fx, IAlertRealtimeNotifier? notifier = null, INotificationService? notifications = null)
+    private static ReportService NewService(
+        TestDb fx, IReportRealtimeNotifier? notifier = null, INotificationService? notifications = null)
         => new(fx.Db, new ReputationService(fx.Db), notifier ?? new RecordingRealtimeNotifier(),
             notifications ?? new RecordingNotificationService(), new TextSanitizer());
 
     // Registra los emits de SignalR para que los tests verifiquen el contrato de tiempo real.
-    private sealed class RecordingRealtimeNotifier : IAlertRealtimeNotifier
+    private sealed class RecordingRealtimeNotifier : IReportRealtimeNotifier
     {
         public int NewAlertNearby { get; private set; }
         public int ConfirmationsUpdated { get; private set; }
         public int StatusChanged { get; private set; }
-        public AlertListItemDto? LastNewAlert { get; private set; }
+        public ReportListItemDto? LastNewReport { get; private set; }
 
-        public Task NewAlertNearbyAsync(Alert alert, AlertListItemDto listItem, CancellationToken ct = default)
+        public Task NewAlertNearbyAsync(Report report, ReportListItemDto listItem, CancellationToken ct = default)
         {
             NewAlertNearby++;
-            LastNewAlert = listItem;
+            LastNewReport = listItem;
             return Task.CompletedTask;
         }
 
-        public Task ConfirmationsUpdatedAsync(Alert alert, CancellationToken ct = default)
+        public Task ConfirmationsUpdatedAsync(Report report, CancellationToken ct = default)
         {
             ConfirmationsUpdated++;
             return Task.CompletedTask;
         }
 
-        public Task StatusChangedAsync(Alert alert, CancellationToken ct = default)
+        public Task StatusChangedAsync(Report report, CancellationToken ct = default)
         {
             StatusChanged++;
             return Task.CompletedTask;
@@ -49,13 +49,13 @@ public class AlertServiceTests
         public int AuthoritiesNotified { get; private set; }
         public int StatusChangedNotified { get; private set; }
 
-        public Task NotifyAuthoritiesOfHighPriorityAlertAsync(Alert alert, CancellationToken ct = default)
+        public Task NotifyAuthoritiesOfHighPriorityReportAsync(Report report, CancellationToken ct = default)
         {
             AuthoritiesNotified++;
             return Task.CompletedTask;
         }
 
-        public Task NotifyStatusChangedAsync(Alert alert, CancellationToken ct = default)
+        public Task NotifyStatusChangedAsync(Report report, CancellationToken ct = default)
         {
             StatusChangedNotified++;
             return Task.CompletedTask;
@@ -68,49 +68,49 @@ public class AlertServiceTests
             => Task.CompletedTask;
     }
 
-    private static CreateAlertRequest NewAlertRequest(TestDb fx, Priority priority)
+    private static CreateReportRequest NewReportRequest(TestDb fx, Priority priority)
     {
         var categoryId = fx.Db.Categories.Where(c => c.IsActive).Select(c => c.Id).First();
-        return new CreateAlertRequest(categoryId, priority, -27.45, -58.98, "Test 123, Resistencia", null, null, null);
+        return new CreateReportRequest(categoryId, priority, -27.45, -58.98, "Test 123, Resistencia", null, null, null);
     }
 
     [Fact]
-    public async Task Creating_a_high_priority_alert_emits_NewAlertNearby()
+    public async Task Creating_a_high_priority_report_emits_NewAlertNearby()
     {
         using var fx = new TestDb();
         var reporter = fx.AddUser("Reporter");
         var notifier = new RecordingRealtimeNotifier();
         var sut = NewService(fx, notifier);
 
-        await sut.CreateAsync(NewAlertRequest(fx, Priority.High), reporter.Id, null);
+        await sut.CreateAsync(NewReportRequest(fx, Priority.High), reporter.Id, null);
 
         Assert.Equal(1, notifier.NewAlertNearby);
-        Assert.NotNull(notifier.LastNewAlert);
-        Assert.False(notifier.LastNewAlert!.IsMine); // broadcast payload is per-user-neutral
+        Assert.NotNull(notifier.LastNewReport);
+        Assert.False(notifier.LastNewReport!.IsMine); // broadcast payload is per-user-neutral
     }
 
     [Fact]
-    public async Task Creating_a_high_priority_alert_notifies_authorities()
+    public async Task Creating_a_high_priority_report_notifies_authorities()
     {
         using var fx = new TestDb();
         var reporter = fx.AddUser("Reporter");
         var notifications = new RecordingNotificationService();
         var sut = NewService(fx, notifications: notifications);
 
-        await sut.CreateAsync(NewAlertRequest(fx, Priority.High), reporter.Id, null);
+        await sut.CreateAsync(NewReportRequest(fx, Priority.High), reporter.Id, null);
 
         Assert.Equal(1, notifications.AuthoritiesNotified);
     }
 
     [Fact]
-    public async Task Creating_a_medium_priority_alert_does_not_emit_NewAlertNearby()
+    public async Task Creating_a_medium_priority_report_does_not_emit_NewAlertNearby()
     {
         using var fx = new TestDb();
         var reporter = fx.AddUser("Reporter");
         var notifier = new RecordingRealtimeNotifier();
         var sut = NewService(fx, notifier);
 
-        await sut.CreateAsync(NewAlertRequest(fx, Priority.Medium), reporter.Id, null);
+        await sut.CreateAsync(NewReportRequest(fx, Priority.Medium), reporter.Id, null);
 
         Assert.Equal(0, notifier.NewAlertNearby); // only urgent (High) is pushed live (§12)
     }
@@ -121,12 +121,12 @@ public class AlertServiceTests
         using var fx = new TestDb();
         var reporter = fx.AddUser("Reporter");
         var authority = fx.AddUser("Authority");
-        var alert = fx.AddAlert(reporter.Id);
+        var report = fx.AddReport(reporter.Id);
         var notifier = new RecordingRealtimeNotifier();
         var sut = NewService(fx, notifier);
 
         await sut.ChangeStatusAsync(
-            alert.Id, new ChangeStatusRequest(AlertStatus.InProgress, "En camino"), authority.Id);
+            report.Id, new ChangeStatusRequest(ReportStatus.InProgress, "En camino"), authority.Id);
 
         Assert.Equal(1, notifier.StatusChanged);
     }
@@ -137,12 +137,12 @@ public class AlertServiceTests
         using var fx = new TestDb();
         var reporter = fx.AddUser("Reporter");
         var authority = fx.AddUser("Authority");
-        var alert = fx.AddAlert(reporter.Id);
+        var report = fx.AddReport(reporter.Id);
         var notifications = new RecordingNotificationService();
         var sut = NewService(fx, notifications: notifications);
 
         await sut.ChangeStatusAsync(
-            alert.Id, new ChangeStatusRequest(AlertStatus.InProgress, "En camino"), authority.Id);
+            report.Id, new ChangeStatusRequest(ReportStatus.InProgress, "En camino"), authority.Id);
 
         Assert.Equal(1, notifications.StatusChangedNotified);
     }
@@ -152,7 +152,7 @@ public class AlertServiceTests
     {
         using var fx = new TestDb();
         var reporter = fx.AddUser("Reporter");
-        var alert = fx.AddAlert(reporter.Id);
+        var report = fx.AddReport(reporter.Id);
         var notifier = new RecordingRealtimeNotifier();
         var sut = NewService(fx, notifier);
 
@@ -160,12 +160,12 @@ public class AlertServiceTests
         for (var i = 0; i < 3; i++)
         {
             var citizen = fx.AddUser($"Citizen{i}");
-            await sut.ValidateAsync(alert.Id, new ValidateAlertRequest(ValidationVote.Confirm), citizen.Id);
+            await sut.ValidateAsync(report.Id, new ValidateReportRequest(ValidationVote.Confirm), citizen.Id);
         }
 
         Assert.Equal(3, notifier.ConfirmationsUpdated);
         Assert.Equal(1, notifier.StatusChanged);
-        Assert.Equal(AlertStatus.Verified, fx.StatusOf(alert.Id));
+        Assert.Equal(ReportStatus.Verified, fx.StatusOf(report.Id));
     }
 
     [Fact]
@@ -173,14 +173,14 @@ public class AlertServiceTests
     {
         using var fx = new TestDb();
         var reporter = fx.AddUser("Reporter");
-        var alert = fx.AddAlert(reporter.Id);
+        var report = fx.AddReport(reporter.Id);
         var notifications = new RecordingNotificationService();
         var sut = NewService(fx, notifications: notifications);
 
         for (var i = 0; i < 3; i++)
         {
             var citizen = fx.AddUser($"Citizen{i}");
-            await sut.ValidateAsync(alert.Id, new ValidateAlertRequest(ValidationVote.Confirm), citizen.Id);
+            await sut.ValidateAsync(report.Id, new ValidateReportRequest(ValidationVote.Confirm), citizen.Id);
         }
 
         // Solo la 3.ra validación cruza el umbral (auto-transición a Verified); las dos
@@ -194,13 +194,13 @@ public class AlertServiceTests
         using var fx = new TestDb();
         var reporter = fx.AddUser("Reporter");
         var citizen = fx.AddUser("Citizen");
-        var alert = fx.AddAlert(reporter.Id);
+        var report = fx.AddReport(reporter.Id);
         var sut = NewService(fx);
 
-        await sut.ValidateAsync(alert.Id, new ValidateAlertRequest(ValidationVote.Confirm), citizen.Id);
+        await sut.ValidateAsync(report.Id, new ValidateReportRequest(ValidationVote.Confirm), citizen.Id);
 
         var ex = await Assert.ThrowsAsync<AppException>(() =>
-            sut.ValidateAsync(alert.Id, new ValidateAlertRequest(ValidationVote.Confirm), citizen.Id));
+            sut.ValidateAsync(report.Id, new ValidateReportRequest(ValidationVote.Confirm), citizen.Id));
         Assert.Equal(409, ex.StatusCode);
     }
 
@@ -209,16 +209,16 @@ public class AlertServiceTests
     {
         using var fx = new TestDb();
         var citizen = fx.AddUser("Citizen");
-        var alert = fx.AddAlert(reporterId: null);
+        var report = fx.AddReport(reporterId: null);
 
-        fx.Db.AlertValidations.Add(new AlertValidation
+        fx.Db.ReportValidations.Add(new ReportValidation
         {
-            Id = Guid.NewGuid(), AlertId = alert.Id, UserId = citizen.Id,
+            Id = Guid.NewGuid(), ReportId = report.Id, UserId = citizen.Id,
             Vote = ValidationVote.Confirm, CreatedAt = DateTime.UtcNow,
         });
-        fx.Db.AlertValidations.Add(new AlertValidation
+        fx.Db.ReportValidations.Add(new ReportValidation
         {
-            Id = Guid.NewGuid(), AlertId = alert.Id, UserId = citizen.Id,
+            Id = Guid.NewGuid(), ReportId = report.Id, UserId = citizen.Id,
             Vote = ValidationVote.Reject, CreatedAt = DateTime.UtcNow,
         });
 
@@ -226,34 +226,34 @@ public class AlertServiceTests
     }
 
     [Fact]
-    public async Task Three_confirmations_verify_the_alert_and_award_the_reporter()
+    public async Task Three_confirmations_verify_the_report_and_award_the_reporter()
     {
         using var fx = new TestDb();
         var reporter = fx.AddUser("Reporter", reputation: 0);
-        var alert = fx.AddAlert(reporter.Id);
+        var report = fx.AddReport(reporter.Id);
         var sut = NewService(fx);
 
         foreach (var name in new[] { "C1", "C2", "C3" })
         {
             var c = fx.AddUser(name);
-            await sut.ValidateAsync(alert.Id, new ValidateAlertRequest(ValidationVote.Confirm), c.Id);
+            await sut.ValidateAsync(report.Id, new ValidateReportRequest(ValidationVote.Confirm), c.Id);
         }
 
-        Assert.Equal(AlertStatus.Verified, fx.StatusOf(alert.Id));
-        Assert.Equal(ReputationService.AlertVerified, fx.ReputationOf(reporter.Id)); // +10
+        Assert.Equal(ReportStatus.Verified, fx.StatusOf(report.Id));
+        Assert.Equal(ReputationService.ReportVerified, fx.ReputationOf(reporter.Id)); // +10
     }
 
     [Fact]
     public async Task Two_confirmations_stay_pending()
     {
         using var fx = new TestDb();
-        var alert = fx.AddAlert(fx.AddUser("Reporter").Id);
+        var report = fx.AddReport(fx.AddUser("Reporter").Id);
         var sut = NewService(fx);
 
         for (var i = 0; i < 2; i++)
-            await sut.ValidateAsync(alert.Id, new ValidateAlertRequest(ValidationVote.Confirm), fx.AddUser($"C{i}").Id);
+            await sut.ValidateAsync(report.Id, new ValidateReportRequest(ValidationVote.Confirm), fx.AddUser($"C{i}").Id);
 
-        Assert.Equal(AlertStatus.Pending, fx.StatusOf(alert.Id));
+        Assert.Equal(ReportStatus.Pending, fx.StatusOf(report.Id));
     }
 
     [Fact]
@@ -261,14 +261,14 @@ public class AlertServiceTests
     {
         using var fx = new TestDb();
         var reporter = fx.AddUser("Reporter", reputation: 50);
-        var alert = fx.AddAlert(reporter.Id);
+        var report = fx.AddReport(reporter.Id);
         var sut = NewService(fx);
 
         foreach (var name in new[] { "R1", "R2" })
-            await sut.ValidateAsync(alert.Id, new ValidateAlertRequest(ValidationVote.Reject), fx.AddUser(name).Id);
+            await sut.ValidateAsync(report.Id, new ValidateReportRequest(ValidationVote.Reject), fx.AddUser(name).Id);
 
-        Assert.Equal(AlertStatus.False, fx.StatusOf(alert.Id));
-        Assert.Equal(50 + ReputationService.AlertFalseByCommunity, fx.ReputationOf(reporter.Id)); // 50 − 3
+        Assert.Equal(ReportStatus.False, fx.StatusOf(report.Id));
+        Assert.Equal(50 + ReputationService.ReportFalseByCommunity, fx.ReputationOf(reporter.Id)); // 50 − 3
     }
 
     [Fact]
@@ -276,10 +276,10 @@ public class AlertServiceTests
     {
         using var fx = new TestDb();
         var citizen = fx.AddUser("Citizen", reputation: 0);
-        var alert = fx.AddAlert(fx.AddUser("Reporter").Id);
+        var report = fx.AddReport(fx.AddUser("Reporter").Id);
         var sut = NewService(fx);
 
-        await sut.ValidateAsync(alert.Id, new ValidateAlertRequest(ValidationVote.Confirm), citizen.Id);
+        await sut.ValidateAsync(report.Id, new ValidateReportRequest(ValidationVote.Confirm), citizen.Id);
 
         Assert.Equal(ReputationService.ValidationCast, fx.ReputationOf(citizen.Id)); // +5
     }
@@ -290,15 +290,15 @@ public class AlertServiceTests
         using var fx = new TestDb();
         var reporter = fx.AddUser("Reporter", reputation: 0);
         var authority = fx.AddUser("Authority");
-        var alert = fx.AddAlert(reporter.Id, AlertStatus.InProgress);
+        var report = fx.AddReport(reporter.Id, ReportStatus.InProgress);
         var sut = NewService(fx);
 
         await sut.ChangeStatusAsync(
-            alert.Id, new ChangeStatusRequest(AlertStatus.Resolved, "Reubicado por Zoonosis"), authority.Id);
+            report.Id, new ChangeStatusRequest(ReportStatus.Resolved, "Reubicado por Zoonosis"), authority.Id);
 
-        Assert.Equal(AlertStatus.Resolved, fx.StatusOf(alert.Id));
+        Assert.Equal(ReportStatus.Resolved, fx.StatusOf(report.Id));
         Assert.Equal(ReputationService.AlertResolved, fx.ReputationOf(reporter.Id)); // +15
-        Assert.True(await fx.Db.AlertStatusLogs.AnyAsync(l => l.AlertId == alert.Id && l.AuthorityId == authority.Id));
+        Assert.True(await fx.Db.ReportStatusLogs.AnyAsync(l => l.ReportId == report.Id && l.AuthorityId == authority.Id));
     }
 
     [Fact]
@@ -307,176 +307,176 @@ public class AlertServiceTests
         using var fx = new TestDb();
         var reporter = fx.AddUser("Reporter", reputation: 50);
         var authority = fx.AddUser("Authority");
-        var alert = fx.AddAlert(reporter.Id);
+        var report = fx.AddReport(reporter.Id);
         var sut = NewService(fx);
 
         await sut.ChangeStatusAsync(
-            alert.Id, new ChangeStatusRequest(AlertStatus.False, "Era una bolsa, no un animal"), authority.Id);
+            report.Id, new ChangeStatusRequest(ReportStatus.False, "Era una bolsa, no un animal"), authority.Id);
 
-        Assert.Equal(50 + ReputationService.AlertFalseByAuthority, fx.ReputationOf(reporter.Id)); // 50 − 5
+        Assert.Equal(50 + ReputationService.ReportFalseByAuthority, fx.ReputationOf(reporter.Id)); // 50 − 5
     }
 
     [Fact]
-    public async Task Cannot_change_status_of_a_closed_alert()
+    public async Task Cannot_change_status_of_a_closed_report()
     {
         using var fx = new TestDb();
         var authority = fx.AddUser("Authority");
-        var alert = fx.AddAlert(fx.AddUser("Reporter").Id, AlertStatus.Resolved);
+        var report = fx.AddReport(fx.AddUser("Reporter").Id, ReportStatus.Resolved);
         var sut = NewService(fx);
 
         var ex = await Assert.ThrowsAsync<AppException>(() =>
-            sut.ChangeStatusAsync(alert.Id, new ChangeStatusRequest(AlertStatus.InProgress, null), authority.Id));
+            sut.ChangeStatusAsync(report.Id, new ChangeStatusRequest(ReportStatus.InProgress, null), authority.Id));
         Assert.Equal(409, ex.StatusCode);
     }
 
     [Fact]
-    public async Task Followed_returns_the_alert_with_its_category_loaded()
+    public async Task Followed_returns_the_report_with_its_category_loaded()
     {
-        // Regresión: FollowedAsync antes hacía Include(Category) después de Select(f => f.Alert),
+        // Regresión: FollowedAsync antes hacía Include(Category) después de Select(f => f.Report),
         // que EF Core ignora → Category null → NRE en el mapper → 500 en la pestaña "Seguidas".
         using var fx = new TestDb();
         var citizen = fx.AddUser("Citizen");
-        var alert = fx.AddAlert(fx.AddUser("Reporter").Id);
+        var report = fx.AddReport(fx.AddUser("Reporter").Id);
         var sut = NewService(fx);
 
-        await sut.FollowAsync(alert.Id, citizen.Id);
+        await sut.FollowAsync(report.Id, citizen.Id);
 
         var followed = await sut.FollowedAsync(citizen.Id);
 
         var item = Assert.Single(followed);
-        Assert.Equal(alert.Id, item.Id);
+        Assert.Equal(report.Id, item.Id);
         Assert.True(item.IsFollowing);
         Assert.False(string.IsNullOrEmpty(item.CategoryName));
     }
 
     [Fact]
-    public async Task Owner_citizen_can_cancel_an_untouched_pending_alert()
+    public async Task Owner_citizen_can_cancel_an_untouched_pending_report()
     {
         using var fx = new TestDb();
         var reporter = fx.AddUser("Reporter");
-        var alert = fx.AddAlert(reporter.Id);
+        var report = fx.AddReport(reporter.Id);
         var sut = NewService(fx);
 
-        await sut.CancelAsync(alert.Id, reporter.Id, callerIsAuthority: false);
+        await sut.CancelAsync(report.Id, reporter.Id, callerIsAuthority: false);
 
-        Assert.Equal(AlertStatus.Cancelled, fx.StatusOf(alert.Id));
+        Assert.Equal(ReportStatus.Cancelled, fx.StatusOf(report.Id));
         // Cancelada → invisible en todos lados.
-        Assert.Null(await sut.GetByIdAsync(alert.Id, reporter.Id, callerIsAuthority: false));
+        Assert.Null(await sut.GetByIdAsync(report.Id, reporter.Id, callerIsAuthority: false));
         Assert.Empty(await sut.MineAsync(reporter.Id));
     }
 
     [Fact]
-    public async Task Guest_can_cancel_their_own_alert_by_token_subject()
+    public async Task Guest_can_cancel_their_own_report_by_token_subject()
     {
         using var fx = new TestDb();
         const string guestId = "guest-abc-123";
-        var alert = fx.AddAlert(reporterId: null, anonymousReporterId: guestId);
+        var report = fx.AddReport(reporterId: null, anonymousReporterId: guestId);
         var sut = NewService(fx);
 
-        await sut.CancelAsync(alert.Id, guestId, callerIsAuthority: false);
+        await sut.CancelAsync(report.Id, guestId, callerIsAuthority: false);
 
-        Assert.Equal(AlertStatus.Cancelled, fx.StatusOf(alert.Id));
+        Assert.Equal(ReportStatus.Cancelled, fx.StatusOf(report.Id));
     }
 
     [Fact]
-    public async Task Authority_can_cancel_any_untouched_pending_alert()
+    public async Task Authority_can_cancel_any_untouched_pending_report()
     {
         using var fx = new TestDb();
-        var alert = fx.AddAlert(fx.AddUser("Reporter").Id);
+        var report = fx.AddReport(fx.AddUser("Reporter").Id);
         var sut = NewService(fx);
 
-        await sut.CancelAsync(alert.Id, fx.AddUser("Authority").Id, callerIsAuthority: true);
+        await sut.CancelAsync(report.Id, fx.AddUser("Authority").Id, callerIsAuthority: true);
 
-        Assert.Equal(AlertStatus.Cancelled, fx.StatusOf(alert.Id));
+        Assert.Equal(ReportStatus.Cancelled, fx.StatusOf(report.Id));
     }
 
     [Fact]
-    public async Task A_stranger_cannot_cancel_someone_elses_alert()
+    public async Task A_stranger_cannot_cancel_someone_elses_report()
     {
         using var fx = new TestDb();
-        var alert = fx.AddAlert(fx.AddUser("Reporter").Id);
+        var report = fx.AddReport(fx.AddUser("Reporter").Id);
         var sut = NewService(fx);
 
         var ex = await Assert.ThrowsAsync<AppException>(() =>
-            sut.CancelAsync(alert.Id, fx.AddUser("Stranger").Id, callerIsAuthority: false));
+            sut.CancelAsync(report.Id, fx.AddUser("Stranger").Id, callerIsAuthority: false));
         Assert.Equal(403, ex.StatusCode);
-        Assert.Equal(AlertStatus.Pending, fx.StatusOf(alert.Id));
+        Assert.Equal(ReportStatus.Pending, fx.StatusOf(report.Id));
     }
 
     [Fact]
-    public async Task Cannot_cancel_once_the_alert_has_a_validation()
+    public async Task Cannot_cancel_once_the_report_has_a_validation()
     {
         using var fx = new TestDb();
         var reporter = fx.AddUser("Reporter");
-        var alert = fx.AddAlert(reporter.Id);
+        var report = fx.AddReport(reporter.Id);
         var sut = NewService(fx);
-        await sut.ValidateAsync(alert.Id, new ValidateAlertRequest(ValidationVote.Confirm), fx.AddUser("C1").Id);
+        await sut.ValidateAsync(report.Id, new ValidateReportRequest(ValidationVote.Confirm), fx.AddUser("C1").Id);
 
         var ex = await Assert.ThrowsAsync<AppException>(() =>
-            sut.CancelAsync(alert.Id, reporter.Id, callerIsAuthority: false));
+            sut.CancelAsync(report.Id, reporter.Id, callerIsAuthority: false));
         Assert.Equal(409, ex.StatusCode);
     }
 
     [Fact]
-    public async Task Cancelling_an_already_cancelled_alert_returns_404()
+    public async Task Cancelling_an_already_cancelled_report_returns_404()
     {
         using var fx = new TestDb();
         var reporter = fx.AddUser("Reporter");
-        var alert = fx.AddAlert(reporter.Id);
+        var report = fx.AddReport(reporter.Id);
         var sut = NewService(fx);
-        await sut.CancelAsync(alert.Id, reporter.Id, callerIsAuthority: false);
+        await sut.CancelAsync(report.Id, reporter.Id, callerIsAuthority: false);
 
         var ex = await Assert.ThrowsAsync<AppException>(() =>
-            sut.CancelAsync(alert.Id, reporter.Id, callerIsAuthority: false));
+            sut.CancelAsync(report.Id, reporter.Id, callerIsAuthority: false));
         Assert.Equal(404, ex.StatusCode);
     }
 
     [Fact]
-    public async Task Guest_reported_alert_auto_verifies_without_crashing()
+    public async Task Guest_reported_report_auto_verifies_without_crashing()
     {
         using var fx = new TestDb();
-        var alert = fx.AddAlert(reporterId: null); // guest reporter
+        var report = fx.AddReport(reporterId: null); // guest reporter
         var sut = NewService(fx);
 
         foreach (var name in new[] { "C1", "C2", "C3" })
-            await sut.ValidateAsync(alert.Id, new ValidateAlertRequest(ValidationVote.Confirm), fx.AddUser(name).Id);
+            await sut.ValidateAsync(report.Id, new ValidateReportRequest(ValidationVote.Confirm), fx.AddUser(name).Id);
 
-        Assert.Equal(AlertStatus.Verified, fx.StatusOf(alert.Id));
+        Assert.Equal(ReportStatus.Verified, fx.StatusOf(report.Id));
     }
 
     [Fact]
-    public async Task Reporter_cannot_validate_their_own_alert_returns_403()
+    public async Task Reporter_cannot_validate_their_own_report_returns_403()
     {
         // Integridad de reputación: un reportante registrado no puede confirmar/rechazar su propio
         // reporte. No se registra voto, el estado sigue Pending y no se otorgan puntos.
         using var fx = new TestDb();
         var reporter = fx.AddUser("Reporter", reputation: 0);
-        var alert = fx.AddAlert(reporter.Id);
+        var report = fx.AddReport(reporter.Id);
         var sut = NewService(fx);
 
         var ex = await Assert.ThrowsAsync<AppException>(() =>
-            sut.ValidateAsync(alert.Id, new ValidateAlertRequest(ValidationVote.Confirm), reporter.Id));
+            sut.ValidateAsync(report.Id, new ValidateReportRequest(ValidationVote.Confirm), reporter.Id));
 
         Assert.Equal(403, ex.StatusCode);
-        Assert.False(await fx.Db.AlertValidations.AnyAsync(v => v.AlertId == alert.Id));
-        Assert.Equal(AlertStatus.Pending, fx.StatusOf(alert.Id));
+        Assert.False(await fx.Db.ReportValidations.AnyAsync(v => v.ReportId == report.Id));
+        Assert.Equal(ReportStatus.Pending, fx.StatusOf(report.Id));
         Assert.Equal(0, fx.ReputationOf(reporter.Id));
     }
 
     [Fact]
-    public async Task Guest_reporter_cannot_validate_their_own_anonymous_alert_returns_403()
+    public async Task Guest_reporter_cannot_validate_their_own_anonymous_report_returns_403()
     {
         // Caso invitado: el creador invitado, identificado por el sujeto del token, tampoco puede validar.
         using var fx = new TestDb();
         const string guestId = "guest-xyz-789";
-        var alert = fx.AddAlert(reporterId: null, anonymousReporterId: guestId);
+        var report = fx.AddReport(reporterId: null, anonymousReporterId: guestId);
         var sut = NewService(fx);
 
         var ex = await Assert.ThrowsAsync<AppException>(() =>
-            sut.ValidateAsync(alert.Id, new ValidateAlertRequest(ValidationVote.Confirm), guestId));
+            sut.ValidateAsync(report.Id, new ValidateReportRequest(ValidationVote.Confirm), guestId));
 
         Assert.Equal(403, ex.StatusCode);
-        Assert.False(await fx.Db.AlertValidations.AnyAsync(v => v.AlertId == alert.Id));
+        Assert.False(await fx.Db.ReportValidations.AnyAsync(v => v.ReportId == report.Id));
     }
 
     [Fact]
@@ -486,18 +486,18 @@ public class AlertServiceTests
         // alerta, así que una alerta Pending sin actividad sigue siendo eliminable.
         using var fx = new TestDb();
         var reporter = fx.AddUser("Reporter");
-        var alert = fx.AddAlert(reporter.Id);
+        var report = fx.AddReport(reporter.Id);
         var sut = NewService(fx);
 
         await Assert.ThrowsAsync<AppException>(() =>
-            sut.ValidateAsync(alert.Id, new ValidateAlertRequest(ValidationVote.Confirm), reporter.Id));
+            sut.ValidateAsync(report.Id, new ValidateReportRequest(ValidationVote.Confirm), reporter.Id));
 
-        await sut.CancelAsync(alert.Id, reporter.Id, callerIsAuthority: false);
-        Assert.Equal(AlertStatus.Cancelled, fx.StatusOf(alert.Id));
+        await sut.CancelAsync(report.Id, reporter.Id, callerIsAuthority: false);
+        Assert.Equal(ReportStatus.Cancelled, fx.StatusOf(report.Id));
     }
 
     [Fact]
-    public async Task Reporter_can_create_multiple_alerts_in_the_same_session()
+    public async Task Reporter_can_create_multiple_reports_in_the_same_session()
     {
         // No hay regla de unicidad por reportante: un usuario puede reportar muchas veces.
         using var fx = new TestDb();
@@ -505,7 +505,7 @@ public class AlertServiceTests
         var categoryId = fx.Db.Categories.Where(c => c.IsActive).Select(c => c.Id).First();
         var sut = NewService(fx);
 
-        CreateAlertRequest Req() =>
+        CreateReportRequest Req() =>
             new(categoryId, Priority.Medium, -27.45, -58.98, "Calle 1, Resistencia", null, null, null);
 
         var first = await sut.CreateAsync(Req(), reporter.Id, anonymousReporterId: null);
@@ -518,23 +518,23 @@ public class AlertServiceTests
     // Sanitización (XSS almacenado)
 
     [Fact]
-    public async Task Creating_an_alert_strips_html_from_description_and_address()
+    public async Task Creating_an_report_strips_html_from_description_and_address()
     {
         using var fx = new TestDb();
         var reporter = fx.AddUser("Reporter");
         var categoryId = fx.Db.Categories.Where(c => c.IsActive).Select(c => c.Id).First();
         var sut = NewService(fx);
 
-        var request = new CreateAlertRequest(
+        var request = new CreateReportRequest(
             categoryId, Priority.Medium, -27.45, -58.98,
-            Address: "Av. 9 de Julio 1200 <script>alert(1)</script>",
-            Description: "<script>alert('xss')</script>Serpiente grande",
+            Address: "Av. 9 de Julio 1200 <script>report(1)</script>",
+            Description: "<script>report('xss')</script>Serpiente grande",
             PhotoUrl: null, OrganizationId: null);
 
         var created = await sut.CreateAsync(request, reporter.Id, anonymousReporterId: null);
 
         // No queda nada peligroso: sin tags, y el texto plano sobrevive.
-        var stored = await fx.Db.Alerts.AsNoTracking().SingleAsync(a => a.Id == created.Id);
+        var stored = await fx.Db.Reports.AsNoTracking().SingleAsync(a => a.Id == created.Id);
         Assert.DoesNotContain("<script", stored.Description);
         Assert.DoesNotContain("<", stored.Description);
         Assert.Contains("Serpiente grande", stored.Description);
@@ -547,15 +547,15 @@ public class AlertServiceTests
     {
         using var fx = new TestDb();
         var authority = fx.AddUser("Authority");
-        var alert = fx.AddAlert(fx.AddUser("Reporter").Id, AlertStatus.InProgress);
+        var report = fx.AddReport(fx.AddUser("Reporter").Id, ReportStatus.InProgress);
         var sut = NewService(fx);
 
         await sut.ChangeStatusAsync(
-            alert.Id,
-            new ChangeStatusRequest(AlertStatus.Resolved, "<img src=x onerror=alert(1)>Reubicado"),
+            report.Id,
+            new ChangeStatusRequest(ReportStatus.Resolved, "<img src=x onerror=report(1)>Reubicado"),
             authority.Id);
 
-        var log = await fx.Db.AlertStatusLogs.AsNoTracking().SingleAsync(l => l.AlertId == alert.Id);
+        var log = await fx.Db.ReportStatusLogs.AsNoTracking().SingleAsync(l => l.ReportId == report.Id);
         Assert.DoesNotContain("<", log.InternalNote);
         Assert.DoesNotContain("onerror", log.InternalNote);
         Assert.Contains("Reubicado", log.InternalNote);
@@ -568,13 +568,13 @@ public class AlertServiceTests
     {
         using var fx = new TestDb();
         var reporter = fx.AddUser("Reporter");
-        SeedAlerts(fx, reporter.Id, count: 25);
+        SeedReports(fx, reporter.Id, count: 25);
         var sut = NewService(fx);
 
         var page1 = await sut.ListPagedAsync(
-            new AlertFilters { Page = 1, PageSize = 10 }, reporter.Id);
+            new ReportFilters { Page = 1, PageSize = 10 }, reporter.Id);
         var page3 = await sut.ListPagedAsync(
-            new AlertFilters { Page = 3, PageSize = 10 }, reporter.Id);
+            new ReportFilters { Page = 3, PageSize = 10 }, reporter.Id);
 
         Assert.Equal(25, page1.Total);
         Assert.Equal(3, page1.TotalPages);
@@ -590,10 +590,10 @@ public class AlertServiceTests
     {
         using var fx = new TestDb();
         var reporter = fx.AddUser("Reporter");
-        SeedAlerts(fx, reporter.Id, count: 5);
+        SeedReports(fx, reporter.Id, count: 5);
         var sut = NewService(fx);
 
-        var page = await sut.ListPagedAsync(new AlertFilters { Page = 1, PageSize = 5 }, reporter.Id);
+        var page = await sut.ListPagedAsync(new ReportFilters { Page = 1, PageSize = 5 }, reporter.Id);
 
         var createdAt = page.Items.Select(i => i.CreatedAt).ToList();
         Assert.Equal(createdAt.OrderByDescending(d => d).ToList(), createdAt);
@@ -604,14 +604,14 @@ public class AlertServiceTests
     {
         using var fx = new TestDb();
         var reporter = fx.AddUser("Reporter");
-        SeedAlerts(fx, reporter.Id, count: 3);
+        SeedReports(fx, reporter.Id, count: 3);
         var sut = NewService(fx);
 
         var clamped = await sut.ListPagedAsync(
-            new AlertFilters { Page = 1, PageSize = 9999 }, reporter.Id);
+            new ReportFilters { Page = 1, PageSize = 9999 }, reporter.Id);
         Assert.Equal(100, clamped.PageSize); // clamped to MaxPageSize
 
-        var defaulted = await sut.ListPagedAsync(new AlertFilters(), reporter.Id);
+        var defaulted = await sut.ListPagedAsync(new ReportFilters(), reporter.Id);
         Assert.Equal(1, defaulted.Page);
         Assert.Equal(20, defaulted.PageSize); // DefaultPageSize
     }
@@ -621,26 +621,26 @@ public class AlertServiceTests
     {
         using var fx = new TestDb();
         var reporter = fx.AddUser("Reporter");
-        SeedAlerts(fx, reporter.Id, count: 6, status: AlertStatus.Pending);
-        SeedAlerts(fx, reporter.Id, count: 4, status: AlertStatus.Resolved);
+        SeedReports(fx, reporter.Id, count: 6, status: ReportStatus.Pending);
+        SeedReports(fx, reporter.Id, count: 4, status: ReportStatus.Resolved);
         var sut = NewService(fx);
 
         var resolved = await sut.ListPagedAsync(
-            new AlertFilters { Page = 1, PageSize = 50, Status = AlertStatus.Resolved }, reporter.Id);
+            new ReportFilters { Page = 1, PageSize = 50, Status = ReportStatus.Resolved }, reporter.Id);
 
         Assert.Equal(4, resolved.Total);
-        Assert.All(resolved.Items, i => Assert.Equal(nameof(AlertStatus.Resolved), i.Status));
+        Assert.All(resolved.Items, i => Assert.Equal(nameof(ReportStatus.Resolved), i.Status));
     }
 
     // Inserta `count` alertas con CreatedAt estrictamente decreciente.
-    private static void SeedAlerts(
-        TestDb fx, string reporterId, int count, AlertStatus status = AlertStatus.Pending)
+    private static void SeedReports(
+        TestDb fx, string reporterId, int count, ReportStatus status = ReportStatus.Pending)
     {
         var categoryId = fx.Db.Categories.Where(c => c.IsActive).Select(c => c.Id).First();
         var now = DateTime.UtcNow;
         for (var i = 0; i < count; i++)
         {
-            fx.Db.Alerts.Add(new Alert
+            fx.Db.Reports.Add(new Report
             {
                 Id = Guid.NewGuid(),
                 ReporterId = reporterId,
@@ -660,17 +660,17 @@ public class AlertServiceTests
     // Transacción cabecera-detalle / rollback
 
     // Fuerza una falla justo después del insert de la cabecera para demostrar el rollback.
-    private sealed class FailingAlertService : AlertService
+    private sealed class FailingReportService : ReportService
     {
-        public FailingAlertService(TestDb fx, IAlertRealtimeNotifier notifier)
+        public FailingReportService(TestDb fx, IReportRealtimeNotifier notifier)
             : base(fx.Db, new ReputationService(fx.Db), notifier, new RecordingNotificationService(), new TextSanitizer()) { }
 
-        protected override Task AddInitialStatusLogAsync(Alert alert, CancellationToken ct)
+        protected override Task AddInitialStatusLogAsync(Report report, CancellationToken ct)
             => throw new InvalidOperationException("Simulated mid-transaction failure.");
     }
 
     [Fact]
-    public async Task Creating_an_alert_writes_its_initial_status_log_atomically()
+    public async Task Creating_an_report_writes_its_initial_status_log_atomically()
     {
         using var fx = new TestDb();
         var reporter = fx.AddUser("Reporter");
@@ -678,29 +678,29 @@ public class AlertServiceTests
         var sut = NewService(fx);
 
         var created = await sut.CreateAsync(
-            new CreateAlertRequest(categoryId, Priority.Medium, -27.45, -58.98, "Calle 1", null, null, null),
+            new CreateReportRequest(categoryId, Priority.Medium, -27.45, -58.98, "Calle 1", null, null, null),
             reporter.Id, anonymousReporterId: null);
 
-        var log = Assert.Single(await fx.Db.AlertStatusLogs.Where(l => l.AlertId == created.Id).ToListAsync());
-        Assert.Equal(AlertStatus.Pending, log.NewStatus);
+        var log = Assert.Single(await fx.Db.ReportStatusLogs.Where(l => l.ReportId == created.Id).ToListAsync());
+        Assert.Equal(ReportStatus.Pending, log.NewStatus);
         Assert.Null(log.AuthorityId); // creation is a system event, not an authority action
     }
 
     [Fact]
-    public async Task Alert_creation_rolls_back_both_rows_when_the_initial_log_fails()
+    public async Task Report_creation_rolls_back_both_rows_when_the_initial_log_fails()
     {
         using var fx = new TestDb();
         var reporter = fx.AddUser("Reporter");
         var categoryId = fx.Db.Categories.Where(c => c.IsActive).Select(c => c.Id).First();
-        var sut = new FailingAlertService(fx, new RecordingRealtimeNotifier());
+        var sut = new FailingReportService(fx, new RecordingRealtimeNotifier());
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
             sut.CreateAsync(
-                new CreateAlertRequest(categoryId, Priority.Medium, -27.45, -58.98, "Calle 1", null, null, null),
+                new CreateReportRequest(categoryId, Priority.Medium, -27.45, -58.98, "Calle 1", null, null, null),
                 reporter.Id, anonymousReporterId: null));
 
         // Ni la cabecera ni el detalle deben sobrevivir a una falla parcial.
-        Assert.Equal(0, await fx.Db.Alerts.CountAsync());
-        Assert.Equal(0, await fx.Db.AlertStatusLogs.CountAsync());
+        Assert.Equal(0, await fx.Db.Reports.CountAsync());
+        Assert.Equal(0, await fx.Db.ReportStatusLogs.CountAsync());
     }
 }

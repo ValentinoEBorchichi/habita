@@ -22,9 +22,9 @@ public class NotificationConfiguration : IEntityTypeConfiguration<Notification>
             .HasForeignKey(n => n.UserId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasOne(n => n.Alert)
+        builder.HasOne(n => n.Report)
             .WithMany()
-            .HasForeignKey(n => n.AlertId)
+            .HasForeignKey(n => n.ReportId)
             .OnDelete(DeleteBehavior.SetNull);
     }
 }

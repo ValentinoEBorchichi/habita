@@ -1,9 +1,12 @@
-namespace Habita.API.DTOs.Alerts;
+using Habita.API.Models.Metadata;
 
-// Alerta completa para la vista de detalle. Coincide con el AlertDetailDto del cliente, que
+namespace Habita.API.DTOs.Reports;
+
+// Alerta completa para la vista de detalle. Coincide con el ReportDetailDto del cliente, que
 // agrega los datos del reportante y si el usuario ya validó. Si la alerta la creó un invitado,
 // el reportante se muestra como "Vecino anónimo" con 0 de reputación.
-public record AlertDetailDto(
+// Metadata: campo aditivo del Bloque A (el cliente actual lo ignora sin romper).
+public record ReportDetailDto(
     Guid Id,
     int CategoryId,
     string CategoryName,
@@ -28,4 +31,5 @@ public record AlertDetailDto(
     bool HasValidated,
     // True si el usuario puede eliminar esta alerta: es el dueño (reportante o el invitado que la
     // creó) o es autoridad, Y además sigue Pending y sin validaciones.
-    bool CanDelete);
+    bool CanDelete,
+    FaunaReportMetadata? Metadata = null);

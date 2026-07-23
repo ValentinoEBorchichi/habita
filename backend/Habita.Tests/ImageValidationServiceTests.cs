@@ -34,7 +34,7 @@ public class ImageValidationServiceTests
     public async Task Download_failure_degrades_to_NoGps_instead_of_throwing()
     {
         var sut = BuildSut(new ThrowingHandler());
-        var url = $"https://firebasestorage.googleapis.com/v0/b/{Bucket}/o/alerts%2Fx%2Fphoto.jpg?alt=media";
+        var url = $"https://firebasestorage.googleapis.com/v0/b/{Bucket}/o/reports%2Fx%2Fphoto.jpg?alt=media";
 
         var result = await sut.ValidateAsync(url);
 
@@ -46,7 +46,7 @@ public class ImageValidationServiceTests
     public async Task Non_image_bytes_degrade_to_NoGps_instead_of_throwing()
     {
         var sut = BuildSut(new StubHandler("no soy una imagen"u8.ToArray()));
-        var url = $"https://firebasestorage.googleapis.com/v0/b/{Bucket}/o/alerts%2Fx%2Fphoto.jpg?alt=media";
+        var url = $"https://firebasestorage.googleapis.com/v0/b/{Bucket}/o/reports%2Fx%2Fphoto.jpg?alt=media";
 
         var result = await sut.ValidateAsync(url);
 

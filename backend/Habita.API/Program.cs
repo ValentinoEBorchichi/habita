@@ -141,8 +141,8 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IUserService, UserService>();
-builder.Services.AddScoped<IAlertService, AlertService>();
-builder.Services.AddScoped<IAlertRealtimeNotifier, AlertRealtimeNotifier>();
+builder.Services.AddScoped<IReportService, ReportService>();
+builder.Services.AddScoped<IReportRealtimeNotifier, ReportRealtimeNotifier>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IReputationService, ReputationService>();
 builder.Services.AddScoped<IStatsService, StatsService>();
@@ -210,7 +210,7 @@ app.UseAuthorization();
 app.UseRateLimiter();
 
 app.MapControllers();
-app.MapHub<AlertsHub>("/hubs/alerts");
+app.MapHub<ReportsHub>("/hubs/alerts");
 
 app.Run();
 

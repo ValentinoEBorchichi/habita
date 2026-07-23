@@ -1,11 +1,14 @@
 using System.ComponentModel.DataAnnotations;
 using Habita.API.Models.Enums;
+using Habita.API.Models.Metadata;
 
-namespace Habita.API.DTOs.Alerts;
+namespace Habita.API.DTOs.Reports;
 
 // Cuerpo de POST /api/alerts. Cualquier token (incluido anónimo) puede crear una alerta.
 // El texto libre de la categoría "Otro" va en Description.
-public record CreateAlertRequest(
+// Metadata: campo aditivo del Bloque A (opcional; el cliente actual no lo manda) — metadata
+// específica del módulo Fauna, persistida en la columna JSONB Reports.Metadata.
+public record CreateReportRequest(
     [Required] int CategoryId,
     [Required] Priority Priority,
     [Required, Range(-90, 90)] double Latitude,
@@ -13,7 +16,8 @@ public record CreateAlertRequest(
     [Required, MaxLength(300)] string Address,
     [MaxLength(1000)] string? Description,
     [MaxLength(500)] string? PhotoUrl,
-    int? OrganizationId) : IValidatableObject
+    int? OrganizationId,
+    FaunaReportMetadata? Metadata = null) : IValidatableObject
 {
     // [EnumDataType] NO alcanza acá: cuando el valor ya llegó deserializado como Priority (no
     // como string a parsear), EnumDataTypeAttribute.IsValid da por válido cualquier valor del

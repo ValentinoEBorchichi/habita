@@ -15,5 +15,5 @@ public class Category
     public DateTime CreatedAt { get; set; }
 
     public Module Module { get; set; } = null!;
-    public ICollection<Alert> Alerts { get; set; } = new List<Alert>();
+    public ICollection<Report> Reports { get; set; } = new List<Report>();
 }

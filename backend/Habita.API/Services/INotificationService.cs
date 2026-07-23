@@ -4,16 +4,16 @@ using Habita.API.Models;
 namespace Habita.API.Services;
 
 // Notificaciones (push + in-app) de las alertas. Se engancha en los mismos puntos que
-// IAlertRealtimeNotifier (SignalR) dentro de AlertService, pero es un mecanismo aparte: no
+// IReportRealtimeNotifier (SignalR) dentro de ReportService, pero es un mecanismo aparte: no
 // requiere que el destinatario tenga la app abierta.
 public interface INotificationService
 {
     // Alerta de prioridad alta recién creada → push a todas las autoridades.
-    Task NotifyAuthoritiesOfHighPriorityAlertAsync(Alert alert, CancellationToken ct = default);
+    Task NotifyAuthoritiesOfHighPriorityReportAsync(Report report, CancellationToken ct = default);
 
     // Cambió el estado de una alerta (transición automática o de autoridad) → push al
     // reportante (si es un usuario registrado) y a quienes la siguen.
-    Task NotifyStatusChangedAsync(Alert alert, CancellationToken ct = default);
+    Task NotifyStatusChangedAsync(Report report, CancellationToken ct = default);
 
     // Centro de notificaciones in-app: las más recientes primero.
     Task<IReadOnlyList<NotificationDto>> ListAsync(string userId, CancellationToken ct = default);

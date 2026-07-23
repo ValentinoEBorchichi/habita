@@ -1,0 +1,53 @@
+using Habita.API.DTOs.Reports;
+using Habita.API.Hubs;
+using Habita.API.Models;
+using Microsoft.AspNetCore.SignalR;
+
+namespace Habita.API.Services;
+
+// Emite los eventos de tiempo real de las alertas a los grupos de SignalR correctos. Deja la
+// parte del hub fuera de ReportService para que la lógica de dominio no dependa de SignalR y sea
+// testeable (los tests inyectan una implementación vacía).
+public interface IReportRealtimeNotifier
+{
+    // Apareció una alerta nueva de prioridad alta en su zona → se empuja al mapa.
+    Task NewAlertNearbyAsync(Report report, ReportListItemDto listItem, CancellationToken ct = default);
+
+    // Cambiaron las confirmaciones/rechazos → se actualiza a quienes ven el detalle.
+    Task ConfirmationsUpdatedAsync(Report report, CancellationToken ct = default);
+
+    // Cambió el estado de la alerta → se actualiza el detalle y el mapa.
+    Task StatusChangedAsync(Report report, CancellationToken ct = default);
+}
+
+public sealed class ReportRealtimeNotifier : IReportRealtimeNotifier
+{
+    private readonly IHubContext<ReportsHub> _hub;
+
+    public ReportRealtimeNotifier(IHubContext<ReportsHub> hub) => _hub = hub;
+
+    public Task NewAlertNearbyAsync(Report report, ReportListItemDto listItem, CancellationToken ct = default) =>
+        _hub.Clients.Group(ReportGroups.Area(report.Latitude, report.Longitude))
+            .SendAsync("NewAlertNearby", listItem, ct);
+
+    public Task ConfirmationsUpdatedAsync(Report report, CancellationToken ct = default) =>
+        _hub.Clients.Group(ReportGroups.Report(report.Id))
+            .SendAsync("AlertConfirmationsUpdated", ToStatus(report), ct);
+
+    public async Task StatusChangedAsync(Report report, CancellationToken ct = default)
+    {
+        var payload = ToStatus(report);
+        // Se avisa al grupo del detalle y al de la zona: un cambio de estado puede cambiar el badge
+        // en el detalle y agregar/quitar un marcador en el mapa.
+        await _hub.Clients.Group(ReportGroups.Report(report.Id)).SendAsync("AlertStatusChanged", payload, ct);
+        await _hub.Clients.Group(ReportGroups.Area(report.Latitude, report.Longitude))
+            .SendAsync("AlertStatusChanged", payload, ct);
+    }
+
+    private static ReportRealtimeStatus ToStatus(Report report) => new(
+        report.Id,
+        report.Status.ToString(),
+        report.ConfirmationsCount,
+        report.FalseCount,
+        report.UpdatedAt);
+}

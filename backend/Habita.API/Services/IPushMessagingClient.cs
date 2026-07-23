@@ -7,7 +7,7 @@ public record PushMessage(string Token, string Title, string Body, IReadOnlyDict
 public record PushSendResult(string Token, bool Success, bool TokenInvalid);
 
 // Capa fina que solo sabe hablar con Firebase Cloud Messaging. Aísla el tipo FirebaseAdmin.Messaging.*
-// del resto del código (misma idea que IHubContext<AlertsHub> para AlertRealtimeNotifier), así
+// del resto del código (misma idea que IHubContext<ReportsHub> para ReportRealtimeNotifier), así
 // NotificationService y sus tests nunca dependen del SDK real.
 public interface IPushMessagingClient
 {

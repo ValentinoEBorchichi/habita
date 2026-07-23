@@ -1,20 +1,20 @@
 using System.ComponentModel.DataAnnotations;
 using Habita.API.Models.Enums;
 
-namespace Habita.API.DTOs.Alerts;
+namespace Habita.API.DTOs.Reports;
 
 // Cuerpo de PUT /api/alerts/{id}/status (solo autoridad). InternalNote es obligatorio al
-// resolver (nota interna) o marcar como falsa (motivo); ambos se guardan en AlertStatusLog.
+// resolver (nota interna) o marcar como falsa (motivo); ambos se guardan en ReportStatusLog.
 public record ChangeStatusRequest(
-    [Required] AlertStatus Status,
+    [Required] ReportStatus Status,
     [MaxLength(1000)] string? InternalNote) : IValidatableObject
 {
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
-        if ((Status == AlertStatus.Resolved || Status == AlertStatus.False)
+        if ((Status == ReportStatus.Resolved || Status == ReportStatus.False)
             && string.IsNullOrWhiteSpace(InternalNote))
         {
-            var label = Status == AlertStatus.Resolved
+            var label = Status == ReportStatus.Resolved
                 ? "una nota interna"
                 : "el motivo";
             yield return new ValidationResult(

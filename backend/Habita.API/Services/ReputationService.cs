@@ -9,29 +9,29 @@ public class ReputationService : IReputationService
 {
     // Valores de puntos fijos (+10 / +15 / +5 / −5 / −3).
     public const int AlertResolved = +15;
-    public const int AlertVerified = +10;
+    public const int ReportVerified = +10;
     public const int ValidationCast = +5;
-    public const int AlertFalseByCommunity = -3;
-    public const int AlertFalseByAuthority = -5;
+    public const int ReportFalseByCommunity = -3;
+    public const int ReportFalseByAuthority = -5;
 
     private readonly AppDbContext _db;
 
     public ReputationService(AppDbContext db) => _db = db;
 
-    public Task AwardAlertResolvedAsync(string? userId, CancellationToken ct = default)
+    public Task AwardReportResolvedAsync(string? userId, CancellationToken ct = default)
         => ApplyAsync(userId, AlertResolved, ct);
 
-    public Task AwardAlertVerifiedAsync(string? userId, CancellationToken ct = default)
-        => ApplyAsync(userId, AlertVerified, ct);
+    public Task AwardReportVerifiedAsync(string? userId, CancellationToken ct = default)
+        => ApplyAsync(userId, ReportVerified, ct);
 
     public Task AwardValidationCastAsync(string? userId, CancellationToken ct = default)
         => ApplyAsync(userId, ValidationCast, ct);
 
-    public Task PenalizeAlertFalseByCommunityAsync(string? userId, CancellationToken ct = default)
-        => ApplyAsync(userId, AlertFalseByCommunity, ct);
+    public Task PenalizeReportFalseByCommunityAsync(string? userId, CancellationToken ct = default)
+        => ApplyAsync(userId, ReportFalseByCommunity, ct);
 
-    public Task PenalizeAlertFalseByAuthorityAsync(string? userId, CancellationToken ct = default)
-        => ApplyAsync(userId, AlertFalseByAuthority, ct);
+    public Task PenalizeReportFalseByAuthorityAsync(string? userId, CancellationToken ct = default)
+        => ApplyAsync(userId, ReportFalseByAuthority, ct);
 
     private async Task ApplyAsync(string? userId, int delta, CancellationToken ct)
     {

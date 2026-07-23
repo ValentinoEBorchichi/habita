@@ -7,7 +7,7 @@ using QuestPDF.Infrastructure;
 namespace Habita.API.Services;
 
 // Una fila de alerta en la tabla del PDF (muestra del período).
-public record StatsReportRow(DateTime CreatedAt, string CategoryName, Priority Priority, AlertStatus Status, string Address);
+public record StatsReportRow(DateTime CreatedAt, string CategoryName, Priority Priority, ReportStatus Status, string Address);
 
 // Todo lo que necesita el PDF, recolectado por StatsService (mantiene el documento puro).
 public record StatsReportData(
@@ -15,7 +15,7 @@ public record StatsReportData(
     DateTime GeneratedAtUtc,
     StatsSummaryDto Summary,
     IReadOnlyList<CategoryCountDto> ByCategory,
-    IReadOnlyList<StatsReportRow> Alerts);
+    IReadOnlyList<StatsReportRow> Reports);
 
 // Reporte de estadísticas en PDF con QuestPDF: encabezado de marca, período, resumen numérico,
 // desglose por estado, tabla de alertas y conteos por categoría.
@@ -93,8 +93,8 @@ public static class StatsReportDocument
             col.Item().Element(c => StatusTable(c, s.ByStatus));
 
             // Tabla de alertas (muestra del período).
-            col.Item().Element(c => SectionTitle(c, $"Alertas del período ({data.Alerts.Count})"));
-            col.Item().Element(c => AlertsTable(c, data.Alerts));
+            col.Item().Element(c => SectionTitle(c, $"Alertas del período ({data.Reports.Count})"));
+            col.Item().Element(c => ReportsTable(c, data.Reports));
 
             // Por categoría.
             col.Item().Element(c => SectionTitle(c, "Alertas por categoría"));
@@ -130,7 +130,7 @@ public static class StatsReportDocument
             col.Item().Text(label).FontSize(8).FontColor(Muted);
         });
 
-    private static void AlertsTable(IContainer container, IReadOnlyList<StatsReportRow> rows)
+    private static void ReportsTable(IContainer container, IReadOnlyList<StatsReportRow> rows)
     {
         if (rows.Count == 0)
         {
@@ -231,14 +231,14 @@ public static class StatsReportDocument
         _ => Ink,
     };
 
-    private static string StatusLabel(AlertStatus s) => s switch
+    private static string StatusLabel(ReportStatus s) => s switch
     {
-        AlertStatus.Pending => "Pendiente",
-        AlertStatus.Verified => "Verificada",
-        AlertStatus.InProgress => "En camino",
-        AlertStatus.Resolved => "Resuelta",
-        AlertStatus.False => "Falsa",
-        AlertStatus.Cancelled => "Cancelada",
+        ReportStatus.Pending => "Pendiente",
+        ReportStatus.Verified => "Verificada",
+        ReportStatus.InProgress => "En camino",
+        ReportStatus.Resolved => "Resuelta",
+        ReportStatus.False => "Falsa",
+        ReportStatus.Cancelled => "Cancelada",
         _ => s.ToString(),
     };
 }

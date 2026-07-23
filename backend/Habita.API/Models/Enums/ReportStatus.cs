@@ -1,6 +1,6 @@
 namespace Habita.API.Models.Enums;
 
-public enum AlertStatus
+public enum ReportStatus
 {
     Pending,
     Verified,

@@ -48,12 +48,12 @@ public sealed class TestDb : IDisposable
 
     // Inserta una alerta Pending para el reportante dado (null = invitado). Pasar
     // anonymousReporterId para simular una alerta creada por un invitado.
-    public Alert AddAlert(
-        string? reporterId, AlertStatus status = AlertStatus.Pending, string? anonymousReporterId = null)
+    public Report AddReport(
+        string? reporterId, ReportStatus status = ReportStatus.Pending, string? anonymousReporterId = null)
     {
         var categoryId = Db.Categories.Where(c => c.IsActive).Select(c => c.Id).First();
         var now = DateTime.UtcNow;
-        var alert = new Alert
+        var report = new Report
         {
             Id = Guid.NewGuid(),
             ReporterId = reporterId,
@@ -67,9 +67,9 @@ public sealed class TestDb : IDisposable
             CreatedAt = now,
             UpdatedAt = now,
         };
-        Db.Alerts.Add(alert);
+        Db.Reports.Add(report);
         Db.SaveChanges();
-        return alert;
+        return report;
     }
 
     // Inserta un usuario y lo asocia al rol dado en AspNetUserRoles/AspNetRoles, escribiendo
@@ -105,8 +105,8 @@ public sealed class TestDb : IDisposable
     public int ReputationOf(string userId)
         => Db.Users.AsNoTracking().Single(u => u.Id == userId).ReputationPoints;
 
-    public AlertStatus StatusOf(Guid alertId)
-        => Db.Alerts.AsNoTracking().Single(a => a.Id == alertId).Status;
+    public ReportStatus StatusOf(Guid reportId)
+        => Db.Reports.AsNoTracking().Single(a => a.Id == reportId).Status;
 
     public void Dispose()
     {

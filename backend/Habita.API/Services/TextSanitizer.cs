@@ -14,7 +14,7 @@ public sealed class TextSanitizer : ITextSanitizer
     {
         _sanitizer = new HtmlSanitizer();
         // Listas vacías → se saca todo. Como son campos de texto plano, también se descarta el
-        // contenido de cualquier tag removido (KeepChildNodes = false): un "<script>alert(1)</script>"
+        // contenido de cualquier tag removido (KeepChildNodes = false): un "<script>report(1)</script>"
         // no deja rastro en la base. El texto plano legítimo (fuera de tags) queda intacto.
         _sanitizer.AllowedTags.Clear();
         _sanitizer.AllowedAttributes.Clear();

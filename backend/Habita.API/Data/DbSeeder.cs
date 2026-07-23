@@ -43,32 +43,32 @@ public static class DbSeeder
             userManager, "vecino@habita.com", "Vecino1234!",
             "Vecino Demo", UserRole.Citizen, "Citizen", zone: "Centro");
 
-        if (!await db.Alerts.AnyAsync())
+        if (!await db.Reports.AnyAsync())
         {
             var now = DateTime.UtcNow;
-            db.Alerts.AddRange(
-                new Alert
+            db.Reports.AddRange(
+                new Report
                 {
                     Id = Guid.NewGuid(), ReporterId = citizen.Id, CategoryId = 4,
-                    Priority = Priority.High, Status = AlertStatus.Verified,
+                    Priority = Priority.High, Status = ReportStatus.Verified,
                     Latitude = -27.4512, Longitude = -58.9866,
                     Address = "Av. 9 de Julio 1200, Resistencia",
                     Description = "Serpiente grande cerca de la plaza central.",
                     ConfirmationsCount = 3, CreatedAt = now, UpdatedAt = now
                 },
-                new Alert
+                new Report
                 {
                     Id = Guid.NewGuid(), ReporterId = citizen.Id, CategoryId = 2,
-                    Priority = Priority.Medium, Status = AlertStatus.Pending,
+                    Priority = Priority.Medium, Status = ReportStatus.Pending,
                     Latitude = -27.4602, Longitude = -58.9750,
                     Address = "Barrio Güiraldes, Resistencia",
                     Description = "Mono carayá entre los árboles de la vereda.",
                     CreatedAt = now, UpdatedAt = now
                 },
-                new Alert
+                new Report
                 {
                     Id = Guid.NewGuid(), ReporterId = citizen.Id, CategoryId = 3,
-                    Priority = Priority.Low, Status = AlertStatus.InProgress,
+                    Priority = Priority.Low, Status = ReportStatus.InProgress,
                     Latitude = -27.4400, Longitude = -58.9900,
                     Address = "Costanera, Resistencia",
                     Description = "Carpincho cruzando la calle hacia el río.",
@@ -78,15 +78,15 @@ public static class DbSeeder
             await db.SaveChangesAsync();
         }
 
-        await TopUpAlertsAsync(db, citizen, targetTotal: 60);
+        await TopUpReportsAsync(db, citizen, targetTotal: 60);
     }
 
     // Garantiza al menos targetTotal alertas para que el listado paginado tenga datos de demo.
     // Solo agrega la diferencia (nunca resetea). Determinístico (semilla fija de RNG), con alertas
     // repartidas en los últimos ~dos meses, categoría/prioridad/estado variados, alrededor de Resistencia.
-    private static async Task TopUpAlertsAsync(AppDbContext db, User citizen, int targetTotal)
+    private static async Task TopUpReportsAsync(AppDbContext db, User citizen, int targetTotal)
     {
-        var current = await db.Alerts.CountAsync();
+        var current = await db.Reports.CountAsync();
         if (current >= targetTotal)
             return;
 
@@ -98,8 +98,8 @@ public static class DbSeeder
         // Solo estados no cancelados (Cancelled se ve como inexistente en todos lados).
         var statuses = new[]
         {
-            AlertStatus.Pending, AlertStatus.Verified, AlertStatus.InProgress,
-            AlertStatus.Resolved, AlertStatus.False,
+            ReportStatus.Pending, ReportStatus.Verified, ReportStatus.InProgress,
+            ReportStatus.Resolved, ReportStatus.False,
         };
         var priorities = new[] { Priority.Low, Priority.Medium, Priority.High };
         var barrios = new[]
@@ -115,7 +115,7 @@ public static class DbSeeder
         var rng = new Random(20260702); // semilla fija → datos de seed determinísticos
         var now = DateTime.UtcNow;
         var toCreate = targetTotal - current;
-        var batch = new List<Alert>(toCreate);
+        var batch = new List<Report>(toCreate);
 
         for (var i = 0; i < toCreate; i++)
         {
@@ -123,11 +123,11 @@ public static class DbSeeder
             // Confirmaciones coherentes con el estado (Verified necesita ≥ 3).
             var confirmations = status switch
             {
-                AlertStatus.Verified => rng.Next(3, 6),
-                AlertStatus.InProgress or AlertStatus.Resolved => rng.Next(1, 4),
+                ReportStatus.Verified => rng.Next(3, 6),
+                ReportStatus.InProgress or ReportStatus.Resolved => rng.Next(1, 4),
                 _ => rng.Next(0, 2),
             };
-            var falseCount = status == AlertStatus.False ? rng.Next(2, 4) : 0;
+            var falseCount = status == ReportStatus.False ? rng.Next(2, 4) : 0;
 
             // ~1 de cada 5 alertas es de invitado (reporter null + id anónimo sintético).
             var isGuest = rng.Next(5) == 0;
@@ -135,7 +135,7 @@ public static class DbSeeder
             // Repartidas en ~60 días, con timestamps distintos.
             var createdAt = now.AddDays(-rng.Next(0, 60)).AddMinutes(-rng.Next(0, 1440)).AddSeconds(-i);
 
-            batch.Add(new Alert
+            batch.Add(new Report
             {
                 Id = Guid.NewGuid(),
                 ReporterId = isGuest ? null : citizen.Id,
@@ -154,7 +154,7 @@ public static class DbSeeder
             });
         }
 
-        db.Alerts.AddRange(batch);
+        db.Reports.AddRange(batch);
         await db.SaveChangesAsync();
     }
 

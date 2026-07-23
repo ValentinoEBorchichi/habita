@@ -57,13 +57,13 @@ public class NotificationServiceTests
         });
         fx.Db.SaveChanges();
 
-        var alert = fx.AddAlert(reporterId: null);
-        alert.Category = fx.Db.Categories.First(c => c.Id == alert.CategoryId);
+        var report = fx.AddReport(reporterId: null);
+        report.Category = fx.Db.Categories.First(c => c.Id == report.CategoryId);
 
         var push = new FakePushMessagingClient();
         var sut = NewService(fx, push);
 
-        await sut.NotifyAuthoritiesOfHighPriorityAlertAsync(alert);
+        await sut.NotifyAuthoritiesOfHighPriorityReportAsync(report);
 
         var notifications = fx.Db.Notifications.ToList();
         Assert.Equal(2, notifications.Count); // una fila in-app por autoridad, tenga o no token
@@ -81,16 +81,16 @@ public class NotificationServiceTests
         using var fx = new TestDb();
         var reporter = fx.AddUser("Reporter");
         var follower = fx.AddUser("Follower");
-        var alert = fx.AddAlert(reporter.Id, AlertStatus.InProgress);
-        fx.Db.AlertFollows.Add(new AlertFollow
+        var report = fx.AddReport(reporter.Id, ReportStatus.InProgress);
+        fx.Db.ReportFollows.Add(new ReportFollow
         {
-            Id = Guid.NewGuid(), AlertId = alert.Id, UserId = follower.Id, CreatedAt = DateTime.UtcNow,
+            Id = Guid.NewGuid(), ReportId = report.Id, UserId = follower.Id, CreatedAt = DateTime.UtcNow,
         });
         fx.Db.SaveChanges();
 
         var sut = NewService(fx, new FakePushMessagingClient());
 
-        await sut.NotifyStatusChangedAsync(alert);
+        await sut.NotifyStatusChangedAsync(report);
 
         var recipientIds = fx.Db.Notifications.Select(n => n.UserId).ToList();
         Assert.Equal(2, recipientIds.Count);
@@ -103,12 +103,12 @@ public class NotificationServiceTests
     {
         using var fx = new TestDb();
         // Reportante invitado: ReporterId null, solo el sujeto sintético del JWT guest.
-        var alert = fx.AddAlert(reporterId: null, anonymousReporterId: "guest-subject-1");
+        var report = fx.AddReport(reporterId: null, anonymousReporterId: "guest-subject-1");
 
         var push = new FakePushMessagingClient();
         var sut = NewService(fx, push);
 
-        await sut.NotifyStatusChangedAsync(alert);
+        await sut.NotifyStatusChangedAsync(report);
 
         Assert.Empty(fx.Db.Notifications);
         Assert.Empty(push.Sent);
@@ -119,7 +119,7 @@ public class NotificationServiceTests
     {
         using var fx = new TestDb();
         var reporter = fx.AddUser("Reporter");
-        var alert = fx.AddAlert(reporter.Id, AlertStatus.Resolved);
+        var report = fx.AddReport(reporter.Id, ReportStatus.Resolved);
         fx.Db.PushTokens.Add(new PushToken
         {
             Id = Guid.NewGuid(), UserId = reporter.Id, FcmToken = "dead-token",
@@ -130,7 +130,7 @@ public class NotificationServiceTests
         var push = new FakePushMessagingClient(invalidTokens: ["dead-token"]);
         var sut = NewService(fx, push);
 
-        await sut.NotifyStatusChangedAsync(alert);
+        await sut.NotifyStatusChangedAsync(report);
 
         Assert.Empty(fx.Db.PushTokens);
     }
@@ -143,7 +143,7 @@ public class NotificationServiceTests
         // el push es un canal best-effort aparte de la notificación in-app, que ya se guardó.
         using var fx = new TestDb();
         var reporter = fx.AddUser("Reporter");
-        var alert = fx.AddAlert(reporter.Id, AlertStatus.Resolved);
+        var report = fx.AddReport(reporter.Id, ReportStatus.Resolved);
         fx.Db.PushTokens.Add(new PushToken
         {
             Id = Guid.NewGuid(), UserId = reporter.Id, FcmToken = "token-1",
@@ -153,7 +153,7 @@ public class NotificationServiceTests
 
         var sut = NewService(fx, new ThrowingPushMessagingClient());
 
-        await sut.NotifyStatusChangedAsync(alert); // no debe tirar
+        await sut.NotifyStatusChangedAsync(report); // no debe tirar
 
         var notification = Assert.Single(fx.Db.Notifications);
         Assert.Equal(reporter.Id, notification.UserId);

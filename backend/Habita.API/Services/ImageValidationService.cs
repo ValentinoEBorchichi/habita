@@ -7,7 +7,7 @@ namespace Habita.API.Services;
 
 // Descarga la foto ya subida a Firebase Storage y lee su EXIF con MetadataExtractor. Nunca deja
 // pasar una excepción hacia el caller: cualquier falla (descarga, parseo, imagen sin EXIF) se
-// traduce a NoGps, que el caller (AlertsController) usa para rechazar la foto sin romper el
+// traduce a NoGps, que el caller (ReportsController) usa para rechazar la foto sin romper el
 // resto de la creación de la alerta (la foto sigue siendo opcional).
 public class ImageValidationService : IImageValidationService
 {
@@ -25,7 +25,7 @@ public class ImageValidationService : IImageValidationService
     {
         _http = http;
         // Guard SSRF: solo se descargan URLs del propio bucket configurado, nunca una URL
-        // arbitraria que un cliente malicioso ponga en CreateAlertRequest.PhotoUrl.
+        // arbitraria que un cliente malicioso ponga en CreateReportRequest.PhotoUrl.
         _expectedUrlPrefix = $"https://firebasestorage.googleapis.com/v0/b/{firebaseOptions.Value.StorageBucket}/o/";
         _logger = logger;
     }

@@ -33,7 +33,7 @@ public class FirebaseStorageService : IStorageService
         string userId, UploadTokenRequest request, CancellationToken ct = default)
     {
         var ext = NormalizeExtension(request.FileExtension);
-        var objectPath = $"alerts/{userId}/{Guid.NewGuid():N}{ext}";
+        var objectPath = $"reports/{userId}/{Guid.NewGuid():N}{ext}";
         var expiry = TimeSpan.FromMinutes(_options.UploadUrlExpiryMinutes);
 
         // URL firmada de PUT a la que el cliente sube el binario.
@@ -48,7 +48,7 @@ public class FirebaseStorageService : IStorageService
             ExpiresAtUtc: DateTime.UtcNow.Add(expiry));
     }
 
-    // URL permanente que se guarda en Alert.PhotoUrl. Usa el endpoint de descarga de Firebase,
+    // URL permanente que se guarda en Report.PhotoUrl. Usa el endpoint de descarga de Firebase,
     // regido por las Storage Security Rules (con un `allow read` público es legible sin token).
     private string PublicUrlFor(string objectPath) =>
         $"https://firebasestorage.googleapis.com/v0/b/{_options.StorageBucket}/o/{Uri.EscapeDataString(objectPath)}?alt=media";

@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Habita.API.Controllers;
 
 // Proxy de geocoding para el buscador de "zona/dirección" del mapa del ciudadano. Cualquier
-// token autenticado (incluido invitado, igual que AlertsController). Nunca devuelve 500 por una
+// token autenticado (incluido invitado, igual que ReportsController). Nunca devuelve 500 por una
 // falla de Google: sin resultado es 204, no un error (ver GeocodingService).
 [ApiController]
 [Route("api/geocode")]

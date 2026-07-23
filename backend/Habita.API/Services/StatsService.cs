@@ -20,17 +20,17 @@ public class StatsService : IStatsService
 
         // Métricas del período. "Activa" usa un OR en línea (no Contains sobre un enum) para que
         // se traduzca bien tanto en Npgsql como en el proveedor SQLite de los tests.
-        var totalActive = await _db.Alerts.CountAsync(
-            a => a.Status == AlertStatus.Pending || a.Status == AlertStatus.Verified ||
-                 a.Status == AlertStatus.InProgress, ct);
-        var urgent = await _db.Alerts.CountAsync(
+        var totalActive = await _db.Reports.CountAsync(
+            a => a.Status == ReportStatus.Pending || a.Status == ReportStatus.Verified ||
+                 a.Status == ReportStatus.InProgress, ct);
+        var urgent = await _db.Reports.CountAsync(
             a => a.Priority == Priority.High &&
-                 (a.Status == AlertStatus.Pending || a.Status == AlertStatus.Verified ||
-                  a.Status == AlertStatus.InProgress), ct);
-        var resolvedInPeriod = await _db.Alerts.CountAsync(
-            a => a.Status == AlertStatus.Resolved && a.UpdatedAt >= since, ct);
-        var newInPeriod = await _db.Alerts.CountAsync(
-            a => a.Status != AlertStatus.Cancelled && a.CreatedAt >= since, ct);
+                 (a.Status == ReportStatus.Pending || a.Status == ReportStatus.Verified ||
+                  a.Status == ReportStatus.InProgress), ct);
+        var resolvedInPeriod = await _db.Reports.CountAsync(
+            a => a.Status == ReportStatus.Resolved && a.UpdatedAt >= since, ct);
+        var newInPeriod = await _db.Reports.CountAsync(
+            a => a.Status != ReportStatus.Cancelled && a.CreatedAt >= since, ct);
 
         var byStatus = await GetStatusSnapshotAsync(ct);
 
@@ -40,16 +40,16 @@ public class StatsService : IStatsService
     // Foto de TODAS las alertas no canceladas por estado actual (no acotada al período).
     private async Task<StatusBreakdownDto> GetStatusSnapshotAsync(CancellationToken ct)
     {
-        var counts = await _db.Alerts
-            .Where(a => a.Status != AlertStatus.Cancelled)
+        var counts = await _db.Reports
+            .Where(a => a.Status != ReportStatus.Cancelled)
             .GroupBy(a => a.Status)
             .Select(g => new { Status = g.Key, Count = g.Count() })
             .ToListAsync(ct);
         var map = counts.ToDictionary(x => x.Status, x => x.Count);
-        int Get(AlertStatus s) => map.TryGetValue(s, out var c) ? c : 0;
+        int Get(ReportStatus s) => map.TryGetValue(s, out var c) ? c : 0;
         return new StatusBreakdownDto(
-            Get(AlertStatus.Pending), Get(AlertStatus.Verified), Get(AlertStatus.InProgress),
-            Get(AlertStatus.Resolved), Get(AlertStatus.False));
+            Get(ReportStatus.Pending), Get(ReportStatus.Verified), Get(ReportStatus.InProgress),
+            Get(ReportStatus.Resolved), Get(ReportStatus.False));
     }
 
     public async Task<IReadOnlyList<CategoryCountDto>> GetByCategoryAsync(
@@ -59,8 +59,8 @@ public class StatsService : IStatsService
 
         // Se agrupa por id en SQL y luego se resuelven nombres/íconos con un lookup (evita agrupar
         // por una propiedad de navegación y mantiene la traducción simple).
-        var grouped = await _db.Alerts
-            .Where(a => a.Status != AlertStatus.Cancelled && a.CreatedAt >= since)
+        var grouped = await _db.Reports
+            .Where(a => a.Status != ReportStatus.Cancelled && a.CreatedAt >= since)
             .GroupBy(a => a.CategoryId)
             .Select(g => new { CategoryId = g.Key, Count = g.Count() })
             .ToListAsync(ct);
@@ -86,10 +86,10 @@ public class StatsService : IStatsService
 
         // Alertas activas del período. Como el dataset es a escala de ciudad, se agrupa en memoria
         // por coordenada redondeada (~3 decimales ≈ 100 m) para que los reportes cercanos sumen calor.
-        var coords = await _db.Alerts
+        var coords = await _db.Reports
             .Where(a => a.CreatedAt >= since &&
-                (a.Status == AlertStatus.Pending || a.Status == AlertStatus.Verified ||
-                 a.Status == AlertStatus.InProgress))
+                (a.Status == ReportStatus.Pending || a.Status == ReportStatus.Verified ||
+                 a.Status == ReportStatus.InProgress))
             .Select(a => new { a.Latitude, a.Longitude })
             .ToListAsync(ct);
 
@@ -105,9 +105,9 @@ public class StatsService : IStatsService
         var byCategory = await GetByCategoryAsync(period, ct);
 
         var since = PeriodStart(period, DateTime.UtcNow);
-        var rows = await _db.Alerts.AsNoTracking()
+        var rows = await _db.Reports.AsNoTracking()
             .Include(a => a.Category)
-            .Where(a => a.Status != AlertStatus.Cancelled && a.CreatedAt >= since)
+            .Where(a => a.Status != ReportStatus.Cancelled && a.CreatedAt >= since)
             .OrderByDescending(a => a.CreatedAt)
             .Take(200) // mantiene el reporte presentable; la tabla es una muestra del período
             .Select(a => new StatsReportRow(

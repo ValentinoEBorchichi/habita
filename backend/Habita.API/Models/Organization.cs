@@ -9,5 +9,5 @@ public class Organization
     public OrganizationType Type { get; set; }
     public bool IsActive { get; set; } = true;
 
-    public ICollection<Alert> Alerts { get; set; } = new List<Alert>();
+    public ICollection<Report> Reports { get; set; } = new List<Report>();
 }

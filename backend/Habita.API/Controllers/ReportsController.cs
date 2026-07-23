@@ -1,4 +1,4 @@
-using Habita.API.DTOs.Alerts;
+using Habita.API.DTOs.Reports;
 using Habita.API.DTOs.Common;
 using Habita.API.Infrastructure;
 using Habita.API.Services;
@@ -8,43 +8,45 @@ using Microsoft.AspNetCore.Mvc;
 namespace Habita.API.Controllers;
 
 [ApiController]
+// ⚠️ Wire congelado (Bloque A): la ruta sigue siendo api/alerts aunque la entidad ya es
+// Report — el cliente mobile pega acá. Renombrar recién en Bloque C, junto con el cliente.
 [Route("api/alerts")]
 [Authorize] // por defecto cualquier token autenticado (incluido invitado); se restringe por acción
-public class AlertsController : ControllerBase
+public class ReportsController : ControllerBase
 {
-    private readonly IAlertService _alerts;
+    private readonly IReportService _reports;
     private readonly IImageValidationService _imageValidation;
 
-    public AlertsController(IAlertService alerts, IImageValidationService imageValidation)
+    public ReportsController(IReportService reports, IImageValidationService imageValidation)
     {
-        _alerts = alerts;
+        _reports = reports;
         _imageValidation = imageValidation;
     }
 
     // Alertas con filtros opcionales (lat/lng/radio/categoría/prioridad/estado).
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<AlertListItemDto>>> List(
-        [FromQuery] AlertFilters filters, CancellationToken ct)
-        => Ok(await _alerts.ListAsync(filters, User.GetUserId(), ct));
+    public async Task<ActionResult<IReadOnlyList<ReportListItemDto>>> List(
+        [FromQuery] ReportFilters filters, CancellationToken ct)
+        => Ok(await _reports.ListAsync(filters, User.GetUserId(), ct));
 
     // Alertas paginadas (más nuevas primero), calculadas en la base. Usadas por la lista de autoridad.
     [HttpGet("paged")]
-    public async Task<ActionResult<PagedResult<AlertListItemDto>>> ListPaged(
-        [FromQuery] AlertFilters filters, CancellationToken ct)
-        => Ok(await _alerts.ListPagedAsync(filters, User.GetUserId(), ct));
+    public async Task<ActionResult<PagedResult<ReportListItemDto>>> ListPaged(
+        [FromQuery] ReportFilters filters, CancellationToken ct)
+        => Ok(await _reports.ListPagedAsync(filters, User.GetUserId(), ct));
 
     // Detalle de una alerta.
     [HttpGet("{id:guid}")]
-    public async Task<ActionResult<AlertDetailDto>> GetById(Guid id, CancellationToken ct)
+    public async Task<ActionResult<ReportDetailDto>> GetById(Guid id, CancellationToken ct)
     {
-        var alert = await _alerts.GetByIdAsync(id, User.GetUserId(), User.IsAuthority(), ct);
-        return alert is null ? NotFound() : Ok(alert);
+        var report = await _reports.GetByIdAsync(id, User.GetUserId(), User.IsAuthority(), ct);
+        return report is null ? NotFound() : Ok(report);
     }
 
     // Crea una alerta. Anónimo o ciudadano (las autoridades no reportan).
     [HttpPost]
     [Authorize(Roles = "Anonymous,Citizen")]
-    public async Task<ActionResult<AlertDetailDto>> Create(CreateAlertRequest request, CancellationToken ct)
+    public async Task<ActionResult<ReportDetailDto>> Create(CreateReportRequest request, CancellationToken ct)
     {
         // Filtro antifraude previo, antes de guardar la foto: independiente de IReputationService
         // (eso actúa después, cuando la comunidad/autoridad marca un reporte existente como falso).
@@ -61,7 +63,7 @@ public class AlertsController : ControllerBase
         var isGuest = User.IsAnonymous();
         var reporterId = isGuest ? null : User.GetUserId();
         var anonymousReporterId = isGuest ? User.GetUserId() : null;
-        var created = await _alerts.CreateAsync(request, reporterId, anonymousReporterId, ct);
+        var created = await _reports.CreateAsync(request, reporterId, anonymousReporterId, ct);
         return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
     }
 
@@ -86,30 +88,30 @@ public class AlertsController : ControllerBase
     [Authorize(Roles = "Anonymous,Citizen,Authority")]
     public async Task<IActionResult> Cancel(Guid id, CancellationToken ct)
     {
-        await _alerts.CancelAsync(id, User.GetUserId(), User.IsAuthority(), ct);
+        await _reports.CancelAsync(id, User.GetUserId(), User.IsAuthority(), ct);
         return NoContent();
     }
 
     // Valida (confirma/rechaza) una alerta. Solo ciudadano, un voto por alerta.
     [HttpPost("{id:guid}/validate")]
     [Authorize(Roles = "Citizen")]
-    public async Task<ActionResult<AlertDetailDto>> Validate(
-        Guid id, ValidateAlertRequest request, CancellationToken ct)
-        => Ok(await _alerts.ValidateAsync(id, request, User.GetUserId(), ct));
+    public async Task<ActionResult<ReportDetailDto>> Validate(
+        Guid id, ValidateReportRequest request, CancellationToken ct)
+        => Ok(await _reports.ValidateAsync(id, request, User.GetUserId(), ct));
 
     // Cambia el estado (+ nota interna / motivo). Solo autoridad.
     [HttpPut("{id:guid}/status")]
     [Authorize(Roles = "Authority")]
-    public async Task<ActionResult<AlertDetailDto>> ChangeStatus(
+    public async Task<ActionResult<ReportDetailDto>> ChangeStatus(
         Guid id, ChangeStatusRequest request, CancellationToken ct)
-        => Ok(await _alerts.ChangeStatusAsync(id, request, User.GetUserId(), ct));
+        => Ok(await _reports.ChangeStatusAsync(id, request, User.GetUserId(), ct));
 
     // Sigue una alerta. Solo ciudadano.
     [HttpPost("{id:guid}/follow")]
     [Authorize(Roles = "Citizen")]
     public async Task<IActionResult> Follow(Guid id, CancellationToken ct)
     {
-        await _alerts.FollowAsync(id, User.GetUserId(), ct);
+        await _reports.FollowAsync(id, User.GetUserId(), ct);
         return NoContent();
     }
 
@@ -118,19 +120,19 @@ public class AlertsController : ControllerBase
     [Authorize(Roles = "Citizen")]
     public async Task<IActionResult> Unfollow(Guid id, CancellationToken ct)
     {
-        await _alerts.UnfollowAsync(id, User.GetUserId(), ct);
+        await _reports.UnfollowAsync(id, User.GetUserId(), ct);
         return NoContent();
     }
 
     // Los reportes propios del usuario. Solo ciudadano.
     [HttpGet("mine")]
     [Authorize(Roles = "Citizen")]
-    public async Task<ActionResult<IReadOnlyList<AlertListItemDto>>> Mine(CancellationToken ct)
-        => Ok(await _alerts.MineAsync(User.GetUserId(), ct));
+    public async Task<ActionResult<IReadOnlyList<ReportListItemDto>>> Mine(CancellationToken ct)
+        => Ok(await _reports.MineAsync(User.GetUserId(), ct));
 
     // Alertas que el usuario sigue. Solo ciudadano.
     [HttpGet("followed")]
     [Authorize(Roles = "Citizen")]
-    public async Task<ActionResult<IReadOnlyList<AlertListItemDto>>> Followed(CancellationToken ct)
-        => Ok(await _alerts.FollowedAsync(User.GetUserId(), ct));
+    public async Task<ActionResult<IReadOnlyList<ReportListItemDto>>> Followed(CancellationToken ct)
+        => Ok(await _reports.FollowedAsync(User.GetUserId(), ct));
 }

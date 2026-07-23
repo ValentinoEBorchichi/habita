@@ -2,7 +2,7 @@ using Habita.API.Models.Enums;
 
 namespace Habita.API.Models;
 
-public class Alert
+public class Report
 {
     public Guid Id { get; set; }
 
@@ -23,7 +23,7 @@ public class Alert
     public Organization? Organization { get; set; }
 
     public Priority Priority { get; set; }
-    public AlertStatus Status { get; set; } = AlertStatus.Pending;
+    public ReportStatus Status { get; set; } = ReportStatus.Pending;
 
     public double Latitude { get; set; }
     public double Longitude { get; set; }
@@ -31,13 +31,18 @@ public class Alert
     public string? Description { get; set; }
     public string? PhotoUrl { get; set; }
 
+    // Metadata específica del módulo, serializada como JSON (columna JSONB "Metadata").
+    // Tipado fuerte en ReportMetadataJson/FaunaReportMetadata; string acá para que la
+    // entidad sea genérica por módulo y portable a SQLite en los tests.
+    public string? MetadataJson { get; set; }
+
     public int ConfirmationsCount { get; set; }
     public int FalseCount { get; set; }
 
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
 
-    public ICollection<AlertValidation> Validations { get; set; } = new List<AlertValidation>();
-    public ICollection<AlertFollow> Follows { get; set; } = new List<AlertFollow>();
-    public ICollection<AlertStatusLog> StatusLogs { get; set; } = new List<AlertStatusLog>();
+    public ICollection<ReportValidation> Validations { get; set; } = new List<ReportValidation>();
+    public ICollection<ReportFollow> Follows { get; set; } = new List<ReportFollow>();
+    public ICollection<ReportStatusLog> StatusLogs { get; set; } = new List<ReportStatusLog>();
 }

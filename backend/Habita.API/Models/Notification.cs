@@ -11,8 +11,8 @@ public class Notification
 
     public NotificationType Type { get; set; }
 
-    public Guid? AlertId { get; set; }
-    public Alert? Alert { get; set; }
+    public Guid? ReportId { get; set; }
+    public Report? Report { get; set; }
 
     public string Title { get; set; } = string.Empty;
     public string Body { get; set; } = string.Empty;

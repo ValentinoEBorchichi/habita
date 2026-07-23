@@ -1,8 +1,8 @@
-namespace Habita.API.DTOs.Alerts;
+namespace Habita.API.DTOs.Reports;
 
-// Fila de alerta para listas/mapa. Coincide con el AlertListItemDto del cliente: la categoría
+// Fila de alerta para listas/mapa. Coincide con el ReportListItemDto del cliente: la categoría
 // va aplanada (Id + Name + IconKey) y Priority/Status son strings.
-public record AlertListItemDto(
+public record ReportListItemDto(
     Guid Id,
     int CategoryId,
     string CategoryName,

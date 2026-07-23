@@ -4,21 +4,21 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Habita.API.Data.Configurations;
 
-public class AlertStatusLogConfiguration : IEntityTypeConfiguration<AlertStatusLog>
+public class ReportStatusLogConfiguration : IEntityTypeConfiguration<ReportStatusLog>
 {
-    public void Configure(EntityTypeBuilder<AlertStatusLog> builder)
+    public void Configure(EntityTypeBuilder<ReportStatusLog> builder)
     {
-        builder.ToTable("AlertStatusLogs");
+        builder.ToTable("ReportStatusLogs");
         builder.HasKey(l => l.Id);
 
         builder.Property(l => l.NewStatus).HasConversion<string>().HasMaxLength(16);
         builder.Property(l => l.InternalNote).HasMaxLength(1000);
 
-        builder.HasIndex(l => l.AlertId);
+        builder.HasIndex(l => l.ReportId);
 
-        builder.HasOne(l => l.Alert)
+        builder.HasOne(l => l.Report)
             .WithMany(a => a.StatusLogs)
-            .HasForeignKey(l => l.AlertId)
+            .HasForeignKey(l => l.ReportId)
             .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasOne(l => l.Authority)
