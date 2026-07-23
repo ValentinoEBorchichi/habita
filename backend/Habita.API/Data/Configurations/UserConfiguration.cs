@@ -12,5 +12,12 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(u => u.Zone).HasMaxLength(120);
         builder.Property(u => u.AvatarUrl).HasMaxLength(500);
         builder.Property(u => u.Role).HasConversion<string>().HasMaxLength(16);
+
+        // Tenant dueño (Bloque B). Con FK/índice pero SIN filtro global (ver User.TenantId).
+        builder.HasIndex(u => u.TenantId);
+        builder.HasOne<Tenant>()
+            .WithMany()
+            .HasForeignKey(u => u.TenantId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

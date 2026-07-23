@@ -25,10 +25,14 @@ public class NotificationService : INotificationService
         // Se consulta AspNetUserRoles/AspNetRoles directo por EF en vez de UserManager.GetUsersInRoleAsync:
         // más liviano acá y testeable con el mismo TestDb en SQLite que usa el resto del proyecto,
         // sin tener que levantar un UserManager completo solo para esta lectura.
+        // Bloque B: se une con Users y se filtra por el tenant del reporte. User NO tiene filtro
+        // global (ver User.TenantId), así que el scope de tenant se aplica acá EXPLÍCITAMENTE —
+        // sin esto, una alerta de un municipio notificaría a las autoridades de todos los tenants.
         var recipientIds = await (
             from userRole in _db.UserRoles
             join role in _db.Roles on userRole.RoleId equals role.Id
-            where role.Name == nameof(UserRole.Authority)
+            join user in _db.Users on userRole.UserId equals user.Id
+            where role.Name == nameof(UserRole.Authority) && user.TenantId == report.TenantId
             select userRole.UserId
         ).ToListAsync(ct);
         if (recipientIds.Count == 0)

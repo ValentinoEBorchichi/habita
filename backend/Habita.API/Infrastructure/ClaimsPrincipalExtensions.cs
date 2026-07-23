@@ -18,4 +18,12 @@ public static class ClaimsPrincipalExtensions
 
     public static bool IsAuthority(this ClaimsPrincipal user)
         => user.GetRole() == nameof(UserRole.Authority);
+
+    // El tenant del token (claim "tenant_id", Bloque B). null si el token no lo trae (emitido
+    // antes del Bloque B): el provider lo trata como fail-closed (tenant 0 → sin datos).
+    public static int? GetTenantId(this ClaimsPrincipal user)
+        => int.TryParse(user.FindFirstValue(TenantClaimType), out var id) ? id : null;
+
+    // Nombre del claim de tenant. Interno del backend; no forma parte del contrato del cliente.
+    public const string TenantClaimType = "tenant_id";
 }

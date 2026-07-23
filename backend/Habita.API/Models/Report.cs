@@ -1,10 +1,15 @@
+using Habita.API.Infrastructure.Tenancy;
 using Habita.API.Models.Enums;
 
 namespace Habita.API.Models;
 
-public class Report
+public class Report : ITenantOwned
 {
     public Guid Id { get; set; }
+
+    // Tenant dueño (Bloque B). Lo estampa AppDbContext.SaveChanges automáticamente; el filtro
+    // global impide ver reportes de otro tenant.
+    public int TenantId { get; set; }
 
     // Nullable: los reportantes invitados no tienen fila en AspNetUsers, así que sus alertas se
     // guardan con reporter null. Los reportantes registrados siempre lo tienen.

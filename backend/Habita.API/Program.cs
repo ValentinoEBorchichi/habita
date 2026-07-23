@@ -6,9 +6,11 @@ using Habita.API.Configuration;
 using Habita.API.Data;
 using Habita.API.Hubs;
 using Habita.API.Infrastructure;
+using Habita.API.Infrastructure.Tenancy;
 using Habita.API.Models;
 using Habita.API.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.Extensions.Options;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -24,8 +26,11 @@ QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 
 const string DevCorsPolicy = "DevCors";
 
-// EF Core + PostgreSQL
-builder.Services.AddDbContext<AppDbContext>(options =>
+// EF Core + PostgreSQL. El AppDbContext recibe el ITenantProvider del scope (Bloque B) para
+// aplicar el filtro global de tenant; en runtime siempre es el HttpContextTenantProvider.
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ITenantProvider, HttpContextTenantProvider>();
+builder.Services.AddDbContext<AppDbContext>((sp, options) =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
 
 // Identity de ASP.NET Core
@@ -41,6 +46,9 @@ builder.Services
 // Autenticación JWT
 var jwt = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>() ?? new JwtOptions();
 builder.Services.Configure<JwtOptions>(builder.Configuration.GetSection(JwtOptions.SectionName));
+
+// Multi-tenancy (Bloque B): tenant por defecto para guests/registros nuevos.
+builder.Services.Configure<TenancyOptions>(builder.Configuration.GetSection(TenancyOptions.SectionName));
 
 builder.Services
     .AddAuthentication(options =>
@@ -203,6 +211,20 @@ if (app.Environment.IsDevelopment())
 else
 {
     app.UseHttpsRedirection();
+}
+
+// Fail-fast (Bloque B): el tenant por defecto configurado tiene que existir en la base, o
+// cada guest/registro emitiría un claim de tenant inexistente y no vería ni podría crear nada.
+// Corre después del seed (que aplica migraciones y siembra el Tenant #1).
+await using (var tenantCheckScope = app.Services.CreateAsyncScope())
+{
+    var db = tenantCheckScope.ServiceProvider.GetRequiredService<AppDbContext>();
+    var defaultTenantId = tenantCheckScope.ServiceProvider
+        .GetRequiredService<IOptions<TenancyOptions>>().Value.DefaultTenantId;
+    if (!await db.Tenants.AnyAsync(t => t.Id == defaultTenantId && t.IsActive))
+        throw new InvalidOperationException(
+            $"Tenancy:DefaultTenantId = {defaultTenantId} no existe o está inactivo en la base. " +
+            "Revisá la configuración o el seed del Tenant por defecto.");
 }
 
 app.UseAuthentication();

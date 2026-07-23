@@ -3,6 +3,7 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using Habita.API.Configuration;
+using Habita.API.Infrastructure;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
@@ -15,7 +16,7 @@ public class TokenService : ITokenService
     public TokenService(IOptions<JwtOptions> jwt) => _jwt = jwt.Value;
 
     public (string Token, DateTime ExpiresAtUtc) CreateAccessToken(
-        string userId, string? email, string role, TimeSpan lifetime, string? phone = null)
+        string userId, string? email, string role, int tenantId, TimeSpan lifetime, string? phone = null)
     {
         var expiresAtUtc = DateTime.UtcNow.Add(lifetime);
 
@@ -25,6 +26,7 @@ public class TokenService : ITokenService
             new(ClaimTypes.NameIdentifier, userId),
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
             new(ClaimTypes.Role, role),
+            new(ClaimsPrincipalExtensions.TenantClaimType, tenantId.ToString()),
         };
         if (!string.IsNullOrEmpty(email))
             claims.Add(new Claim(JwtRegisteredClaimNames.Email, email));

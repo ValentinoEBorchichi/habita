@@ -19,6 +19,7 @@ public class AuthService : IAuthService
     private readonly IVerificationService _verification;
     private readonly ITextSanitizer _sanitizer;
     private readonly JwtOptions _jwt;
+    private readonly TenancyOptions _tenancy;
 
     public AuthService(
         UserManager<User> users,
@@ -27,7 +28,8 @@ public class AuthService : IAuthService
         IEmailSender email,
         IVerificationService verification,
         ITextSanitizer sanitizer,
-        IOptions<JwtOptions> jwt)
+        IOptions<JwtOptions> jwt,
+        IOptions<TenancyOptions> tenancy)
     {
         _users = users;
         _db = db;
@@ -36,6 +38,7 @@ public class AuthService : IAuthService
         _verification = verification;
         _sanitizer = sanitizer;
         _jwt = jwt.Value;
+        _tenancy = tenancy.Value;
     }
 
     public Task<AuthResponse> CreateGuestAsync(CancellationToken ct = default)
@@ -47,9 +50,11 @@ public class AuthService : IAuthService
     private AuthResponse BuildGuest(string? phone)
     {
         var guestId = Guid.NewGuid().ToString();
+        // El invitado cae al tenant por defecto (config) hasta que exista resolución por
+        // subdominio/app-build (backlog). Su JWT lleva el claim tenant_id como cualquier otro.
         var (access, expiresAt) = _tokens.CreateAccessToken(
             guestId, email: null, role: nameof(UserRole.Anonymous),
-            TimeSpan.FromHours(_jwt.GuestTokenHours), phone);
+            _tenancy.DefaultTenantId, TimeSpan.FromHours(_jwt.GuestTokenHours), phone);
 
         var summary = new UserSummaryDto(guestId, string.Empty, "Invitado", nameof(UserRole.Anonymous));
         return new AuthResponse(access, null, expiresAt, summary);
@@ -78,6 +83,8 @@ public class AuthService : IAuthService
             DisplayName = _sanitizer.Clean(displayName) ?? string.Empty,
             Zone = _sanitizer.Clean(zone),
             Role = UserRole.Citizen, // copia desnormalizada, guardada en la misma fila.
+            // Tenant del registro nuevo (config). Se setea explícito porque User no es ITenantOwned.
+            TenantId = _tenancy.DefaultTenantId,
             CreatedAt = DateTime.UtcNow,
         };
 
@@ -182,8 +189,10 @@ public class AuthService : IAuthService
     private async Task<AuthResponse> IssueForUserAsync(
         User user, string role, CancellationToken ct, RefreshToken? replaces = null)
     {
+        // El tenant sale del propio usuario (no del claim del caller): un refresh token robado
+        // cross-tenant emite el tenant del dueño del token, nunca el del atacante.
         var (access, expiresAt) = _tokens.CreateAccessToken(
-            user.Id, user.Email, role, TimeSpan.FromMinutes(_jwt.AccessTokenMinutes));
+            user.Id, user.Email, role, user.TenantId, TimeSpan.FromMinutes(_jwt.AccessTokenMinutes));
 
         var (rawRefresh, refreshHash) = _tokens.CreateRefreshToken();
 

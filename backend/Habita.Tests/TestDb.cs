@@ -1,4 +1,5 @@
 using Habita.API.Data;
+using Habita.API.Infrastructure.Tenancy;
 using Habita.API.Models;
 using Habita.API.Models.Enums;
 using Microsoft.AspNetCore.Identity;
@@ -7,6 +8,31 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Habita.Tests;
 
+// Provider de tenant mutable para tests (Bloque B). Por defecto simula un request del Tenant #1
+// (como corre la app real: todo request tiene un tenant), para que los tests que no conocen
+// tenancy sigan andando sin cambios — sus datos son todos del Tenant #1 y el filtro los deja ver.
+// Los tests de aislamiento usan UseSystem() para sembrar varios tenants y UseTenant(n) para
+// confirmar que uno no ve nada del otro.
+public sealed class TestTenantProvider : ITenantProvider
+{
+    public int TenantId { get; set; } = Habita.API.Models.Tenant.DefaultId;
+    public bool IsSystem { get; set; }
+
+    // Cambia a "modo request" de un tenant concreto (aplica el filtro global por ese tenant).
+    public void UseTenant(int tenantId)
+    {
+        TenantId = tenantId;
+        IsSystem = false;
+    }
+
+    // Vuelve a modo sistema (sin filtro): para sembrar datos de varios tenants en un mismo test.
+    public void UseSystem()
+    {
+        TenantId = 0;
+        IsSystem = true;
+    }
+}
+
 // Construye un AppDbContext sobre una base SQLite en memoria nueva. SQLite (a diferencia del
 // proveedor EF InMemory) hace cumplir los índices únicos, de los que dependen las reglas de
 // validación/seguimiento. La conexión se mantiene abierta mientras viva el contexto.
@@ -14,6 +40,9 @@ public sealed class TestDb : IDisposable
 {
     private readonly SqliteConnection _connection;
     public AppDbContext Db { get; }
+
+    // Expuesto para los tests de aislamiento: cambia el tenant "actual" del contexto en vivo.
+    public TestTenantProvider Tenant { get; } = new();
 
     public TestDb()
     {
@@ -24,12 +53,13 @@ public sealed class TestDb : IDisposable
             .UseSqlite(_connection)
             .Options;
 
-        Db = new AppDbContext(options);
-        Db.Database.EnsureCreated(); // applies the model + HasData seed (categories, organizations)
+        Db = new AppDbContext(options, Tenant);
+        Db.Database.EnsureCreated(); // applies the model + HasData seed (tenant, categories, organizations)
     }
 
     // Inserta una fila mínima de usuario Identity (los reportantes/validadores necesitan un destino de FK).
-    public User AddUser(string displayName, int reputation = 0)
+    // tenantId (Bloque B): User no es ITenantOwned, se setea a mano; default Tenant #1.
+    public User AddUser(string displayName, int reputation = 0, int tenantId = Habita.API.Models.Tenant.DefaultId)
     {
         var user = new User
         {
@@ -39,6 +69,7 @@ public sealed class TestDb : IDisposable
             DisplayName = displayName,
             ReputationPoints = reputation,
             Role = UserRole.Citizen,
+            TenantId = tenantId,
             CreatedAt = DateTime.UtcNow,
         };
         Db.Users.Add(user);
@@ -48,14 +79,19 @@ public sealed class TestDb : IDisposable
 
     // Inserta una alerta Pending para el reportante dado (null = invitado). Pasar
     // anonymousReporterId para simular una alerta creada por un invitado.
+    // tenantId (Bloque B): default Tenant #1. La categoría se busca ignorando el filtro global
+    // para que el helper funcione sin importar en qué modo esté el provider del fixture.
     public Report AddReport(
-        string? reporterId, ReportStatus status = ReportStatus.Pending, string? anonymousReporterId = null)
+        string? reporterId, ReportStatus status = ReportStatus.Pending, string? anonymousReporterId = null,
+        int tenantId = Habita.API.Models.Tenant.DefaultId)
     {
-        var categoryId = Db.Categories.Where(c => c.IsActive).Select(c => c.Id).First();
+        var categoryId = Db.Categories.IgnoreQueryFilters()
+            .Where(c => c.IsActive).Select(c => c.Id).First();
         var now = DateTime.UtcNow;
         var report = new Report
         {
             Id = Guid.NewGuid(),
+            TenantId = tenantId,
             ReporterId = reporterId,
             AnonymousReporterId = anonymousReporterId,
             CategoryId = categoryId,
@@ -75,7 +111,8 @@ public sealed class TestDb : IDisposable
     // Inserta un usuario y lo asocia al rol dado en AspNetUserRoles/AspNetRoles, escribiendo
     // directo por EF (sin UserManager/RoleManager, como el resto de este fixture). Necesario
     // para probar lecturas que resuelven destinatarios por rol (ej. NotificationService).
-    public User AddUserWithRole(string displayName, UserRole role)
+    // tenantId (Bloque B): default Tenant #1.
+    public User AddUserWithRole(string displayName, UserRole role, int tenantId = Habita.API.Models.Tenant.DefaultId)
     {
         var user = new User
         {
@@ -84,6 +121,7 @@ public sealed class TestDb : IDisposable
             Email = $"{Guid.NewGuid():N}@test.local",
             DisplayName = displayName,
             Role = role,
+            TenantId = tenantId,
             CreatedAt = DateTime.UtcNow,
         };
         Db.Users.Add(user);

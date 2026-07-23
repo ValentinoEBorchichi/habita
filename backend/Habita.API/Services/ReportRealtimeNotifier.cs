@@ -26,12 +26,14 @@ public sealed class ReportRealtimeNotifier : IReportRealtimeNotifier
 
     public ReportRealtimeNotifier(IHubContext<ReportsHub> hub) => _hub = hub;
 
+    // Los grupos se arman con el tenant del propio reporte (Bloque B): el evento solo llega a
+    // suscriptores de ese tenant, nunca a los de otro municipio.
     public Task NewAlertNearbyAsync(Report report, ReportListItemDto listItem, CancellationToken ct = default) =>
-        _hub.Clients.Group(ReportGroups.Area(report.Latitude, report.Longitude))
+        _hub.Clients.Group(ReportGroups.Area(report.TenantId, report.Latitude, report.Longitude))
             .SendAsync("NewAlertNearby", listItem, ct);
 
     public Task ConfirmationsUpdatedAsync(Report report, CancellationToken ct = default) =>
-        _hub.Clients.Group(ReportGroups.Report(report.Id))
+        _hub.Clients.Group(ReportGroups.Report(report.TenantId, report.Id))
             .SendAsync("AlertConfirmationsUpdated", ToStatus(report), ct);
 
     public async Task StatusChangedAsync(Report report, CancellationToken ct = default)
@@ -39,8 +41,8 @@ public sealed class ReportRealtimeNotifier : IReportRealtimeNotifier
         var payload = ToStatus(report);
         // Se avisa al grupo del detalle y al de la zona: un cambio de estado puede cambiar el badge
         // en el detalle y agregar/quitar un marcador en el mapa.
-        await _hub.Clients.Group(ReportGroups.Report(report.Id)).SendAsync("AlertStatusChanged", payload, ct);
-        await _hub.Clients.Group(ReportGroups.Area(report.Latitude, report.Longitude))
+        await _hub.Clients.Group(ReportGroups.Report(report.TenantId, report.Id)).SendAsync("AlertStatusChanged", payload, ct);
+        await _hub.Clients.Group(ReportGroups.Area(report.TenantId, report.Latitude, report.Longitude))
             .SendAsync("AlertStatusChanged", payload, ct);
     }
 

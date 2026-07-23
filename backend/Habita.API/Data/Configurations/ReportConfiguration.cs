@@ -26,6 +26,13 @@ public class ReportConfiguration : IEntityTypeConfiguration<Report>
         builder.HasIndex(a => a.Status);
         builder.HasIndex(a => a.CreatedAt);
         builder.HasIndex(a => a.ReporterId);
+        builder.HasIndex(a => a.TenantId);
+
+        // Tenant dueño (Bloque B); no se borra un tenant con reportes colgando.
+        builder.HasOne<Tenant>()
+            .WithMany()
+            .HasForeignKey(a => a.TenantId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         // Opcional: las alertas creadas por invitados no tienen fila de reportante.
         builder.HasOne(a => a.Reporter)

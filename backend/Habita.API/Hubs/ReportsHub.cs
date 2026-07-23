@@ -1,3 +1,4 @@
+using Habita.API.Infrastructure;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 
@@ -12,17 +13,21 @@ namespace Habita.API.Hubs;
 [Authorize]
 public class ReportsHub : Hub
 {
-    // Se une al grupo de una sola alerta (vista de detalle).
+    // Tenant del caller (claim del JWT del handshake). Sin claim → los grupos usan tenant 0, que
+    // ningún notifier emite: la conexión queda aislada (fail-closed), como el filtro de EF.
+    private int TenantId => Context.User?.GetTenantId() ?? 0;
+
+    // Se une al grupo de una sola alerta (vista de detalle), acotado a su tenant.
     public Task SubscribeToAlert(string reportId) =>
-        Groups.AddToGroupAsync(Context.ConnectionId, ReportGroups.Report(Guid.Parse(reportId)));
+        Groups.AddToGroupAsync(Context.ConnectionId, ReportGroups.Report(TenantId, Guid.Parse(reportId)));
 
     public Task UnsubscribeFromAlert(string reportId) =>
-        Groups.RemoveFromGroupAsync(Context.ConnectionId, ReportGroups.Report(Guid.Parse(reportId)));
+        Groups.RemoveFromGroupAsync(Context.ConnectionId, ReportGroups.Report(TenantId, Guid.Parse(reportId)));
 
-    // Se une al grupo de cercanía de la zona del mapa que ve el usuario.
+    // Se une al grupo de cercanía de la zona del mapa que ve el usuario, acotado a su tenant.
     public Task SubscribeToArea(double latitude, double longitude) =>
-        Groups.AddToGroupAsync(Context.ConnectionId, ReportGroups.Area(latitude, longitude));
+        Groups.AddToGroupAsync(Context.ConnectionId, ReportGroups.Area(TenantId, latitude, longitude));
 
     public Task UnsubscribeFromArea(double latitude, double longitude) =>
-        Groups.RemoveFromGroupAsync(Context.ConnectionId, ReportGroups.Area(latitude, longitude));
+        Groups.RemoveFromGroupAsync(Context.ConnectionId, ReportGroups.Area(TenantId, latitude, longitude));
 }

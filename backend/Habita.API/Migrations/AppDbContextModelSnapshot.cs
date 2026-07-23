@@ -57,13 +57,16 @@ namespace Habita.API.Migrations
                         .HasMaxLength(80)
                         .HasColumnType("character varying(80)");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.HasIndex("IsActive");
 
                     b.HasIndex("ModuleId");
 
-                    b.HasIndex("Slug")
+                    b.HasIndex("TenantId", "Slug")
                         .IsUnique();
 
                     b.ToTable("Categories", (string)null);
@@ -78,7 +81,8 @@ namespace Habita.API.Migrations
                             IsActive = true,
                             ModuleId = 1,
                             Name = "Perro",
-                            Slug = "perro"
+                            Slug = "perro",
+                            TenantId = 1
                         },
                         new
                         {
@@ -89,7 +93,8 @@ namespace Habita.API.Migrations
                             IsActive = true,
                             ModuleId = 1,
                             Name = "Gato",
-                            Slug = "gato"
+                            Slug = "gato",
+                            TenantId = 1
                         },
                         new
                         {
@@ -100,7 +105,8 @@ namespace Habita.API.Migrations
                             IsActive = true,
                             ModuleId = 1,
                             Name = "Conejo",
-                            Slug = "conejo"
+                            Slug = "conejo",
+                            TenantId = 1
                         },
                         new
                         {
@@ -111,7 +117,8 @@ namespace Habita.API.Migrations
                             IsActive = true,
                             ModuleId = 1,
                             Name = "Gallina",
-                            Slug = "gallina"
+                            Slug = "gallina",
+                            TenantId = 1
                         },
                         new
                         {
@@ -122,7 +129,8 @@ namespace Habita.API.Migrations
                             IsActive = true,
                             ModuleId = 1,
                             Name = "Pájaro doméstico",
-                            Slug = "pajaro-domestico"
+                            Slug = "pajaro-domestico",
+                            TenantId = 1
                         },
                         new
                         {
@@ -133,7 +141,8 @@ namespace Habita.API.Migrations
                             IsActive = true,
                             ModuleId = 1,
                             Name = "Caballo",
-                            Slug = "caballo"
+                            Slug = "caballo",
+                            TenantId = 1
                         },
                         new
                         {
@@ -144,7 +153,8 @@ namespace Habita.API.Migrations
                             IsActive = true,
                             ModuleId = 1,
                             Name = "Vaca",
-                            Slug = "vaca"
+                            Slug = "vaca",
+                            TenantId = 1
                         },
                         new
                         {
@@ -155,7 +165,8 @@ namespace Habita.API.Migrations
                             IsActive = true,
                             ModuleId = 1,
                             Name = "Chancho",
-                            Slug = "chancho"
+                            Slug = "chancho",
+                            TenantId = 1
                         },
                         new
                         {
@@ -166,7 +177,8 @@ namespace Habita.API.Migrations
                             IsActive = true,
                             ModuleId = 1,
                             Name = "Cabra",
-                            Slug = "cabra"
+                            Slug = "cabra",
+                            TenantId = 1
                         },
                         new
                         {
@@ -177,7 +189,8 @@ namespace Habita.API.Migrations
                             IsActive = true,
                             ModuleId = 1,
                             Name = "Oveja",
-                            Slug = "oveja"
+                            Slug = "oveja",
+                            TenantId = 1
                         },
                         new
                         {
@@ -188,7 +201,8 @@ namespace Habita.API.Migrations
                             IsActive = true,
                             ModuleId = 1,
                             Name = "Yacaré",
-                            Slug = "yacare"
+                            Slug = "yacare",
+                            TenantId = 1
                         },
                         new
                         {
@@ -199,7 +213,8 @@ namespace Habita.API.Migrations
                             IsActive = true,
                             ModuleId = 1,
                             Name = "Carpincho",
-                            Slug = "carpincho"
+                            Slug = "carpincho",
+                            TenantId = 1
                         },
                         new
                         {
@@ -210,7 +225,8 @@ namespace Habita.API.Migrations
                             IsActive = true,
                             ModuleId = 1,
                             Name = "Mono carayá",
-                            Slug = "mono-caraya"
+                            Slug = "mono-caraya",
+                            TenantId = 1
                         },
                         new
                         {
@@ -221,7 +237,8 @@ namespace Habita.API.Migrations
                             IsActive = true,
                             ModuleId = 1,
                             Name = "Serpiente",
-                            Slug = "serpiente"
+                            Slug = "serpiente",
+                            TenantId = 1
                         },
                         new
                         {
@@ -232,7 +249,8 @@ namespace Habita.API.Migrations
                             IsActive = true,
                             ModuleId = 1,
                             Name = "Lagarto (overo)",
-                            Slug = "lagarto"
+                            Slug = "lagarto",
+                            TenantId = 1
                         },
                         new
                         {
@@ -243,7 +261,8 @@ namespace Habita.API.Migrations
                             IsActive = true,
                             ModuleId = 1,
                             Name = "Zorro",
-                            Slug = "zorro"
+                            Slug = "zorro",
+                            TenantId = 1
                         },
                         new
                         {
@@ -254,7 +273,8 @@ namespace Habita.API.Migrations
                             IsActive = true,
                             ModuleId = 1,
                             Name = "Comadreja",
-                            Slug = "comadreja"
+                            Slug = "comadreja",
+                            TenantId = 1
                         },
                         new
                         {
@@ -265,7 +285,8 @@ namespace Habita.API.Migrations
                             IsActive = true,
                             ModuleId = 1,
                             Name = "Ave silvestre",
-                            Slug = "ave-silvestre"
+                            Slug = "ave-silvestre",
+                            TenantId = 1
                         },
                         new
                         {
@@ -276,7 +297,8 @@ namespace Habita.API.Migrations
                             IsActive = true,
                             ModuleId = 1,
                             Name = "Tortuga",
-                            Slug = "tortuga"
+                            Slug = "tortuga",
+                            TenantId = 1
                         },
                         new
                         {
@@ -287,7 +309,8 @@ namespace Habita.API.Migrations
                             IsActive = true,
                             ModuleId = 1,
                             Name = "Murciélago",
-                            Slug = "murcielago"
+                            Slug = "murcielago",
+                            TenantId = 1
                         },
                         new
                         {
@@ -298,7 +321,8 @@ namespace Habita.API.Migrations
                             IsActive = true,
                             ModuleId = 1,
                             Name = "Insecto",
-                            Slug = "insecto"
+                            Slug = "insecto",
+                            TenantId = 1
                         },
                         new
                         {
@@ -309,7 +333,8 @@ namespace Habita.API.Migrations
                             IsActive = true,
                             ModuleId = 1,
                             Name = "Alacrán",
-                            Slug = "alacran"
+                            Slug = "alacran",
+                            TenantId = 1
                         },
                         new
                         {
@@ -320,7 +345,8 @@ namespace Habita.API.Migrations
                             IsActive = true,
                             ModuleId = 1,
                             Name = "Otro",
-                            Slug = "otro"
+                            Slug = "otro",
+                            TenantId = 1
                         });
                 });
 
@@ -431,12 +457,17 @@ namespace Habita.API.Migrations
                         .HasMaxLength(120)
                         .HasColumnType("character varying(120)");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Type")
                         .IsRequired()
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
 
                     b.ToTable("Organizations", (string)null);
 
@@ -446,6 +477,7 @@ namespace Habita.API.Migrations
                             Id = 1,
                             IsActive = true,
                             Name = "Municipalidad de Resistencia",
+                            TenantId = 1,
                             Type = "Municipality"
                         },
                         new
@@ -453,6 +485,7 @@ namespace Habita.API.Migrations
                             Id = 2,
                             IsActive = true,
                             Name = "Policía del Chaco",
+                            TenantId = 1,
                             Type = "Police"
                         },
                         new
@@ -460,6 +493,7 @@ namespace Habita.API.Migrations
                             Id = 3,
                             IsActive = true,
                             Name = "Zoonosis",
+                            TenantId = 1,
                             Type = "Zoonosis"
                         },
                         new
@@ -467,6 +501,7 @@ namespace Habita.API.Migrations
                             Id = 4,
                             IsActive = true,
                             Name = "Bomberos",
+                            TenantId = 1,
                             Type = "FireDepartment"
                         },
                         new
@@ -474,6 +509,7 @@ namespace Habita.API.Migrations
                             Id = 5,
                             IsActive = true,
                             Name = "Áreas ambientales",
+                            TenantId = 1,
                             Type = "EnvironmentalAgency"
                         });
                 });
@@ -610,6 +646,9 @@ namespace Habita.API.Migrations
                         .HasMaxLength(16)
                         .HasColumnType("character varying(16)");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -624,6 +663,8 @@ namespace Habita.API.Migrations
                     b.HasIndex("ReporterId");
 
                     b.HasIndex("Status");
+
+                    b.HasIndex("TenantId");
 
                     b.HasIndex("Latitude", "Longitude");
 
@@ -720,6 +761,48 @@ namespace Habita.API.Migrations
                     b.ToTable("ReportValidations", (string)null);
                 });
 
+            modelBuilder.Entity("Habita.API.Models.Tenant", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.ToTable("Tenants", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            IsActive = true,
+                            Name = "Municipalidad de Resistencia",
+                            Slug = "resistencia"
+                        });
+                });
+
             modelBuilder.Entity("Habita.API.Models.User", b =>
                 {
                     b.Property<string>("Id")
@@ -788,6 +871,9 @@ namespace Habita.API.Migrations
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("text");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer");
+
                     b.Property<bool>("TwoFactorEnabled")
                         .HasColumnType("boolean");
 
@@ -807,6 +893,8 @@ namespace Habita.API.Migrations
                     b.HasIndex("NormalizedUserName")
                         .IsUnique()
                         .HasDatabaseName("UserNameIndex");
+
+                    b.HasIndex("TenantId");
 
                     b.ToTable("AspNetUsers", (string)null);
                 });
@@ -995,6 +1083,12 @@ namespace Habita.API.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Habita.API.Models.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.Navigation("Module");
                 });
 
@@ -1014,6 +1108,15 @@ namespace Habita.API.Migrations
                     b.Navigation("Report");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Habita.API.Models.Organization", b =>
+                {
+                    b.HasOne("Habita.API.Models.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Habita.API.Models.PushToken", b =>
@@ -1055,6 +1158,12 @@ namespace Habita.API.Migrations
                         .WithMany()
                         .HasForeignKey("ReporterId")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Habita.API.Models.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.Navigation("Category");
 
@@ -1117,6 +1226,15 @@ namespace Habita.API.Migrations
                     b.Navigation("Report");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Habita.API.Models.User", b =>
+                {
+                    b.HasOne("Habita.API.Models.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
