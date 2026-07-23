@@ -26,9 +26,6 @@ mobile/.env
 mobile/.env.local
 mobile/.env.*.local
 
-# ---------- Project context (local only) ----------
-agt.md
-
 # ---------- Misc ----------
 .DS_Store
 Thumbs.db
