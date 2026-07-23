@@ -147,21 +147,24 @@ Body 14·400·1.5 | BodyMed 14·500·1.5 | Caption 12·400·1.4 | Label 10·700�
 
 > ⚠️ **Las categorías son TABLA (`Category`, ex-`FaunaCategory` — renombrada física y lógicamente en Bloque A) y pertenecen a un `Module`.** Contenido editable: se leen desde `GET /api/categories`, el cliente NO las hardcodea; ABM authority-only (Fase 10). La etiqueta visible es "Animal/Categoría".
 
+**Multi-tenancy (Bloque B):** cada `Tenant` es un municipio/cliente con aislamiento de datos real. Entidades **por-tenant** (columna `TenantId` + filtro global de EF): `Report`, `Category`, `Organization`, `User` (User con columna pero **sin** filtro global — rompería el login por email; su aislamiento se logra porque ningún endpoint lista usuarios). Hijas de `Report` (`ReportValidation`/`Follow`/`StatusLog`): filtradas **por navegación** (`x.Report.TenantId`), sin columna propia. **Globales** (sin TenantId): `Module` (catálogo de producto), `Notification` (ya caller-scoped), `PushToken`/`RefreshToken`/`VerificationCode` (per-user), Identity Roles. Detalle en `§18`.
+
 **Entidades:**
-- `User` (extiende IdentityUser): DisplayName, Zone?, ReputationPoints, AvatarUrl?, NotificationRadiusMeters (def 3000), Role (UserRole, espejo denormalizado), CreatedAt. **AspNetUserRoles sigue siendo la fuente de verdad** para `[Authorize(Roles)]`.
-- `Module` (TABLA, PK int, **Bloque A**): Key (slug UNIQUE, ej. "fauna"), Name, IsActive, DisplayOrder, CreatedAt. Seedeada con **Fauna** (`Module.FaunaId = 1`), el primer y único módulo real. Catálogo global tenant-agnóstico.
-- `Category` (TABLA, PK int; ex-`FaunaCategory`, renombrada en **Bloque A**): **ModuleId (FK→Module, Restrict)**, Name, Slug (UNIQUE), IconKey (ícono Lucide), DisplayOrder, IsActive, CreatedAt. Seedeada con **23 categorías** del módulo Fauna (mascotas/granja/silvestres/otro, agrupadas por DisplayOrder; **Camino A**); ampliable sin tocar código.
-- `Organization` (TABLA, PK int): Name, Type (OrganizationType), IsActive. Seedeada con 5 organismos. Para derivación futura.
-- `Report` (PK Guid; ex-`Alert`, renombrada en **Bloque A**): ReporterId, AnonymousReporterId?, **CategoryId (FK→Category)**, **OrganizationId? (FK→Organization, nullable)**, Priority (ex-DangerLevel), Status (ReportStatus), Latitude, Longitude, Address, Description?, PhotoUrl?, **MetadataJson? (columna `Metadata` JSONB — metadata específica de módulo, tipado fuerte en `FaunaReportMetadata`/`ReportMetadataJson`, nada de EAV)**, ConfirmationsCount, FalseCount, CreatedAt, UpdatedAt
-- `ReportValidation` (ex-`AlertValidation`): ReportId, UserId, Vote — **UNIQUE(ReportId, UserId)**
-- `ReportFollow` (ex-`AlertFollow`): ReportId, UserId — **UNIQUE(ReportId, UserId)**
-- `ReportStatusLog` (ex-`AlertStatusLog`): ReportId, AuthorityId?, NewStatus, InternalNote?
+- `Tenant` (TABLA, PK int, **Bloque B**): Slug (UNIQUE), Name, IsActive, CreatedAt. Seedeada con **Tenant #1 = Resistencia** (`Tenant.DefaultId = 1`). Raíz de la jerarquía; no lleva TenantId.
+- `User` (extiende IdentityUser): DisplayName, Zone?, ReputationPoints, AvatarUrl?, NotificationRadiusMeters (def 3000), Role (UserRole, espejo denormalizado), **TenantId (Bloque B; sin filtro global, sin `ITenantOwned` — se estampa explícito)**, CreatedAt. **AspNetUserRoles sigue siendo la fuente de verdad** para `[Authorize(Roles)]`.
+- `Module` (TABLA, PK int, **Bloque A**): Key (slug UNIQUE, ej. "fauna"), Name, IsActive, DisplayOrder, CreatedAt. Seedeada con **Fauna** (`Module.FaunaId = 1`), el primer y único módulo real. **Global (Bloque B): catálogo de producto tenant-agnóstico.**
+- `Category` (TABLA, PK int; ex-`FaunaCategory`, renombrada en **Bloque A**): **TenantId (FK→Tenant, Bloque B)**, **ModuleId (FK→Module, Restrict)**, Name, Slug, IconKey (ícono Lucide), DisplayOrder, IsActive, CreatedAt. **Slug UNIQUE por tenant: índice compuesto `(TenantId, Slug)`.** Seedeada con **23 categorías** del módulo Fauna en el Tenant #1 (mascotas/granja/silvestres/otro; **Camino A**); ampliable sin tocar código.
+- `Organization` (TABLA, PK int): **TenantId (FK→Tenant, Bloque B)**, Name, Type (OrganizationType), IsActive. Seedeada con 5 organismos del Tenant #1. Para derivación futura.
+- `Report` (PK Guid; ex-`Alert`, renombrada en **Bloque A**): **TenantId (FK→Tenant, Bloque B; `ITenantOwned`, se estampa solo)**, ReporterId, AnonymousReporterId?, **CategoryId (FK→Category)**, **OrganizationId? (FK→Organization, nullable)**, Priority (ex-DangerLevel), Status (ReportStatus), Latitude, Longitude, Address, Description?, PhotoUrl?, **MetadataJson? (columna `Metadata` JSONB — metadata específica de módulo, tipado fuerte en `FaunaReportMetadata`/`ReportMetadataJson`, nada de EAV)**, ConfirmationsCount, FalseCount, CreatedAt, UpdatedAt
+- `ReportValidation` (ex-`AlertValidation`): ReportId, UserId, Vote — **UNIQUE(ReportId, UserId)**. Aislada por tenant vía navegación a `Report`.
+- `ReportFollow` (ex-`AlertFollow`): ReportId, UserId — **UNIQUE(ReportId, UserId)**. Ídem.
+- `ReportStatusLog` (ex-`AlertStatusLog`): ReportId, AuthorityId?, NewStatus, InternalNote?. Ídem.
 - `Notification`: UserId, Type, ReportId? (columna renombrada; **el DTO expone `alertId`, wire congelado**), Title, Body, Read
 - `PushToken`: UserId, FcmToken (UNIQUE), Platform
 - `RefreshToken` (PK Guid, **agregada en Fase 2**): UserId (FK→User, Cascade), TokenHash (UNIQUE, se guarda el **hash** SHA-256, nunca el token crudo), ExpiresAtUtc, CreatedAtUtc, RevokedAtUtc?, ReplacedByTokenHash?. Habilita revocación y rotación del refresh (`§8`). Guest no recibe refresh token.
 
-**Índices Report:** (Latitude, Longitude) · Status · CreatedAt · ReporterId (+ FKs CategoryId/OrganizationId auto).
-**DeleteBehavior:** Report→Reporter/Category = Restrict · Category→Module = Restrict · Report→Organization = SetNull · validaciones/follows/logs→Report = Cascade (→User = Restrict) · Notification/PushToken→User = Cascade · Notification→Report = SetNull.
+**Índices Report:** (Latitude, Longitude) · Status · CreatedAt · ReporterId · **TenantId** (+ FKs CategoryId/OrganizationId auto).
+**DeleteBehavior:** Report→Reporter/Category = Restrict · Category→Module = Restrict · Report/Category/Organization/User→Tenant = Restrict · Report→Organization = SetNull · validaciones/follows/logs→Report = Cascade (→User = Restrict) · Notification/PushToken→User = Cascade · Notification→Report = SetNull.
 
 **Reputación (ReputationService):** +10/+15/+5/−5/−3 según eventos.
 
@@ -1619,13 +1622,83 @@ el estado de una alerta existente → lo mismo.
   jsonb → `DELETE` 204. El centro de notificaciones responde con el campo `alertId`.
 
 **Pendiente / próximos bloques:**
-- **Bloque B — multi-tenancy** (TenantId + filtro global; prompt aparte).
+- ✅ **Bloque B — multi-tenancy** — hecho (ver abajo).
 - **Bloque C — copy/UI + rename del contrato de red** (rutas `/api/reports`, eventos, `alertId`→
-  `reportId`, tipos del cliente) — buscar los comentarios "Wire congelado (Bloque A)" del backend.
+  `reportId`, tipos del cliente) — buscar los comentarios "Wire congelado (Bloque A/B)" del backend.
 - La UI todavía no captura metadata de Fauna ("¿parece herido?") — el backend ya la persiste.
 - ABM de módulos (o selector de módulo en el ABM de categorías) cuando haya un 2.º módulo.
 - Los constraints `*_not_null` de Postgres conservan el prefijo viejo (`FaunaCategories_…`,
   `Alerts_…`) — nombres internos de PG que EF no gestiona; cosmético, sin impacto.
+
+### ✅ Bloque B — Multi-tenancy: aislamiento de datos entre municipios (completada · 2026-07-23)
+
+> Habita pasa a SaaS multi-tenant: cada `Tenant` es un municipio/cliente con su instancia lógica.
+> Requisito central: **cero fugas de datos entre tenants** (ni por API, ni por SignalR, ni por
+> ningún endpoint), verificado con tests explícitos. 100% interno al backend — el contrato de red
+> sigue congelado (Bloque A), el JWT solo lleva un claim más → **mobile intacto**. Rama:
+> `feature/saas-multitenancy`.
+
+**Mapeo por-tenant vs. global** (ver `§7` y `§18`): por-tenant con columna+filtro = `Report`,
+`Category`, `Organization`; por-tenant vía navegación (sin columna) = las 3 hijas de `Report`;
+columna sin filtro = `User` (el login busca por email antes de tener claim); globales = `Module`,
+`Notification` (ya caller-scoped), `PushToken`/`RefreshToken`/`VerificationCode`, Identity roles.
+
+**Qué se hizo — Backend (`backend/`):**
+- **Entidad `Tenant`** (`Tenants`, seed **Resistencia = `Tenant.DefaultId = 1`**) + columna
+  `TenantId` (FK→Tenant, Restrict) en `Report`/`Category`/`Organization`/`User`. Slug de `Category`
+  pasa a índice único **compuesto `(TenantId, Slug)`** (dos municipios pueden reusar un slug).
+- **`ITenantProvider`** (`Infrastructure/Tenancy/`): `HttpContextTenantProvider` (scoped, lee el
+  claim `tenant_id` del JWT) y `SystemTenantProvider` (seeder/design-time/tests de sistema).
+  **Fail-closed:** request sin claim de tenant (token previo al Bloque B, o `[AllowAnonymous]` sin
+  token) → `TenantId = 0` → el filtro no matchea → **vacío, nunca fail-open**.
+- **Filtro global en `AppDbContext.OnModelCreating`** para las 6 entidades tenant-owned: las 3 con
+  columna por `x.TenantId == _tenant.TenantId`; las 3 hijas por navegación `x.Report.TenantId`
+  (sin denormalizar). Se desactiva solo en modo sistema. EF evalúa `_tenant` por-query, así que el
+  switch de tenant en un mismo contexto (tests) funciona. **El aislamiento es automático por
+  diseño — ningún dev/sesión futura puede olvidarse de filtrar a mano.**
+- **Writes automáticos:** interfaz `ITenantOwned` (en `Report`/`Category`/`Organization`, NO en
+  `User`) + override de `SaveChanges(Async)` que estampa `TenantId` desde el provider en toda
+  entidad `Added` con `TenantId == 0`. En modo sistema no estampa (el seeder/tests setean a mano).
+- **Claim `tenant_id` en el JWT** (`TokenService.CreateAccessToken` gana `int tenantId`;
+  `ClaimsPrincipalExtensions.GetTenantId()`): guest y registro nuevo → `Tenancy:DefaultTenantId`
+  (config, `TenancyOptions`, **fail-fast al arrancar** si el tenant no existe); login/refresh →
+  `user.TenantId` (un refresh robado cross-tenant emite el tenant del **dueño**, nunca del ladrón).
+- **SignalR particionado (`ReportGroups`):** todos los grupos con prefijo `t{tenantId}-`. El hub
+  arma la clave con el tenant del **claim del caller**; el notifier con `report.TenantId`. Un
+  evento de un municipio nunca llega a la conexión de otro, aunque coincidan id de reporte o celda
+  geo. Sin claim → tenant 0 → grupo que nadie emite (aislado).
+- **Fuga real cerrada (B6):** `NotifyAuthoritiesOfHighPriorityReportAsync` unía `UserRoles×Roles`
+  **sin scope** → notificaba a autoridades de todos los tenants. Ahora une con `Users` y filtra por
+  `report.TenantId` (User no tiene filtro global, el scope se aplica explícito acá). La autorización
+  por rol acotada por tenant es **automática** para el resto: una Authority de A que toca un report
+  de B recibe `NotFound` (el filtro se lo esconde), no un 403.
+- **`DbSeeder`** corre en **modo sistema explícito** (construye `new AppDbContext(options,
+  new SystemTenantProvider())` — el provider de request sin HttpContext sería fail-closed y no
+  vería/sembraría nada); estampa `TenantId = Tenant.DefaultId` en users y reports seed.
+
+**Migración `BloqueB_Tenancy` (datos existentes → Tenant #1 sin pérdida):** `AddColumn TenantId`
+con **`defaultValue: 1`** (editado a mano; el scaffold ponía 0) → backfill de **las ~72 alertas y
+los usuarios actuales** (que no son HasData) al Tenant #1, después **`DROP DEFAULT`** (el TenantId
+nuevo lo estampa el provider). Crea `Tenants` + seed antes de las FKs. Verificado en Postgres:
+72 reports / 4 users / 24 categorías / 5 organismos **todos `TenantId=1`, cero en tenant 0**, unique
+`(TenantId, Slug)`, default de columna limpio.
+
+**Verificado:**
+- `dotnet test` → **105/105** (96 previos en verde con `TestDb` en Tenant #1 por defecto + **9
+  nuevos de aislamiento**, `TenantIsolationTests`): reports/categorías/organizaciones/hijas
+  invisibles cross-tenant en cada camino de lectura; write estampa el tenant actual solo; autoridad
+  de B no puede `ChangeStatus`/`Cancel` un report de A (NotFound, el report queda intacto);
+  notificación de alta prioridad solo a autoridades del tenant del reporte; **fail-closed** (tenant
+  0 no ve nada); mismo slug permitido en dos tenants. `dotnet build` limpio.
+- **Grep de seguridad: 0 `IgnoreQueryFilters` en la API** (solo en el helper de tests, justificado)
+  → el filtro global no tiene ningún escape.
+- **Smoke HTTP real:** el JWT de login y de guest trae `tenant_id: 1`; `GET /api/alerts` lista solo
+  Tenant #1 (63 visibles); `POST /api/alerts` estampa `TenantId=1` en la base sin setearlo el
+  cliente; `DELETE` 204. Contrato idéntico al de antes (mobile no cambia).
+
+**Fuera de alcance (backlog explícito):** panel super-admin de alta de tenants, blanqueo de marca,
+facturación, resolución de tenant por subdominio/app-build (hoy todo cae a `DefaultTenantId`),
+tabla `TenantModule` de habilitación de módulos por tenant.
 
 ---
 
@@ -1694,3 +1767,57 @@ Con el backend de alertas ya en pie, pasar la app a **datos reales**:
 5. **Mapas y permisos nativos requieren development build, no Expo Go.**
    `react-native-maps`, `expo-image-picker`, `expo-location` y `expo-file-system` necesitan
    `npx expo run:android` / `run:ios`. Expo Go no alcanza.
+
+6. **Multi-tenancy: el filtro global es automático — NO lo evites (Bloque B).**
+   Toda query sobre `Report`/`Category`/`Organization` (y las hijas de Report) ya está acotada al
+   tenant del caller por el `HasQueryFilter` de `AppDbContext`. **Nunca uses `IgnoreQueryFilters()`
+   en código de producción** (grep debe dar cero fuera de `Habita.Tests`) — eso abre una fuga
+   cross-tenant. Para crear entidades tenant-owned, **no seteés `TenantId` a mano**: lo estampa
+   `SaveChanges` desde el `ITenantProvider`. `User` es la excepción (sin filtro global, `TenantId`
+   explícito). Si necesitás correr fuera de un request (un job, un seeder), construí el contexto con
+   `SystemTenantProvider` **a propósito** (como `DbSeeder`), nunca dependas de que "no haya
+   HttpContext" — el provider de request es fail-closed (tenant 0 → vacío), no modo sistema.
+
+7. **`§18` (modelo de tenancy) — leelo antes de agregar una entidad nueva al dominio.**
+   Decidir si es por-tenant (columna + filtro, o navegación) o global cambia el diseño; ver la
+   tabla de decisión ahí.
+
+---
+
+## 18. Modelo de multi-tenancy (Bloque B) — decisión y reglas
+
+> Cada `Tenant` es un municipio/cliente. **Requisito absoluto: cero fugas de datos entre tenants.**
+> El aislamiento es **automático por diseño** (filtro global de EF Core), no por disciplina.
+
+**Tabla de decisión — al agregar una entidad nueva, ¿es por-tenant o global?**
+
+| Tipo | Cómo | Ejemplos |
+|---|---|---|
+| Por-tenant, con columna | `int TenantId` + `: ITenantOwned` + FK→Tenant + `HasQueryFilter` en `AppDbContext` + índice | `Report`, `Category`, `Organization` |
+| Por-tenant, por navegación | Sin columna; `HasQueryFilter(x => … x.Padre.TenantId == …)` (join sobre FK indexada) | hijas de `Report`: `ReportValidation`/`Follow`/`StatusLog` |
+| Columna, SIN filtro global | `int TenantId` explícito (no `ITenantOwned`), sin `HasQueryFilter` | `User` (el login busca por email **antes** de tener claim; un filtro rompería la auth). Seguro porque ningún endpoint lista usuarios |
+| Global (sin TenantId) | Nada | `Module` (catálogo de producto), `Notification` (ya caller-scoped por `UserId`), `PushToken`/`RefreshToken`/`VerificationCode` (per-user por token), Identity Roles/UserRoles |
+
+**Piezas clave (todas en `backend/`):**
+- `Infrastructure/Tenancy/ITenantProvider.cs` — `TenantId` + `IsSystem`. Implementaciones:
+  `HttpContextTenantProvider` (request, lee claim `tenant_id`; **fail-closed**: sin claim → tenant 0
+  → vacío) y `SystemTenantProvider` (`IsSystem = true`, sin filtro — seeder/design-time/tests).
+- `Infrastructure/Tenancy/ITenantOwned.cs` — marca para el estampado automático de `TenantId` en
+  `AppDbContext.SaveChanges` (solo entidades `Added` con `TenantId == 0`, y solo fuera de modo sistema).
+- `AppDbContext` — ctor `(DbContextOptions, ITenantProvider? = null)` (null ⇒ sistema, preserva
+  `TestDb`/design-time); los 6 `HasQueryFilter` en `OnModelCreating`.
+- `Configuration/TenancyOptions.cs` — `Tenancy:DefaultTenantId` (guest/registro nuevo; fail-fast al
+  arrancar).
+- Claim: `TokenService.CreateAccessToken(…, int tenantId, …)`; `ClaimsPrincipalExtensions.GetTenantId()`.
+- SignalR: `Hubs/ReportGroups.cs` (prefijo `t{tenantId}-`), `ReportsHub` (tenant del caller),
+  `ReportRealtimeNotifier` (tenant del reporte).
+- Fuga que hubo que cerrar a mano: destinatarios de notificaciones en `NotificationService`
+  (`User` no tiene filtro global → el join filtra por `report.TenantId` explícito).
+
+**Tests:** `Habita.Tests/TestDb.cs` expone `TestTenantProvider` mutable (`UseTenant(n)`/`UseSystem()`);
+`TenantIsolationTests` es la red de seguridad (correr siempre que se toque el filtro o una entidad
+tenant-owned).
+
+**Backlog (NO implementado):** panel super-admin de alta de tenants, blanqueo de marca, facturación,
+resolución de tenant por subdominio/app-build (hoy todo cae a `DefaultTenantId`), `TenantModule`
+(habilitar módulos por tenant). Agregar `TenantId` a más entidades es aditivo si hace falta.
