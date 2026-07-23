@@ -1,8 +1,10 @@
 namespace Habita.API.Models;
 
-public class FaunaCategory
+// Ex-FaunaCategory (Bloque A): ahora una categoría pertenece a un Module (Fauna es el primero).
+public class Category
 {
     public int Id { get; set; }
+    public int ModuleId { get; set; }
     public string Name { get; set; } = string.Empty;
     public string Slug { get; set; } = string.Empty;
 
@@ -12,5 +14,6 @@ public class FaunaCategory
     public bool IsActive { get; set; } = true;
     public DateTime CreatedAt { get; set; }
 
+    public Module Module { get; set; } = null!;
     public ICollection<Alert> Alerts { get; set; } = new List<Alert>();
 }

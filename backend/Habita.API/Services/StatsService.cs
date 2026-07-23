@@ -65,7 +65,7 @@ public class StatsService : IStatsService
             .Select(g => new { CategoryId = g.Key, Count = g.Count() })
             .ToListAsync(ct);
 
-        var names = await _db.FaunaCategories
+        var names = await _db.Categories
             .Select(c => new { c.Id, c.Name, c.IconKey })
             .ToDictionaryAsync(c => c.Id, ct);
 

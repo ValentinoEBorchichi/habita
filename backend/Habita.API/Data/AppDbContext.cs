@@ -11,7 +11,8 @@ public class AppDbContext : IdentityDbContext<User, IdentityRole, string>
     {
     }
 
-    public DbSet<FaunaCategory> FaunaCategories => Set<FaunaCategory>();
+    public DbSet<Module> Modules => Set<Module>();
+    public DbSet<Category> Categories => Set<Category>();
     public DbSet<Organization> Organizations => Set<Organization>();
     public DbSet<Alert> Alerts => Set<Alert>();
     public DbSet<AlertValidation> AlertValidations => Set<AlertValidation>();

@@ -51,7 +51,7 @@ public sealed class TestDb : IDisposable
     public Alert AddAlert(
         string? reporterId, AlertStatus status = AlertStatus.Pending, string? anonymousReporterId = null)
     {
-        var categoryId = Db.FaunaCategories.Where(c => c.IsActive).Select(c => c.Id).First();
+        var categoryId = Db.Categories.Where(c => c.IsActive).Select(c => c.Id).First();
         var now = DateTime.UtcNow;
         var alert = new Alert
         {

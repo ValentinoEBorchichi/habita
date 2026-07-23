@@ -16,7 +16,7 @@ public class Alert
     public string? AnonymousReporterId { get; set; }
 
     public int CategoryId { get; set; }
-    public FaunaCategory Category { get; set; } = null!;
+    public Category Category { get; set; } = null!;
 
     // Opcional: organismo al que se deriva la alerta (se usa más adelante).
     public int? OrganizationId { get; set; }

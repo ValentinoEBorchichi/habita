@@ -70,7 +70,7 @@ public class AlertServiceTests
 
     private static CreateAlertRequest NewAlertRequest(TestDb fx, Priority priority)
     {
-        var categoryId = fx.Db.FaunaCategories.Where(c => c.IsActive).Select(c => c.Id).First();
+        var categoryId = fx.Db.Categories.Where(c => c.IsActive).Select(c => c.Id).First();
         return new CreateAlertRequest(categoryId, priority, -27.45, -58.98, "Test 123, Resistencia", null, null, null);
     }
 
@@ -502,7 +502,7 @@ public class AlertServiceTests
         // No hay regla de unicidad por reportante: un usuario puede reportar muchas veces.
         using var fx = new TestDb();
         var reporter = fx.AddUser("Reporter");
-        var categoryId = fx.Db.FaunaCategories.Where(c => c.IsActive).Select(c => c.Id).First();
+        var categoryId = fx.Db.Categories.Where(c => c.IsActive).Select(c => c.Id).First();
         var sut = NewService(fx);
 
         CreateAlertRequest Req() =>
@@ -522,7 +522,7 @@ public class AlertServiceTests
     {
         using var fx = new TestDb();
         var reporter = fx.AddUser("Reporter");
-        var categoryId = fx.Db.FaunaCategories.Where(c => c.IsActive).Select(c => c.Id).First();
+        var categoryId = fx.Db.Categories.Where(c => c.IsActive).Select(c => c.Id).First();
         var sut = NewService(fx);
 
         var request = new CreateAlertRequest(
@@ -636,7 +636,7 @@ public class AlertServiceTests
     private static void SeedAlerts(
         TestDb fx, string reporterId, int count, AlertStatus status = AlertStatus.Pending)
     {
-        var categoryId = fx.Db.FaunaCategories.Where(c => c.IsActive).Select(c => c.Id).First();
+        var categoryId = fx.Db.Categories.Where(c => c.IsActive).Select(c => c.Id).First();
         var now = DateTime.UtcNow;
         for (var i = 0; i < count; i++)
         {
@@ -674,7 +674,7 @@ public class AlertServiceTests
     {
         using var fx = new TestDb();
         var reporter = fx.AddUser("Reporter");
-        var categoryId = fx.Db.FaunaCategories.Where(c => c.IsActive).Select(c => c.Id).First();
+        var categoryId = fx.Db.Categories.Where(c => c.IsActive).Select(c => c.Id).First();
         var sut = NewService(fx);
 
         var created = await sut.CreateAsync(
@@ -691,7 +691,7 @@ public class AlertServiceTests
     {
         using var fx = new TestDb();
         var reporter = fx.AddUser("Reporter");
-        var categoryId = fx.Db.FaunaCategories.Where(c => c.IsActive).Select(c => c.Id).First();
+        var categoryId = fx.Db.Categories.Where(c => c.IsActive).Select(c => c.Id).First();
         var sut = new FailingAlertService(fx, new RecordingRealtimeNotifier());
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>

@@ -18,14 +18,14 @@ public class CategoryService : ICategoryService
     }
 
     public async Task<IReadOnlyList<CategoryDto>> GetActiveAsync(CancellationToken ct = default)
-        => await _db.FaunaCategories
+        => await _db.Categories
             .Where(c => c.IsActive)
             .OrderBy(c => c.DisplayOrder)
             .Select(c => new CategoryDto(c.Id, c.Name, c.Slug, c.IconKey, c.DisplayOrder))
             .ToListAsync(ct);
 
     public async Task<IReadOnlyList<CategoryAdminDto>> GetAllAsync(CancellationToken ct = default)
-        => await _db.FaunaCategories
+        => await _db.Categories
             .OrderBy(c => c.DisplayOrder).ThenBy(c => c.Id)
             .Select(c => new CategoryAdminDto(
                 c.Id, c.Name, c.Slug, c.IconKey, c.DisplayOrder, c.IsActive, c.CreatedAt))
@@ -37,11 +37,14 @@ public class CategoryService : ICategoryService
         var slug = request.Slug.Trim().ToLowerInvariant();
 
         // Chequeo amable; el índice único de Slug es la garantía real (ver el catch).
-        if (await _db.FaunaCategories.AnyAsync(c => c.Slug == slug, ct))
+        if (await _db.Categories.AnyAsync(c => c.Slug == slug, ct))
             throw AppException.Conflict("Ya existe una categoría con ese slug.");
 
-        var category = new FaunaCategory
+        var category = new Category
         {
+            // El ABM todavía no expone módulos (wire congelado, Bloque A): toda categoría
+            // nueva cae en Fauna hasta que exista un selector de módulo.
+            ModuleId = Module.FaunaId,
             Name = _sanitizer.Clean(request.Name) ?? string.Empty, // texto libre → se quita el HTML (XSS)
             Slug = slug,
             IconKey = request.IconKey.Trim(),
@@ -50,7 +53,7 @@ public class CategoryService : ICategoryService
             CreatedAt = DateTime.UtcNow,
         };
 
-        _db.FaunaCategories.Add(category);
+        _db.Categories.Add(category);
         try
         {
             await _db.SaveChangesAsync(ct);
@@ -67,7 +70,7 @@ public class CategoryService : ICategoryService
     public async Task<CategoryAdminDto> UpdateAsync(
         int id, UpdateCategoryRequest request, CancellationToken ct = default)
     {
-        var category = await _db.FaunaCategories.FirstOrDefaultAsync(c => c.Id == id, ct)
+        var category = await _db.Categories.FirstOrDefaultAsync(c => c.Id == id, ct)
             ?? throw AppException.NotFound("La categoría no existe.");
 
         category.Name = _sanitizer.Clean(request.Name) ?? string.Empty;
@@ -81,7 +84,7 @@ public class CategoryService : ICategoryService
 
     public async Task DeactivateAsync(int id, CancellationToken ct = default)
     {
-        var category = await _db.FaunaCategories.FirstOrDefaultAsync(c => c.Id == id, ct)
+        var category = await _db.Categories.FirstOrDefaultAsync(c => c.Id == id, ct)
             ?? throw AppException.NotFound("La categoría no existe.");
 
         // Solo baja lógica: las alertas referencian categorías, un borrado real rompería la
@@ -93,6 +96,6 @@ public class CategoryService : ICategoryService
         await _db.SaveChangesAsync(ct);
     }
 
-    private static CategoryAdminDto ToAdminDto(FaunaCategory c)
+    private static CategoryAdminDto ToAdminDto(Category c)
         => new(c.Id, c.Name, c.Slug, c.IconKey, c.DisplayOrder, c.IsActive, c.CreatedAt);
 }

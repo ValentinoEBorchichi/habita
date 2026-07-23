@@ -19,7 +19,7 @@ public class CategoryServiceTests
 
         Assert.True(dto.IsActive);
         Assert.Equal("puma", dto.Slug);
-        Assert.True(await fx.Db.FaunaCategories.AnyAsync(c => c.Slug == "puma" && c.IsActive));
+        Assert.True(await fx.Db.Categories.AnyAsync(c => c.Slug == "puma" && c.IsActive));
     }
 
     [Fact]

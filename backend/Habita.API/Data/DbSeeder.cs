@@ -7,7 +7,7 @@ namespace Habita.API.Data;
 
 // Seed de desarrollo para datos que no pueden ir en el HasData de las migraciones:
 // roles de Identity, usuarios con contraseña y alertas con FK. Las tablas de lookup
-// (FaunaCategories, Organizations) se cargan por migraciones.
+// (Modules, Categories, Organizations) se cargan por migraciones.
 public static class DbSeeder
 {
     public static async Task SeedAsync(IServiceProvider services)
@@ -19,14 +19,14 @@ public static class DbSeeder
 
         await db.Database.MigrateAsync();
 
-        // FaunaCategories se cargó con ids explícitos (1–23). En Postgres la secuencia puede
+        // Categories se cargó con ids explícitos (1–23). En Postgres la secuencia puede
         // seguir en 1 y la primera categoría creada por una autoridad chocaría en la PK. Se
         // avanza la secuencia más allá del MAX(Id). (SQLite/tests no lo necesitan.)
         if (db.Database.ProviderName?.Contains("Npgsql") == true)
         {
             await db.Database.ExecuteSqlRawAsync(
-                "SELECT setval(pg_get_serial_sequence('\"FaunaCategories\"', 'Id'), " +
-                "(SELECT COALESCE(MAX(\"Id\"), 1) FROM \"FaunaCategories\"))");
+                "SELECT setval(pg_get_serial_sequence('\"Categories\"', 'Id'), " +
+                "(SELECT COALESCE(MAX(\"Id\"), 1) FROM \"Categories\"))");
         }
 
         foreach (var role in new[] { "Anonymous", "Citizen", "Authority" })
@@ -90,7 +90,7 @@ public static class DbSeeder
         if (current >= targetTotal)
             return;
 
-        var categoryIds = await db.FaunaCategories
+        var categoryIds = await db.Categories
             .Where(c => c.IsActive).Select(c => c.Id).ToListAsync();
         if (categoryIds.Count == 0)
             return;

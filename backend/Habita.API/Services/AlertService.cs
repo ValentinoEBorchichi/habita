@@ -37,7 +37,7 @@ public partial class AlertService : IAlertService
         CreateAlertRequest request, string? reporterId, string? anonymousReporterId,
         CancellationToken ct = default)
     {
-        var category = await _db.FaunaCategories.FirstOrDefaultAsync(c => c.Id == request.CategoryId, ct);
+        var category = await _db.Categories.FirstOrDefaultAsync(c => c.Id == request.CategoryId, ct);
         if (category is null || !category.IsActive)
             throw AppException.BadRequest("La categoría no existe o no está activa.");
 

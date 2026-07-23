@@ -189,7 +189,7 @@ namespace Habita.API.Migrations
                     b.ToTable("AlertValidations", (string)null);
                 });
 
-            modelBuilder.Entity("Habita.API.Models.FaunaCategory", b =>
+            modelBuilder.Entity("Habita.API.Models.Category", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -211,6 +211,9 @@ namespace Habita.API.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
+                    b.Property<int>("ModuleId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(80)
@@ -225,10 +228,12 @@ namespace Habita.API.Migrations
 
                     b.HasIndex("IsActive");
 
+                    b.HasIndex("ModuleId");
+
                     b.HasIndex("Slug")
                         .IsUnique();
 
-                    b.ToTable("FaunaCategories", (string)null);
+                    b.ToTable("Categories", (string)null);
 
                     b.HasData(
                         new
@@ -238,6 +243,7 @@ namespace Habita.API.Migrations
                             DisplayOrder = 10,
                             IconKey = "dog",
                             IsActive = true,
+                            ModuleId = 1,
                             Name = "Perro",
                             Slug = "perro"
                         },
@@ -248,6 +254,7 @@ namespace Habita.API.Migrations
                             DisplayOrder = 11,
                             IconKey = "cat",
                             IsActive = true,
+                            ModuleId = 1,
                             Name = "Gato",
                             Slug = "gato"
                         },
@@ -258,6 +265,7 @@ namespace Habita.API.Migrations
                             DisplayOrder = 12,
                             IconKey = "rabbit",
                             IsActive = true,
+                            ModuleId = 1,
                             Name = "Conejo",
                             Slug = "conejo"
                         },
@@ -268,6 +276,7 @@ namespace Habita.API.Migrations
                             DisplayOrder = 13,
                             IconKey = "egg",
                             IsActive = true,
+                            ModuleId = 1,
                             Name = "Gallina",
                             Slug = "gallina"
                         },
@@ -278,6 +287,7 @@ namespace Habita.API.Migrations
                             DisplayOrder = 14,
                             IconKey = "bird",
                             IsActive = true,
+                            ModuleId = 1,
                             Name = "Pájaro doméstico",
                             Slug = "pajaro-domestico"
                         },
@@ -288,6 +298,7 @@ namespace Habita.API.Migrations
                             DisplayOrder = 20,
                             IconKey = "paw-print",
                             IsActive = true,
+                            ModuleId = 1,
                             Name = "Caballo",
                             Slug = "caballo"
                         },
@@ -298,6 +309,7 @@ namespace Habita.API.Migrations
                             DisplayOrder = 21,
                             IconKey = "milk",
                             IsActive = true,
+                            ModuleId = 1,
                             Name = "Vaca",
                             Slug = "vaca"
                         },
@@ -308,6 +320,7 @@ namespace Habita.API.Migrations
                             DisplayOrder = 22,
                             IconKey = "piggy-bank",
                             IsActive = true,
+                            ModuleId = 1,
                             Name = "Chancho",
                             Slug = "chancho"
                         },
@@ -318,6 +331,7 @@ namespace Habita.API.Migrations
                             DisplayOrder = 23,
                             IconKey = "paw-print",
                             IsActive = true,
+                            ModuleId = 1,
                             Name = "Cabra",
                             Slug = "cabra"
                         },
@@ -328,6 +342,7 @@ namespace Habita.API.Migrations
                             DisplayOrder = 24,
                             IconKey = "paw-print",
                             IsActive = true,
+                            ModuleId = 1,
                             Name = "Oveja",
                             Slug = "oveja"
                         },
@@ -338,6 +353,7 @@ namespace Habita.API.Migrations
                             DisplayOrder = 30,
                             IconKey = "fish",
                             IsActive = true,
+                            ModuleId = 1,
                             Name = "Yacaré",
                             Slug = "yacare"
                         },
@@ -348,6 +364,7 @@ namespace Habita.API.Migrations
                             DisplayOrder = 31,
                             IconKey = "rat",
                             IsActive = true,
+                            ModuleId = 1,
                             Name = "Carpincho",
                             Slug = "carpincho"
                         },
@@ -358,6 +375,7 @@ namespace Habita.API.Migrations
                             DisplayOrder = 32,
                             IconKey = "squirrel",
                             IsActive = true,
+                            ModuleId = 1,
                             Name = "Mono carayá",
                             Slug = "mono-caraya"
                         },
@@ -368,6 +386,7 @@ namespace Habita.API.Migrations
                             DisplayOrder = 33,
                             IconKey = "worm",
                             IsActive = true,
+                            ModuleId = 1,
                             Name = "Serpiente",
                             Slug = "serpiente"
                         },
@@ -378,6 +397,7 @@ namespace Habita.API.Migrations
                             DisplayOrder = 34,
                             IconKey = "paw-print",
                             IsActive = true,
+                            ModuleId = 1,
                             Name = "Lagarto (overo)",
                             Slug = "lagarto"
                         },
@@ -388,6 +408,7 @@ namespace Habita.API.Migrations
                             DisplayOrder = 35,
                             IconKey = "paw-print",
                             IsActive = true,
+                            ModuleId = 1,
                             Name = "Zorro",
                             Slug = "zorro"
                         },
@@ -398,6 +419,7 @@ namespace Habita.API.Migrations
                             DisplayOrder = 36,
                             IconKey = "mouse",
                             IsActive = true,
+                            ModuleId = 1,
                             Name = "Comadreja",
                             Slug = "comadreja"
                         },
@@ -408,6 +430,7 @@ namespace Habita.API.Migrations
                             DisplayOrder = 37,
                             IconKey = "feather",
                             IsActive = true,
+                            ModuleId = 1,
                             Name = "Ave silvestre",
                             Slug = "ave-silvestre"
                         },
@@ -418,6 +441,7 @@ namespace Habita.API.Migrations
                             DisplayOrder = 38,
                             IconKey = "turtle",
                             IsActive = true,
+                            ModuleId = 1,
                             Name = "Tortuga",
                             Slug = "tortuga"
                         },
@@ -428,6 +452,7 @@ namespace Habita.API.Migrations
                             DisplayOrder = 39,
                             IconKey = "paw-print",
                             IsActive = true,
+                            ModuleId = 1,
                             Name = "Murciélago",
                             Slug = "murcielago"
                         },
@@ -438,6 +463,7 @@ namespace Habita.API.Migrations
                             DisplayOrder = 40,
                             IconKey = "bug",
                             IsActive = true,
+                            ModuleId = 1,
                             Name = "Insecto",
                             Slug = "insecto"
                         },
@@ -448,6 +474,7 @@ namespace Habita.API.Migrations
                             DisplayOrder = 41,
                             IconKey = "bug",
                             IsActive = true,
+                            ModuleId = 1,
                             Name = "Alacrán",
                             Slug = "alacran"
                         },
@@ -458,8 +485,57 @@ namespace Habita.API.Migrations
                             DisplayOrder = 90,
                             IconKey = "paw-print",
                             IsActive = true,
+                            ModuleId = 1,
                             Name = "Otro",
                             Slug = "otro"
+                        });
+                });
+
+            modelBuilder.Entity("Habita.API.Models.Module", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IsActive");
+
+                    b.HasIndex("Key")
+                        .IsUnique();
+
+                    b.ToTable("Modules", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 10,
+                            IsActive = true,
+                            Key = "fauna",
+                            Name = "Fauna urbana"
                         });
                 });
 
@@ -909,7 +985,7 @@ namespace Habita.API.Migrations
 
             modelBuilder.Entity("Habita.API.Models.Alert", b =>
                 {
-                    b.HasOne("Habita.API.Models.FaunaCategory", "Category")
+                    b.HasOne("Habita.API.Models.Category", "Category")
                         .WithMany("Alerts")
                         .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -986,6 +1062,17 @@ namespace Habita.API.Migrations
                     b.Navigation("Alert");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Habita.API.Models.Category", b =>
+                {
+                    b.HasOne("Habita.API.Models.Module", "Module")
+                        .WithMany("Categories")
+                        .HasForeignKey("ModuleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Module");
                 });
 
             modelBuilder.Entity("Habita.API.Models.Notification", b =>
@@ -1088,9 +1175,14 @@ namespace Habita.API.Migrations
                     b.Navigation("Validations");
                 });
 
-            modelBuilder.Entity("Habita.API.Models.FaunaCategory", b =>
+            modelBuilder.Entity("Habita.API.Models.Category", b =>
                 {
                     b.Navigation("Alerts");
+                });
+
+            modelBuilder.Entity("Habita.API.Models.Module", b =>
+                {
+                    b.Navigation("Categories");
                 });
 
             modelBuilder.Entity("Habita.API.Models.Organization", b =>

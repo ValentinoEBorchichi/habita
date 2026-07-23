@@ -58,7 +58,7 @@ public class NotificationServiceTests
         fx.Db.SaveChanges();
 
         var alert = fx.AddAlert(reporterId: null);
-        alert.Category = fx.Db.FaunaCategories.First(c => c.Id == alert.CategoryId);
+        alert.Category = fx.Db.Categories.First(c => c.Id == alert.CategoryId);
 
         var push = new FakePushMessagingClient();
         var sut = NewService(fx, push);
