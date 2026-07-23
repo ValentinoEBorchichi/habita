@@ -83,9 +83,11 @@ public sealed class TestDb : IDisposable
     // para que el helper funcione sin importar en qué modo esté el provider del fixture.
     public Report AddReport(
         string? reporterId, ReportStatus status = ReportStatus.Pending, string? anonymousReporterId = null,
-        int tenantId = Habita.API.Models.Tenant.DefaultId)
+        int tenantId = Habita.API.Models.Tenant.DefaultId, int? categoryId = null)
     {
-        var categoryId = Db.Categories.IgnoreQueryFilters()
+        // En producción report.TenantId == report.Category.TenantId siempre; los tests de aislamiento
+        // que crean reportes de otro tenant pasan una categoría de ESE tenant. Por defecto, una del seed.
+        categoryId ??= Db.Categories.IgnoreQueryFilters()
             .Where(c => c.IsActive).Select(c => c.Id).First();
         var now = DateTime.UtcNow;
         var report = new Report
@@ -94,7 +96,7 @@ public sealed class TestDb : IDisposable
             TenantId = tenantId,
             ReporterId = reporterId,
             AnonymousReporterId = anonymousReporterId,
-            CategoryId = categoryId,
+            CategoryId = categoryId.Value,
             Priority = Priority.High,
             Status = status,
             Latitude = -27.45,
