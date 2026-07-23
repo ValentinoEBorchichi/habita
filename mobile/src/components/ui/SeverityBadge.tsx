@@ -17,7 +17,9 @@ export interface SeverityBadgeProps {
 // El nombre interno es SeverityBadge; de cara al usuario el concepto es "Prioridad".
 export function SeverityBadge({ level, size = 'md', showText = true }: SeverityBadgeProps) {
   const { colors, radius } = useTheme();
-  const meta = severityMeta[level];
+  // Defensivo: un `level` no reconocido (dato viejo/corrupto que se coló antes de la
+  // validación del backend, Fase 8.1) no debería crashear la UI — cae a 'low' en vez de undefined.
+  const meta = severityMeta[level] ?? severityMeta.low;
   const fill = colors[meta.fill];
   const fg = colors[meta.onFill];
   const iconSize = size === 'sm' ? 12 : 14;

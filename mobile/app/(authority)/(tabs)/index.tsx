@@ -1,5 +1,6 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -10,6 +11,9 @@ import { useAlerts } from '@/features/alerts/hooks/useAlerts';
 import { timeAgo, urgencyScore } from '@/features/alerts/mappers';
 import { useStatsSummary } from '@/features/authority/hooks/useStats';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { DEFAULT_REGION } from '@/features/map/hooks/useAlertMap';
+import { useMapRealtime } from '@/features/map/hooks/useMapRealtime';
+import { useUserLocation } from '@/features/map/hooks/useUserLocation';
 import { usePushRegistration } from '@/features/notifications/PushRegistrationProvider';
 import { isNetworkError } from '@/lib/network';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -17,11 +21,29 @@ import { useTheme } from '@/theme/ThemeProvider';
 export default function AuthorityDashboardScreen() {
   const { colors, spacing } = useTheme();
   const router = useRouter();
+  const qc = useQueryClient();
   const { user, signOut } = useAuth();
   const push = usePushRegistration();
+  const location = useUserLocation();
   const [accountOpen, setAccountOpen] = useState(false);
   const stats = useStatsSummary('week');
   const alerts = useAlerts({});
+
+  // Mapa/Alertas en vivo dependían de que la pestaña Mapa estuviera montada para recibir
+  // NewAlertNearby/AlertStatusChanged (misma caché de alertKeys.all) — el Panel no tenía
+  // ninguna suscripción propia, y las stats ninguna en absoluto. Mismo patrón que ya usa
+  // AuthorityMapScreen (Fase 7.1); onRealtimeEvent además invalida ['stats'] en cada evento.
+  const areaCoords = useMemo(
+    () =>
+      location.coords ?? {
+        latitude: DEFAULT_REGION.latitude,
+        longitude: DEFAULT_REGION.longitude,
+      },
+    [location.coords],
+  );
+  useMapRealtime(areaCoords, () => {
+    void qc.invalidateQueries({ queryKey: ['stats'] });
+  });
 
   const data = alerts.data ?? [];
   const urgent = [...data]

@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { alertKeys } from '@/features/alerts/hooks/useAlerts';
 import {
@@ -19,10 +19,25 @@ export interface MapRealtimeCoords {
 // Feed en vivo del mapa: se suscribe a la zona de `coords` y alimenta las mismas cachés
 // de lista que usan las queries. Una alerta nueva se agrega al inicio (sin duplicar por id);
 // un cambio de estado invalida las listas para que el marcador se recoloree o desaparezca.
-export function useMapRealtime(coords: MapRealtimeCoords | null | undefined): void {
+// `onRealtimeEvent` es un gancho opcional para que un llamador (ej. el Panel de autoridad)
+// reaccione a la misma señal sin abrir una segunda suscripción a SignalR — no cambia nada
+// para los llamadores que no lo pasan (mapa ciudadano, mapa autoridad).
+export function useMapRealtime(
+  coords: MapRealtimeCoords | null | undefined,
+  onRealtimeEvent?: () => void,
+): void {
   const qc = useQueryClient();
   const latitude = coords?.latitude;
   const longitude = coords?.longitude;
+
+  // Ref en vez de dependencia directa: si el llamador pasa una arrow function inline (sin
+  // useCallback), no queremos des-suscribir y re-suscribir a SignalR en cada render. La
+  // actualización va en su propio efecto porque mutar un ref durante el render no es seguro
+  // con el React Compiler.
+  const onRealtimeEventRef = useRef(onRealtimeEvent);
+  useEffect(() => {
+    onRealtimeEventRef.current = onRealtimeEvent;
+  }, [onRealtimeEvent]);
 
   useEffect(() => {
     if (latitude == null || longitude == null) return;
@@ -38,6 +53,7 @@ export function useMapRealtime(coords: MapRealtimeCoords | null | undefined): vo
           return [item, ...old];
         },
       );
+      onRealtimeEventRef.current?.();
     };
 
     const onStatus = (_payload: AlertRealtimeStatus) => {
@@ -45,6 +61,7 @@ export function useMapRealtime(coords: MapRealtimeCoords | null | undefined): vo
       // Los cambios de estado son poco frecuentes; se reconcilian las listas para que el
       // marcador se recoloree o desaparezca. Cancelled/False/Resolved los filtra el servidor.
       void qc.invalidateQueries({ queryKey: alertKeys.all });
+      onRealtimeEventRef.current?.();
     };
 
     conn.on(AlertHubEvents.newAlertNearby, onNew);

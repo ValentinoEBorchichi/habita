@@ -3,6 +3,18 @@ import { Platform } from 'react-native';
 
 import { notificationsService } from './notificationsService';
 
+// Sin esto, una push que llega con la app en PRIMER PLANO no se muestra (el sistema asume que
+// la propia app la va a mostrar). No afecta background/killed (eso ya lo maneja el SO solo);
+// se agrega igual para no dejar el gap. Se registra una sola vez, al importar este módulo.
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowBanner: true,
+    shouldShowList: true,
+    shouldPlaySound: true,
+    shouldSetBadge: false,
+  }),
+});
+
 // Obligatorio en Android 8+: sin canal, una notificación push en background/killed no aparece.
 async function ensureAndroidChannel(): Promise<void> {
   if (Platform.OS !== 'android') return;

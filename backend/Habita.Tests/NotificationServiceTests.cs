@@ -2,11 +2,15 @@ using Habita.API.Infrastructure;
 using Habita.API.Models;
 using Habita.API.Models.Enums;
 using Habita.API.Services;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Habita.Tests;
 
 public class NotificationServiceTests
 {
+    private static NotificationService NewService(TestDb fx, IPushMessagingClient push)
+        => new(fx.Db, push, NullLogger<NotificationService>.Instance);
+
     // Fake de FCM: nunca toca Firebase real. Los tokens pasados en invalidTokens simulan un
     // MessagingErrorCode.Unregistered/InvalidArgument (dispositivo desinstaló la app, etc.).
     private sealed class FakePushMessagingClient : IPushMessagingClient
@@ -29,6 +33,16 @@ public class NotificationServiceTests
         }
     }
 
+    // Simula que FCM (o la resolución perezosa de la credencial) tira una excepción —
+    // credenciales inválidas, red caída, lo que sea a nivel de request completo (no un token
+    // puntual, eso lo cubre FakePushMessagingClient con invalidTokens).
+    private sealed class ThrowingPushMessagingClient : IPushMessagingClient
+    {
+        public Task<IReadOnlyList<PushSendResult>> SendAsync(
+            IReadOnlyList<PushMessage> messages, CancellationToken ct = default)
+            => throw new InvalidOperationException("Simulated FCM failure.");
+    }
+
     [Fact]
     public async Task NotifyAuthorities_writes_an_in_app_row_for_every_authority_but_only_pushes_registered_tokens()
     {
@@ -47,7 +61,7 @@ public class NotificationServiceTests
         alert.Category = fx.Db.FaunaCategories.First(c => c.Id == alert.CategoryId);
 
         var push = new FakePushMessagingClient();
-        var sut = new NotificationService(fx.Db, push);
+        var sut = NewService(fx, push);
 
         await sut.NotifyAuthoritiesOfHighPriorityAlertAsync(alert);
 
@@ -74,7 +88,7 @@ public class NotificationServiceTests
         });
         fx.Db.SaveChanges();
 
-        var sut = new NotificationService(fx.Db, new FakePushMessagingClient());
+        var sut = NewService(fx, new FakePushMessagingClient());
 
         await sut.NotifyStatusChangedAsync(alert);
 
@@ -92,7 +106,7 @@ public class NotificationServiceTests
         var alert = fx.AddAlert(reporterId: null, anonymousReporterId: "guest-subject-1");
 
         var push = new FakePushMessagingClient();
-        var sut = new NotificationService(fx.Db, push);
+        var sut = NewService(fx, push);
 
         await sut.NotifyStatusChangedAsync(alert);
 
@@ -114,11 +128,36 @@ public class NotificationServiceTests
         fx.Db.SaveChanges();
 
         var push = new FakePushMessagingClient(invalidTokens: ["dead-token"]);
-        var sut = new NotificationService(fx.Db, push);
+        var sut = NewService(fx, push);
 
         await sut.NotifyStatusChangedAsync(alert);
 
         Assert.Empty(fx.Db.PushTokens);
+    }
+
+    [Fact]
+    public async Task A_failure_sending_to_FCM_does_not_throw_the_in_app_notification_still_stands()
+    {
+        // Antes de esta fase, un error de FCM (credenciales, red, lo que sea) se propagaba sin
+        // atajar y tiraba abajo el cambio de estado entero con un 500. Ahora se loguea y sigue:
+        // el push es un canal best-effort aparte de la notificación in-app, que ya se guardó.
+        using var fx = new TestDb();
+        var reporter = fx.AddUser("Reporter");
+        var alert = fx.AddAlert(reporter.Id, AlertStatus.Resolved);
+        fx.Db.PushTokens.Add(new PushToken
+        {
+            Id = Guid.NewGuid(), UserId = reporter.Id, FcmToken = "token-1",
+            Platform = "android", CreatedAt = DateTime.UtcNow,
+        });
+        fx.Db.SaveChanges();
+
+        var sut = NewService(fx, new ThrowingPushMessagingClient());
+
+        await sut.NotifyStatusChangedAsync(alert); // no debe tirar
+
+        var notification = Assert.Single(fx.Db.Notifications);
+        Assert.Equal(reporter.Id, notification.UserId);
+        Assert.Single(fx.Db.PushTokens); // el token no se toca: la falla fue del envío, no del token
     }
 
     [Fact]
@@ -134,7 +173,7 @@ public class NotificationServiceTests
             NewNotification(other.Id, "Ajena", now));
         fx.Db.SaveChanges();
 
-        var sut = new NotificationService(fx.Db, new FakePushMessagingClient());
+        var sut = NewService(fx, new FakePushMessagingClient());
         var result = await sut.ListAsync(user.Id);
 
         Assert.Equal(2, result.Count);
@@ -151,7 +190,7 @@ public class NotificationServiceTests
         fx.Db.Notifications.Add(notification);
         fx.Db.SaveChanges();
 
-        var sut = new NotificationService(fx.Db, new FakePushMessagingClient());
+        var sut = NewService(fx, new FakePushMessagingClient());
 
         await Assert.ThrowsAsync<AppException>(() => sut.MarkReadAsync(notification.Id, other.Id));
     }

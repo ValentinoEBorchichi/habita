@@ -11,11 +11,13 @@ public class NotificationService : INotificationService
 {
     private readonly AppDbContext _db;
     private readonly IPushMessagingClient _push;
+    private readonly ILogger<NotificationService> _logger;
 
-    public NotificationService(AppDbContext db, IPushMessagingClient push)
+    public NotificationService(AppDbContext db, IPushMessagingClient push, ILogger<NotificationService> logger)
     {
         _db = db;
         _push = push;
+        _logger = logger;
     }
 
     public async Task NotifyAuthoritiesOfHighPriorityAlertAsync(Alert alert, CancellationToken ct = default)
@@ -86,20 +88,59 @@ public class NotificationService : INotificationService
             .Where(p => recipientIds.Contains(p.UserId))
             .ToListAsync(ct);
         if (tokens.Count == 0)
+        {
+            _logger.LogInformation(
+                "Push {Type} (alerta {AlertId}): {RecipientCount} destinatario(s), ninguno con PushToken registrado; no se llama a FCM.",
+                type, alertId, recipientIds.Count);
             return;
+        }
 
         var messages = tokens
             .Select(t => new PushMessage(t.FcmToken, title, body, data))
             .ToList();
-        var results = await _push.SendAsync(messages, ct);
+
+        IReadOnlyList<PushSendResult> results;
+        try
+        {
+            results = await _push.SendAsync(messages, ct);
+        }
+        catch (Exception ex)
+        {
+            // Un push que falla nunca debe tirar abajo la creación/cambio de estado de la
+            // alerta: ya quedó en el centro in-app, el push es un canal aparte y best-effort.
+            _logger.LogError(ex,
+                "Push {Type} (alerta {AlertId}): falló el envío a FCM para {TokenCount} token(s).",
+                type, alertId, messages.Count);
+            return;
+        }
+
+        foreach (var result in results)
+        {
+            // IsSuccess acá significa "FCM aceptó el mensaje para entrega", no "el dispositivo
+            // lo mostró" — si esto sale en true y el push nunca llega, el problema está río
+            // abajo de este servicio (Google → dispositivo), no en este código.
+            if (result.Success)
+                _logger.LogInformation(
+                    "Push {Type} (alerta {AlertId}): FCM aceptó el mensaje para el token {TokenPrefix}...",
+                    type, alertId, TokenPrefix(result.Token));
+            else
+                _logger.LogWarning(
+                    "Push {Type} (alerta {AlertId}): FCM rechazó el token {TokenPrefix}... (inválido: {TokenInvalid}).",
+                    type, alertId, TokenPrefix(result.Token), result.TokenInvalid);
+        }
 
         var invalidTokens = results.Where(r => r.TokenInvalid).Select(r => r.Token).ToHashSet();
         if (invalidTokens.Count == 0)
             return;
 
+        _logger.LogInformation(
+            "Push {Type} (alerta {AlertId}): se borran {Count} token(s) inválido(s) de PushTokens.",
+            type, alertId, invalidTokens.Count);
         _db.PushTokens.RemoveRange(tokens.Where(t => invalidTokens.Contains(t.FcmToken)));
         await _db.SaveChangesAsync(ct);
     }
+
+    private static string TokenPrefix(string token) => token.Length <= 12 ? token : token[..12];
 
     private const int MaxListSize = 50;
 

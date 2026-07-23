@@ -1,15 +1,18 @@
 import type { AlertStatusKey, SeverityLevel } from '@/constants/badges';
 import type { AlertDetailDto, AlertListItemDto, AlertStatus, Priority } from '@/types/api';
 
-// Prioridad del backend → nivel de severidad de la UI.
+// Prioridad del backend → nivel de severidad de la UI. El backend valida Priority desde la
+// Fase 8.1, pero esto es texto libre en la respuesta HTTP (sin garantía en runtime); un valor
+// no reconocido cae a 'low' en vez de crashear la UI (ver también el fallback en SeverityBadge).
 export function toSeverity(level: Priority): SeverityLevel {
   switch (level) {
-    case 'Low':
-      return 'low';
     case 'Medium':
       return 'med';
     case 'High':
       return 'high';
+    case 'Low':
+    default:
+      return 'low';
   }
 }
 
