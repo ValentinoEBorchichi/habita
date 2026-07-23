@@ -61,7 +61,7 @@ export function AlertDetailView({ id, variant, mode = 'registered' }: AlertDetai
   const [statusSheet, setStatusSheet] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  const title = variant === 'authority' ? 'Detalle operativo' : 'Detalle de alerta';
+  const title = variant === 'authority' ? 'Detalle operativo' : 'Detalle del reporte';
   const alert = query.data;
   const offline = query.isError && isNetworkError(query.error) && !!alert;
 
@@ -69,7 +69,7 @@ export function AlertDetailView({ id, variant, mode = 'registered' }: AlertDetai
     if (!alert) return;
     const path = variant === 'authority' ? `authority/alert/${alert.id}` : `alert/${alert.id}`;
     void Share.share({
-      message: `Alerta de fauna: ${alert.categoryName} en ${alert.address}. Vía Habita habita://${path}`,
+      message: `Reporte: ${alert.categoryName} en ${alert.address}. Vía Habita habita://${path}`,
     });
   };
 
@@ -99,18 +99,18 @@ export function AlertDetailView({ id, variant, mode = 'registered' }: AlertDetai
   if (!alert) {
     return (
       <Screen title={title}>
-        <EmptyState icon="alerts" title="Esta alerta ya no está disponible" />
+        <EmptyState icon="alerts" title="Este reporte ya no está disponible" />
       </Screen>
     );
   }
 
-  // Ciudadano: alerta marcada como falsa, ya no disponible.
+  // Ciudadano: reporte marcado como falso, ya no disponible.
   if (variant === 'citizen' && alert.status === 'False') {
     return (
       <Screen title={title}>
         <EmptyState
           icon="reject"
-          title="Esta alerta ya no está disponible"
+          title="Este reporte ya no está disponible"
           message="Fue marcada como falsa o resuelta."
           actionLabel="Volver al mapa"
           onAction={() => (router.canGoBack() ? router.back() : router.replace('/(citizen)/(tabs)'))}
@@ -132,7 +132,7 @@ export function AlertDetailView({ id, variant, mode = 'registered' }: AlertDetai
   const onFollow = () => {
     follow.mutate(alert.isFollowing, {
       onSuccess: () =>
-        toast.show({ tone: 'success', message: alert.isFollowing ? 'Dejaste de seguir la alerta.' : 'Siguiendo la alerta.' }),
+        toast.show({ tone: 'success', message: alert.isFollowing ? 'Dejaste de seguir el reporte.' : 'Siguiendo el reporte.' }),
       onError: () => toast.show({ tone: 'danger', message: 'No se pudo actualizar el seguimiento.' }),
     });
   };
@@ -225,7 +225,7 @@ export function AlertDetailView({ id, variant, mode = 'registered' }: AlertDetai
           ) : (
             <View style={{ gap: spacing.sm }}>
               {isClosed ? (
-                <Banner tone="info" title="Alerta cerrada" message="No se pueden cambiar estados de una alerta resuelta o falsa." />
+                <Banner tone="info" title="Reporte cerrado" message="No se pueden cambiar estados de un reporte resuelto o falso." />
               ) : (
                 <>
                   <Button
@@ -329,7 +329,7 @@ function CitizenActions({
         <View style={[styles.doneCard, { backgroundColor: colors.primary50, borderColor: colors.primary100, borderRadius: radius.md }]}>
           <Icon name="confirm" size={18} color={colors.primary500} />
           <Typography variant="bodyMed" colorValue={colors.primary700}>
-            Ya confirmaste esta alerta
+            Ya confirmaste este reporte
           </Typography>
         </View>
         {shareButton}
@@ -338,7 +338,7 @@ function CitizenActions({
   }
 
   // Registrado: validar + seguir + compartir. El reportante no puede validar su
-  // propia alerta, pero sí seguirla y compartirla.
+  // propio reporte, pero sí seguirlo y compartirlo.
   return (
     <View style={{ gap: spacing.sm }}>
       {isMine ? (
@@ -350,7 +350,7 @@ function CitizenActions({
         </View>
       ) : !isClosed ? (
         <>
-          <Typography variant="bodyMed">¿Seguís viendo al animal en el lugar?</Typography>
+          <Typography variant="bodyMed">¿Seguís viendo lo reportado en el lugar?</Typography>
           <View style={styles.actionRow}>
             <View style={{ flex: 1 }}>
               <Button title="Lo confirmé" iconLeft="confirm" onPress={onConfirm} loading={validating} fullWidth />
@@ -362,7 +362,7 @@ function CitizenActions({
         </>
       ) : null}
       <Button
-        title={isFollowing ? 'Siguiendo' : 'Seguir alerta'}
+        title={isFollowing ? 'Siguiendo' : 'Seguir reporte'}
         variant="secondary"
         iconLeft="follow"
         onPress={onFollow}

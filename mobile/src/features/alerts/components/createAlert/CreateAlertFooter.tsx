@@ -47,7 +47,7 @@ export function CreateAlertFooter({ step, canContinue, submitting, onBack, onNex
             <Button title="Atrás" variant="tertiary" onPress={onBack} fullWidth />
           </View>
           <View style={styles.col}>
-            <Button title="Publicar alerta" loading={submitting} onPress={onSubmit} fullWidth />
+            <Button title="Publicar reporte" loading={submitting} onPress={onSubmit} fullWidth />
           </View>
         </>
       ) : null}

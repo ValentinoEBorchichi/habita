@@ -75,7 +75,7 @@ export default function HistoryScreen() {
             <EmptyState
               icon="report"
               title="Todavía no hiciste reportes"
-              message="Cuando reportes fauna, vas a poder seguirlos desde acá."
+              message="Cuando hagas un reporte, vas a poder seguirlo desde acá."
             />
           }
         />

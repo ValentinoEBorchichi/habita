@@ -8,8 +8,8 @@ namespace Habita.API.Hubs;
 // string access_token para las rutas /hubs en Program.cs). Los clientes se unen a un grupo por
 // alerta para seguir un detalle y a un grupo de cercanía para seguir el mapa; el servidor emite
 // los eventos a esos grupos desde ReportRealtimeNotifier.
-// ⚠️ Wire congelado (Bloque A): los nombres de los métodos (SubscribeToAlert/...) son el
-// contrato SignalR — el cliente los invoca por nombre. Renombrar recién en Bloque C.
+// Bloque C: los nombres de los métodos son el contrato SignalR — el cliente los invoca por
+// nombre. Se alinearon con la entidad Report (antes SubscribeToAlert/..., congelados hasta acá).
 [Authorize]
 public class ReportsHub : Hub
 {
@@ -17,11 +17,11 @@ public class ReportsHub : Hub
     // ningún notifier emite: la conexión queda aislada (fail-closed), como el filtro de EF.
     private int TenantId => Context.User?.GetTenantId() ?? 0;
 
-    // Se une al grupo de una sola alerta (vista de detalle), acotado a su tenant.
-    public Task SubscribeToAlert(string reportId) =>
+    // Se une al grupo de un solo reporte (vista de detalle), acotado a su tenant.
+    public Task SubscribeToReport(string reportId) =>
         Groups.AddToGroupAsync(Context.ConnectionId, ReportGroups.Report(TenantId, Guid.Parse(reportId)));
 
-    public Task UnsubscribeFromAlert(string reportId) =>
+    public Task UnsubscribeFromReport(string reportId) =>
         Groups.RemoveFromGroupAsync(Context.ConnectionId, ReportGroups.Report(TenantId, Guid.Parse(reportId)));
 
     // Se une al grupo de cercanía de la zona del mapa que ve el usuario, acotado a su tenant.

@@ -20,17 +20,17 @@ const COPY: Record<PermissionKind, { icon: 'camera' | 'location' | 'notification
   camera: {
     icon: 'camera',
     title: 'Permití la cámara',
-    message: 'Habita usa la cámara solo para que puedas sacarle una foto al animal y sumarla al reporte. La foto es opcional.',
+    message: 'Habita usa la cámara solo para que puedas sacarle una foto a lo que querés reportar y sumarla al reporte. La foto es opcional.',
   },
   location: {
     icon: 'location',
     title: 'Permití la ubicación',
-    message: 'Usamos tu ubicación para marcar dónde viste al animal y avisar a los vecinos cercanos. Si preferís, podés escribir la dirección a mano.',
+    message: 'Usamos tu ubicación para marcar dónde está lo que reportás y avisar a los vecinos cercanos. Si preferís, podés escribir la dirección a mano.',
   },
   notifications: {
     icon: 'notifications',
     title: 'Activá las notificaciones',
-    message: 'Te avisamos cuando cambie el estado de un reporte que te importa, o si sos autoridad, cuando aparezca una alerta urgente cerca.',
+    message: 'Te avisamos cuando cambie el estado de un reporte que te importa, o si sos autoridad, cuando aparezca un reporte urgente cerca.',
   },
 };
 

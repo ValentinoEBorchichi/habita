@@ -30,7 +30,7 @@ export default function CitizenAlertsScreen() {
 
   const renderHeader = (
     <View style={{ gap: spacing.md }}>
-      <Typography variant="h1">Alertas</Typography>
+      <Typography variant="h1">Reportes</Typography>
       {!isAnonymous ? (
         <View style={styles.segments}>
           <FilterChip label="Cercanas" selected={section === 'nearby'} onPress={() => setSection('nearby')} />
@@ -86,16 +86,16 @@ export default function CitizenAlertsScreen() {
           section === 'followed' ? (
             <EmptyState
               icon="follow"
-              title="Todavía no seguís ninguna alerta"
-              message="Seguí una alerta desde su detalle para recibir avisos."
+              title="Todavía no seguís ningún reporte"
+              message="Seguí un reporte desde su detalle para recibir avisos."
               actionLabel="Ver el mapa"
               onAction={() => router.replace('/(citizen)/(tabs)')}
             />
           ) : (
             <EmptyState
               icon="alerts"
-              title="Ninguna alerta activa en tu zona"
-              message="Cuando un vecino reporte fauna cerca tuyo, va a aparecer acá."
+              title="Ningún reporte activo en tu zona"
+              message="Cuando un vecino haga un reporte cerca tuyo, va a aparecer acá."
             />
           )
         }

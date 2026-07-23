@@ -53,14 +53,14 @@ export function NotificationCenterScreen({ variant }: NotificationCenterScreenPr
               body={item.body}
               timeAgo={item.timeAgo}
               read={item.read}
-              onPress={item.alertId ? () => openAlert(item.alertId!, item.id) : undefined}
+              onPress={item.reportId ? () => openAlert(item.reportId!, item.id) : undefined}
             />
           )}
           ListEmptyComponent={
             <EmptyState
               icon="notifications"
               title="Sin notificaciones"
-              message="Cuando pase algo con tus reportes o alertas seguidas, lo vas a ver acá."
+              message="Cuando pase algo con tus reportes o los que seguís, lo vas a ver acá."
             />
           }
         />

@@ -18,14 +18,14 @@ public class ReportServiceTests
     // Registra los emits de SignalR para que los tests verifiquen el contrato de tiempo real.
     private sealed class RecordingRealtimeNotifier : IReportRealtimeNotifier
     {
-        public int NewAlertNearby { get; private set; }
+        public int NewReportNearby { get; private set; }
         public int ConfirmationsUpdated { get; private set; }
         public int StatusChanged { get; private set; }
         public ReportListItemDto? LastNewReport { get; private set; }
 
-        public Task NewAlertNearbyAsync(Report report, ReportListItemDto listItem, CancellationToken ct = default)
+        public Task NewReportNearbyAsync(Report report, ReportListItemDto listItem, CancellationToken ct = default)
         {
-            NewAlertNearby++;
+            NewReportNearby++;
             LastNewReport = listItem;
             return Task.CompletedTask;
         }
@@ -75,7 +75,7 @@ public class ReportServiceTests
     }
 
     [Fact]
-    public async Task Creating_a_high_priority_report_emits_NewAlertNearby()
+    public async Task Creating_a_high_priority_report_emits_NewReportNearby()
     {
         using var fx = new TestDb();
         var reporter = fx.AddUser("Reporter");
@@ -84,7 +84,7 @@ public class ReportServiceTests
 
         await sut.CreateAsync(NewReportRequest(fx, Priority.High), reporter.Id, null);
 
-        Assert.Equal(1, notifier.NewAlertNearby);
+        Assert.Equal(1, notifier.NewReportNearby);
         Assert.NotNull(notifier.LastNewReport);
         Assert.False(notifier.LastNewReport!.IsMine); // broadcast payload is per-user-neutral
     }
@@ -103,7 +103,7 @@ public class ReportServiceTests
     }
 
     [Fact]
-    public async Task Creating_a_medium_priority_report_does_not_emit_NewAlertNearby()
+    public async Task Creating_a_medium_priority_report_does_not_emit_NewReportNearby()
     {
         using var fx = new TestDb();
         var reporter = fx.AddUser("Reporter");
@@ -112,11 +112,11 @@ public class ReportServiceTests
 
         await sut.CreateAsync(NewReportRequest(fx, Priority.Medium), reporter.Id, null);
 
-        Assert.Equal(0, notifier.NewAlertNearby); // only urgent (High) is pushed live (§12)
+        Assert.Equal(0, notifier.NewReportNearby); // only urgent (High) is pushed live (§12)
     }
 
     [Fact]
-    public async Task Changing_status_emits_AlertStatusChanged_the_key_use_case()
+    public async Task Changing_status_emits_ReportStatusChanged_the_key_use_case()
     {
         using var fx = new TestDb();
         var reporter = fx.AddUser("Reporter");

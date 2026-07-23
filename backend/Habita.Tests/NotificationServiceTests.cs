@@ -199,7 +199,7 @@ public class NotificationServiceTests
     {
         Id = Guid.NewGuid(),
         UserId = userId,
-        Type = NotificationType.AlertStatusChanged,
+        Type = NotificationType.ReportStatusChanged,
         Title = title,
         Body = "body",
         CreatedAt = createdAt,

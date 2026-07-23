@@ -46,7 +46,7 @@ export default function AuthorityAlertsScreen() {
 
   const header = (
     <View style={{ gap: spacing.md, marginBottom: spacing.sm }}>
-      <Typography variant="h1">Alertas</Typography>
+      <Typography variant="h1">Reportes</Typography>
       <SearchBar placeholder="Buscar por zona…" onFilterPress={() => setOpen(true)} activeFilters={activeFilters} />
       {offline ? <OfflineNotice lastUpdated={lastUpdated} /> : null}
     </View>
@@ -76,14 +76,14 @@ export default function AuthorityAlertsScreen() {
             <AlertListItem alert={item} mode="authority" onPress={() => router.push(`/authority/alert/${item.id}`)} />
           )}
           ListEmptyComponent={
-            <EmptyState icon="resolved" title="Sin alertas para estos filtros" message="Probá ajustar la prioridad o el estado." />
+            <EmptyState icon="resolved" title="Sin reportes para estos filtros" message="Probá ajustar la prioridad o el estado." />
           }
           ListFooterComponent={
             query.isFetchingNextPage ? (
               <ActivityIndicator style={{ paddingVertical: spacing.md }} color={colors.primary500} />
             ) : data.length > 0 && !query.hasNextPage ? (
               <Typography variant="caption" color="secondary" align="center" style={{ paddingVertical: spacing.md }}>
-                {total} alerta{total === 1 ? '' : 's'} en total
+                {total} reporte{total === 1 ? '' : 's'} en total
               </Typography>
             ) : null
           }

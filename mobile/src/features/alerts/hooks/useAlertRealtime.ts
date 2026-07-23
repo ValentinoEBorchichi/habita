@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 
 import {
-  AlertHubEvents,
+  ReportHubEvents,
   ensureStarted,
   getSignalrConnection,
   onReconnected,
@@ -40,7 +40,7 @@ export function useAlertRealtime(alertId: string | undefined): { statusPulseKey:
     };
 
     const onStatus = (payload: AlertRealtimeStatus) => {
-      if (!active || payload.alertId !== alertId) return;
+      if (!active || payload.reportId !== alertId) return;
       // Una alerta cancelada se trata como inexistente: no se parchea el estado "Cancelled"
       // en el detalle abierto. Solo se reconcilia; el refetch devuelve 404 y la vista pasa a
       // "esta alerta ya no está disponible".
@@ -51,17 +51,17 @@ export function useAlertRealtime(alertId: string | undefined): { statusPulseKey:
     };
 
     const onConfirmations = (payload: AlertRealtimeStatus) => {
-      if (!active || payload.alertId !== alertId) return;
+      if (!active || payload.reportId !== alertId) return;
       patchShared(payload);
       void qc.invalidateQueries({ queryKey: alertKeys.detail(alertId) });
     };
 
-    conn.on(AlertHubEvents.statusChanged, onStatus);
-    conn.on(AlertHubEvents.confirmationsUpdated, onConfirmations);
+    conn.on(ReportHubEvents.statusChanged, onStatus);
+    conn.on(ReportHubEvents.confirmationsUpdated, onConfirmations);
 
     // La pertenencia al grupo es por conexión: (re)unirse al iniciar y tras cada reconexión.
     const subscribe = () => {
-      void conn.invoke('SubscribeToAlert', alertId).catch(() => {});
+      void conn.invoke('SubscribeToReport', alertId).catch(() => {});
     };
     void ensureStarted()
       .then(() => {
@@ -73,9 +73,9 @@ export function useAlertRealtime(alertId: string | undefined): { statusPulseKey:
     return () => {
       active = false;
       offReconnect();
-      conn.off(AlertHubEvents.statusChanged, onStatus);
-      conn.off(AlertHubEvents.confirmationsUpdated, onConfirmations);
-      void conn.invoke('UnsubscribeFromAlert', alertId).catch(() => {});
+      conn.off(ReportHubEvents.statusChanged, onStatus);
+      conn.off(ReportHubEvents.confirmationsUpdated, onConfirmations);
+      void conn.invoke('UnsubscribeFromReport', alertId).catch(() => {});
       void release();
     };
   }, [alertId, qc]);

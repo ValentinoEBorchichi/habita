@@ -38,11 +38,11 @@ public class NotificationService : INotificationService
         if (recipientIds.Count == 0)
             return;
 
-        var title = "Alerta de prioridad alta";
+        var title = "Reporte de prioridad alta";
         var body = $"{report.Category.Name} reportado en {report.Address}";
-        var data = new Dictionary<string, string> { ["type"] = "NewAlertNearby", ["reportId"] = report.Id.ToString() };
+        var data = new Dictionary<string, string> { ["type"] = "NewReportNearby", ["reportId"] = report.Id.ToString() };
 
-        await DispatchAsync(recipientIds, NotificationType.NewAlertNearby, report.Id, title, body, data, ct);
+        await DispatchAsync(recipientIds, NotificationType.NewReportNearby, report.Id, title, body, data, ct);
     }
 
     public async Task NotifyStatusChangedAsync(Report report, CancellationToken ct = default)
@@ -62,9 +62,9 @@ public class NotificationService : INotificationService
 
         var title = "Tu reporte cambió de estado";
         var body = $"Ahora está: {StatusLabel(report.Status)}";
-        var data = new Dictionary<string, string> { ["type"] = "AlertStatusChanged", ["reportId"] = report.Id.ToString() };
+        var data = new Dictionary<string, string> { ["type"] = "ReportStatusChanged", ["reportId"] = report.Id.ToString() };
 
-        await DispatchAsync(recipientIds, NotificationType.AlertStatusChanged, report.Id, title, body, data, ct);
+        await DispatchAsync(recipientIds, NotificationType.ReportStatusChanged, report.Id, title, body, data, ct);
     }
 
     private async Task DispatchAsync(

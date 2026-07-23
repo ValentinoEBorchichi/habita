@@ -8,9 +8,9 @@ using Microsoft.AspNetCore.Mvc;
 namespace Habita.API.Controllers;
 
 [ApiController]
-// ⚠️ Wire congelado (Bloque A): la ruta sigue siendo api/alerts aunque la entidad ya es
-// Report — el cliente mobile pega acá. Renombrar recién en Bloque C, junto con el cliente.
-[Route("api/alerts")]
+// Bloque C: el contrato de red se alineó con la entidad Report — la ruta es api/reports
+// (antes api/alerts, congelada hasta este bloque). El cliente mobile pega acá.
+[Route("api/reports")]
 [Authorize] // por defecto cualquier token autenticado (incluido invitado); se restringe por acción
 public class ReportsController : ControllerBase
 {

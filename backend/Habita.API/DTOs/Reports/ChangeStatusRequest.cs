@@ -3,7 +3,7 @@ using Habita.API.Models.Enums;
 
 namespace Habita.API.DTOs.Reports;
 
-// Cuerpo de PUT /api/alerts/{id}/status (solo autoridad). InternalNote es obligatorio al
+// Cuerpo de PUT /api/reports/{id}/status (solo autoridad). InternalNote es obligatorio al
 // resolver (nota interna) o marcar como falsa (motivo); ambos se guardan en ReportStatusLog.
 public record ChangeStatusRequest(
     [Required] ReportStatus Status,

@@ -80,7 +80,7 @@ public partial class ReportService : IReportService
         {
             report.Category = category; // ya cargada arriba; ToListItem lee Category.Name/IconKey
             var listItem = ReportMapper.ToListItem(report, callerId: string.Empty, isFollowing: false, distanceMeters: null);
-            await _realtime.NewAlertNearbyAsync(report, listItem, ct);
+            await _realtime.NewReportNearbyAsync(report, listItem, ct);
             await _notifications.NotifyAuthoritiesOfHighPriorityReportAsync(report, ct);
         }
 

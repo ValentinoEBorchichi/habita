@@ -17,7 +17,7 @@ interface Slide {
 const SLIDES: Slide[] = [
   {
     icon: 'camera',
-    title: 'Reportá fauna en segundos',
+    title: 'Reportá lo que pasa en tu barrio',
     body: 'Sacá una foto, marcamos el lugar con GPS y avisamos a tus vecinos.',
   },
   {

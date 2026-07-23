@@ -84,8 +84,8 @@ src/
 ### Backend (.NET)
 ```
 Habita.API/
-  Controllers/    # ReportsController (ruta api/alerts congelada), AuthController, UsersController, StatsController
-  Hubs/           # ReportsHub.cs (SignalR, ruta /hubs/alerts congelada)
+  Controllers/    # ReportsController (ruta api/reports — Bloque C), AuthController, UsersController, StatsController
+  Hubs/           # ReportsHub.cs (SignalR, ruta /hubs/reports — Bloque C)
   Services/       # ReportService, ReputationService, NotificationService, StorageService
   Models/         # Entidades EF Core
   DTOs/           # Request/Response separados de entidades
@@ -142,7 +142,7 @@ Body 14·400·1.5 | BodyMed 14·500·1.5 | Caption 12·400·1.4 | Label 10·700�
 - `Priority`: Low · Medium · High (ex-`DangerLevel`, renombrado en **Camino A**; mismo semáforo alta=rojo/media=ámbar/baja=verde)
 - `ReportStatus` (ex-`AlertStatus`, renombrado en **Bloque A**; strings guardados intactos): Pending · Verified · False · InProgress · Resolved · Cancelled
 - `ValidationVote`: Confirm · Reject
-- `NotificationType`: AlertStatusChanged · NewAlertNearby · AlertConfirmed · AlertResolved · ReputationChanged
+- `NotificationType` (renombrado en **Bloque C**; string en DB, filas viejas reescritas por migración): ReportStatusChanged · NewReportNearby · ReportConfirmed · ReportResolved · ReputationChanged
 - `OrganizationType`: Municipality · Police · Zoonosis · FireDepartment · EnvironmentalAgency · Other
 
 > ⚠️ **Las categorías son TABLA (`Category`, ex-`FaunaCategory` — renombrada física y lógicamente en Bloque A) y pertenecen a un `Module`.** Contenido editable: se leen desde `GET /api/categories`, el cliente NO las hardcodea; ABM authority-only (Fase 10). La etiqueta visible es "Animal/Categoría".
@@ -159,7 +159,7 @@ Body 14·400·1.5 | BodyMed 14·500·1.5 | Caption 12·400·1.4 | Label 10·700�
 - `ReportValidation` (ex-`AlertValidation`): ReportId, UserId, Vote — **UNIQUE(ReportId, UserId)**. Aislada por tenant vía navegación a `Report`.
 - `ReportFollow` (ex-`AlertFollow`): ReportId, UserId — **UNIQUE(ReportId, UserId)**. Ídem.
 - `ReportStatusLog` (ex-`AlertStatusLog`): ReportId, AuthorityId?, NewStatus, InternalNote?. Ídem.
-- `Notification`: UserId, Type, ReportId? (columna renombrada; **el DTO expone `alertId`, wire congelado**), Title, Body, Read
+- `Notification`: UserId, Type, ReportId? (**el DTO expone `reportId` desde Bloque C**; antes `alertId`, wire congelado), Title, Body, Read
 - `PushToken`: UserId, FcmToken (UNIQUE), Platform
 - `RefreshToken` (PK Guid, **agregada en Fase 2**): UserId (FK→User, Cascade), TokenHash (UNIQUE, se guarda el **hash** SHA-256, nunca el token crudo), ExpiresAtUtc, CreatedAtUtc, RevokedAtUtc?, ReplacedByTokenHash?. Habilita revocación y rotación del refresh (`§8`). Guest no recibe refresh token.
 
@@ -178,7 +178,7 @@ Body 14·400·1.5 | BodyMed 14·500·1.5 | Caption 12·400·1.4 | Label 10·700�
 
 - JWT: access token 15min + refresh 7 días. Guest token 24h.
 - `[Authorize(Roles = "...")]` en cada endpoint.
-- `POST /alerts` → cualquier token · `POST /alerts/{id}/validate` → solo Citizen · `PUT /alerts/{id}/status` → solo Authority.
+- `POST /reports` → cualquier token · `POST /reports/{id}/validate` → solo Citizen · `PUT /reports/{id}/status` → solo Authority.
 - **Rate limiting** (Fase 11): fixed window nativo de ASP.NET Core, **5 intentos / 5 min por IP**,
   sin cola (429 directo). Aplicado solo a `POST /auth/login`, `POST /auth/guest/request-code` y
   `POST /auth/register/request-code` (los que verifican contraseña o disparan SMS/email).
@@ -229,19 +229,20 @@ POST   /api/categories            → crear (authority only, 409 si el slug exis
 PUT    /api/categories/{id}       → editar (authority only, slug inmutable) ✅ implementado — Fase 10
 DELETE /api/categories/{id}       → baja lógica IsActive=false (authority only) ✅ implementado — Fase 10
 
-GET    /api/alerts                → lista con filtros (lat/lng/radius/category/priority/status)
-GET    /api/alerts/paged          → paginado real server-side (usada por la lista de autoridad) ✅ implementado — Fase 10
-POST   /api/alerts                → crear (transacción: Alert + AlertStatusLog inicial; si hay
+# Rutas renombradas a /api/reports en Bloque C (antes /api/alerts, congeladas hasta ese bloque).
+GET    /api/reports               → lista con filtros (lat/lng/radius/category/priority/status)
+GET    /api/reports/paged         → paginado real server-side (usada por la lista de autoridad) ✅ implementado — Fase 10
+POST   /api/reports               → crear (transacción: Report + ReportStatusLog inicial; si hay
                                      foto, valida GPS+frescura del EXIF antes de guardar — 422 si
                                      falla, "reason" en Extensions) ✅ implementado — Fase 12
-GET    /api/alerts/{id}
-DELETE /api/alerts/{id}           → cancelar (soft delete, dueño o authority) ✅ implementado — Fase 6.2
-POST   /api/alerts/{id}/validate
-PUT    /api/alerts/{id}/status    → authority only
-POST   /api/alerts/{id}/follow
-DELETE /api/alerts/{id}/follow    → dejar de seguir ✅ implementado
-GET    /api/alerts/mine
-GET    /api/alerts/followed
+GET    /api/reports/{id}
+DELETE /api/reports/{id}          → cancelar (soft delete, dueño o authority) ✅ implementado — Fase 6.2
+POST   /api/reports/{id}/validate
+PUT    /api/reports/{id}/status   → authority only
+POST   /api/reports/{id}/follow
+DELETE /api/reports/{id}/follow   → dejar de seguir ✅ implementado
+GET    /api/reports/mine
+GET    /api/reports/followed
 
 GET    /api/users/me              → perfil del token (guest = sintético) ✅ implementado
 PUT    /api/users/me
@@ -265,7 +266,7 @@ PUT  /api/notifications/{id}/read → marca como leída (404 si no es del caller
 
 ## 12. Tiempo real (SignalR)
 
-Hub: `ReportsHub` (ex-`AlertsHub`, clase renombrada en Bloque A; **ruta `/hubs/alerts`, métodos `SubscribeToAlert`/`SubscribeToArea`/… y eventos SIN cambios — son contrato del cliente**). Eventos: `AlertStatusChanged` · `AlertConfirmationsUpdated` · `NewAlertNearby`. Cliente conecta con JWT en el handshake. `signalrClient.ts` gestiona conexión y reconexión automática.
+Hub: `ReportsHub` (ex-`AlertsHub`). **Bloque C descongeló el contrato:** ruta **`/hubs/reports`** (antes `/hubs/alerts`), métodos **`SubscribeToReport`/`UnsubscribeFromReport`** (antes `…Alert`) + `SubscribeToArea`/`UnsubscribeFromArea` (sin cambios). Eventos: **`ReportStatusChanged`** · **`ReportConfirmationsUpdated`** · **`NewReportNearby`** (antes `Alert*`/`New Alert*`). Payloads `ReportRealtimeStatus`/`NotificationDto` exponen **`reportId`** (antes `alertId`). Cliente conecta con JWT en el handshake; `signalrClient.ts` gestiona conexión/reconexión (const `ReportHubEvents`).
 
 ---
 
@@ -285,7 +286,7 @@ Hub: `ReportsHub` (ex-`AlertsHub`, clase renombrada en Bloque A; **ruta `/hubs/a
 **Cliente (.env):**
 ```
 EXPO_PUBLIC_API_URL=http://localhost:5000
-EXPO_PUBLIC_SIGNALR_URL=http://localhost:5000/hubs/alerts
+EXPO_PUBLIC_SIGNALR_URL=http://localhost:5000/hubs/reports
 EXPO_PUBLIC_FIREBASE_API_KEY=
 EXPO_PUBLIC_FIREBASE_PROJECT_ID=
 EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET=
@@ -1699,6 +1700,74 @@ nuevo lo estampa el provider). Crea `Tenants` + seed antes de las FKs. Verificad
 **Fuera de alcance (backlog explícito):** panel super-admin de alta de tenants, blanqueo de marca,
 facturación, resolución de tenant por subdominio/app-build (hoy todo cae a `DefaultTenantId`),
 tabla `TenantModule` de habilitación de módulos por tenant.
+
+### ✅ Bloque C — Copy genérico + descongelar el contrato de red (completada · 2026-07-23)
+
+> Cierra la evolución a plataforma: el shell de la app deja de asumir "fauna" y el contrato de
+> red (rutas/eventos/payloads, congelado desde Bloque A) se alinea con la entidad `Report`. Fauna
+> queda como **contenido del módulo** (selector de categorías, aviso antifraude, prompt de
+> descripción), no como lenguaje del shell. Rama: `feature/saas-multitenancy`.
+
+**C1 — Copy del shell (`mobile/`):**
+- **Fauna fuera del shell de plataforma:** onboarding ("Reportá fauna…" → "Reportá lo que pasa en
+  tu barrio"), empties de reportes/historial, placeholder y filtro del mapa (eje "Animal" →
+  "Categoría"), permisos de cámara/ubicación (`PermissionRationaleModal`), settings ("Tipos de
+  animal" → "Tipos de reporte"), stats ("por tipo de fauna" → "por categoría"), prompt de validación
+  del detalle ("¿Seguís viendo al animal?" → "¿Seguís viendo lo reportado?"), share del detalle.
+- **Se mantiene como contenido del módulo Fauna** (decisión explícita): el **selector de categorías**
+  (`CategoryPriorityStep`: "Buscar animal", "¿Qué animal viste?"), el **aviso antifraude** y el
+  **helper de foto** (`PhotoStep`), el **prompt de descripción** (`LocationStep`: "¿Estaba herido?")
+  y los **grupos de categorías** (Mascotas/Silvestres/…). Un 2.º módulo traería su propio copy.
+- **Unificación Alerta→Reporte** en todo el copy visible (decisión del usuario): tabs "Alertas" →
+  **"Reportes"** (ciudadano y autoridad), h1/encabezados, empties, "¡Alerta publicada!" →
+  "¡Reporte publicado!", "Seguir alerta" → "Seguir reporte", "Detalle de alerta" → "Detalle del
+  reporte", título del sheet de crear "Reportar animal" → **"Nuevo reporte"**, toasts, banners.
+  El **vocabulario de estados** (`statusMeta`: Activa/Verificada/Resuelta/Falsa/Cancelada) se dejó
+  como etiquetas de estado establecidas (no van atadas al sustantivo); si se quiere concordancia
+  masculina completa, es un cambio aparte. El nombre de marca **Habita** no se tocó (fuera de alcance).
+
+**C2 — Descongelar el contrato de red (backend + `mobile/`):** se quitaron todos los comentarios
+`⚠️ Wire congelado (Bloque A/B)`.
+- **REST:** ruta `api/alerts` → **`api/reports`** (`ReportsController`); el cliente
+  (`alertsService.ts`) pega a `/reports/*`. Notifs/categorías/stats/storage/users/auth/geocode sin
+  cambios.
+- **SignalR:** hub `/hubs/alerts` → **`/hubs/reports`** (`Program.cs` `MapHub` + `env.ts` +
+  `mobile/.env`/`.env.example`); métodos `SubscribeToAlert`/`UnsubscribeFromAlert` →
+  **`SubscribeToReport`/`UnsubscribeFromReport`** (Area sin cambios); eventos `NewAlertNearby`/
+  `AlertConfirmationsUpdated`/`AlertStatusChanged` → **`NewReportNearby`/`ReportConfirmationsUpdated`/
+  `ReportStatusChanged`**. Cliente: la const `AlertHubEvents` → `ReportHubEvents`.
+- **Payloads:** `ReportRealtimeStatus.AlertId` (JSON `alertId`) → **`ReportId`/`reportId`** y
+  `NotificationDto.AlertId` → **`ReportId`/`reportId`**. Tipos espejo del cliente actualizados
+  (`AlertRealtimeStatus.reportId`, `NotificationDto.reportId`). **Los nombres de tipo TS
+  (`AlertListItemDto`, etc.) se dejaron** — son internos, no wire; renombrarlos es limpieza futura.
+- **Enum `NotificationType`** (string en DB): valores `AlertStatusChanged/NewAlertNearby/
+  AlertConfirmed/AlertResolved` → `Report*`. Migración **`BloqueC_NotificationTypeRename`** (solo
+  `UPDATE` de datos, sin cambio de esquema; `Down` reversible) reescribe las filas viejas.
+- **🐛 Bug latente corregido de paso:** `useNotificationResponseHandler` leía `data.alertId` del
+  push, pero el backend siempre mandó `data["reportId"]` — el tap en una push nunca navegaba (Fase 8
+  quedó sin prueba en device). Ahora lee `reportId`.
+
+**Verificado:**
+- Backend: `dotnet build` limpio, `dotnet test` → **105/105 en verde** (fakes del notifier y refs
+  del enum actualizados). App: `npx tsc --noEmit` ✅ y `npx eslint app src` ✅ — solo los 4 warnings
+  preexistentes de siempre, cero nuevos.
+- **Migración aplicada en Postgres local:** `Notifications.Type` quedó en `NewReportNearby` (0 filas
+  con valores viejos).
+- **Smoke integrado app↔backend (no solo compilación):** con la API real levantada —
+  `GET /api/alerts` → **404** (ruta vieja muerta), `GET /api/reports` → **200** (64 reportes), 401
+  sin token. **SignalR en vivo** con el mismo `@microsoft/signalr` del cliente: conectó a
+  `/hubs/reports`, `SubscribeToArea` OK, crear reporte `High` → llegó **`NewReportNearby`** con el id
+  correcto, autoridad cambia estado → llegó **`ReportStatusChanged`** con **`payload.reportId`** y
+  `status: "InProgress"`. Contrato renombrado probado round-trip.
+
+**Pendiente / próximos bloques:**
+- **Prueba final en dispositivo real de la UI** (rebuild de la app: el `.env` con la URL del hub se
+  hornea en build): recorrer mapa/lista/detalle/crear/validar/cambiar estado + push. El contrato ya
+  está probado a nivel de protocolo; falta el re-render a ojo en pantalla.
+- Nombres de tipo TS del cliente (`Alert*Dto`, `AlertHubEvents` ya migrado) y rutas internas de
+  expo-router (`app/(citizen)/alert/[id]`, deep-link `habita://alert/{id}`) — cosméticos, fuera de C.
+- Concordancia de género masculina del vocabulario de estados, si se decide.
+- Backlog de siempre: super-admin, branding, facturación, `TenantModule`, metadata de Fauna en la UI.
 
 ---
 

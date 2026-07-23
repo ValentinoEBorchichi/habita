@@ -17,7 +17,7 @@ public class ReportMetadataTests
 
     private sealed class NoopRealtimeNotifier : IReportRealtimeNotifier
     {
-        public Task NewAlertNearbyAsync(Report report, ReportListItemDto listItem, CancellationToken ct = default) => Task.CompletedTask;
+        public Task NewReportNearbyAsync(Report report, ReportListItemDto listItem, CancellationToken ct = default) => Task.CompletedTask;
         public Task ConfirmationsUpdatedAsync(Report report, CancellationToken ct = default) => Task.CompletedTask;
         public Task StatusChangedAsync(Report report, CancellationToken ct = default) => Task.CompletedTask;
     }

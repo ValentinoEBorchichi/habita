@@ -123,8 +123,8 @@ base). Es el 3.er ABM completo del dominio (junto con Alert y el follow alta/baj
 
 ### Transacción maestro–detalle con rollback (crear alerta)
 
-`POST /api/alerts` inserta la **cabecera** (`Alert`) y su **primer `AlertStatusLog`** (detalle, estado
-`Pending`, "Alerta creada") dentro de **una transacción explícita** (`BeginTransactionAsync` →
+`POST /api/reports` inserta la **cabecera** (`Report`) y su **primer `ReportStatusLog`** (detalle, estado
+`Pending`, "Reporte creado") dentro de **una transacción explícita** (`BeginTransactionAsync` →
 `SaveChanges` ×2 → `Commit`). Si cualquiera de las dos inserciones falla, **rollback total**: nunca
 queda un `Alert` sin su log inicial. El log de creación no es una acción de autoridad (y el reportante
 puede ser un invitado sin fila en `Users`), por eso `AlertStatusLog.AuthorityId` pasó a ser **nullable**
@@ -208,7 +208,7 @@ app/
 - **Eliminar reporte (soft delete):** en el detalle, el dueño (Citizen o el guest que la
   creó) o una autoridad pueden cancelar una alerta **mientras siga `Pending` y sin
   validaciones**. Confirma con un modal; la alerta cancelada desaparece del mapa y de
-  todas las listas (`DELETE /api/alerts/{id}` → estado `Cancelled`, no borra la fila).
+  todas las listas (`DELETE /api/reports/{id}` → estado `Cancelled`, no borra la fila).
 - **Gestión de categorías (autoridad):** Panel → "Cuenta" → **Gestionar categorías**
   (`authority/categories`): listar (activas + inactivas), crear, editar y dar de baja/alta con un
   toggle. Reusa el Design System (`Input`, `Button`, `Icon` con preview del `IconKey`). Consume el

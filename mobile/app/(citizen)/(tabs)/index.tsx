@@ -37,7 +37,7 @@ const LEVELS: { key: Priority; label: string }[] = [
 
 // Filtros multi-selección del mapa: OR entre valores del mismo grupo, AND entre grupos
 // distintos. Se resuelven en el cliente (ya tiene todo el dataset "cercano" cargado, igual
-// que la búsqueda por texto) para no tocar /api/alerts ni el paginado real de autoridad.
+// que la búsqueda por texto) para no tocar /api/reports ni el paginado real de autoridad.
 interface MapFilters {
   categoryIds: number[];
   priorities: Priority[];
@@ -128,7 +128,7 @@ export default function CitizenMapScreen() {
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.bg }]} edges={['top']}>
       <View style={[styles.searchWrap, { padding: spacing.md }]}>
         <SearchBar
-          placeholder="Buscar zona o animal"
+          placeholder="Buscar zona o categoría"
           value={search}
           onChangeText={setSearch}
           onFilterPress={() => setFiltersOpen(true)}
@@ -146,7 +146,7 @@ export default function CitizenMapScreen() {
             tone="warning"
             icon="location"
             title="GPS no disponible"
-            message="Activá la ubicación para ver tu posición y la distancia a las alertas."
+            message="Activá la ubicación para ver tu posición y la distancia a los reportes."
           />
         ) : null}
       </View>
@@ -183,7 +183,7 @@ export default function CitizenMapScreen() {
             "sin resultados", sin UI nueva. */}
         {alerts.status === 'success' && showQuietEmpty ? (
           <View style={styles.center} pointerEvents="box-none">
-            <EmptyState icon="map" title="Todo tranquilo por acá" message="No hay alertas activas en tu zona." />
+            <EmptyState icon="map" title="Todo tranquilo por acá" message="No hay reportes activos en tu zona." />
           </View>
         ) : null}
         {alerts.status === 'success' && showSearchEmpty ? (
@@ -191,12 +191,12 @@ export default function CitizenMapScreen() {
             <EmptyState
               icon="search"
               title="Sin resultados"
-              message={`No encontramos alertas ni lugares para "${debouncedSearch}" en tu zona.`}
+              message={`No encontramos reportes ni lugares para "${debouncedSearch}" en tu zona.`}
             />
           </View>
         ) : null}
 
-        {/* FAB para crear alerta. Deshabilitado sin conexión. */}
+        {/* FAB para crear un reporte. Deshabilitado sin conexión. */}
         <FAB
           icon="report"
           disabled={offline}
@@ -269,8 +269,8 @@ function FiltersSheet({
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        <Typography variant="bodyMed">Animal</Typography>
-        <SearchBar placeholder="Buscar animal" value={query} onChangeText={setQuery} />
+        <Typography variant="bodyMed">Categoría</Typography>
+        <SearchBar placeholder="Buscar categoría" value={query} onChangeText={setQuery} />
         {groups.map((g) => (
           <View key={g.key} style={{ gap: 4 }}>
             <Typography variant="caption" color="secondary">

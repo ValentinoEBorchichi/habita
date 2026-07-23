@@ -76,7 +76,7 @@ export default function AuthorityMapScreen() {
         {/* Estado vacío sobre el mapa. */}
         {query.status === 'success' && data.length === 0 ? (
           <View style={styles.center} pointerEvents="box-none">
-            <EmptyState icon="resolved" title="Sin alertas activas" message="No hay casos abiertos en el mapa." />
+            <EmptyState icon="resolved" title="Sin reportes activos" message="No hay casos abiertos en el mapa." />
           </View>
         ) : null}
       </View>

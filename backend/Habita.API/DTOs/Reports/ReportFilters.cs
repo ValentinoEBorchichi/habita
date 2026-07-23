@@ -2,7 +2,7 @@ using Habita.API.Models.Enums;
 
 namespace Habita.API.DTOs.Reports;
 
-// Filtros de la query para GET /api/alerts (todos opcionales). Radius solo aplica cuando están
+// Filtros de la query para GET /api/reports (todos opcionales). Radius solo aplica cuando están
 // Lat y Lng; en ese caso los resultados traen distancia y se ordenan de más cercano primero.
 public record ReportFilters
 {

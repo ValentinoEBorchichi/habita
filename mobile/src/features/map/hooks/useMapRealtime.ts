@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 
 import { alertKeys } from '@/features/alerts/hooks/useAlerts';
 import {
-  AlertHubEvents,
+  ReportHubEvents,
   ensureStarted,
   getSignalrConnection,
   onReconnected,
@@ -64,8 +64,8 @@ export function useMapRealtime(
       onRealtimeEventRef.current?.();
     };
 
-    conn.on(AlertHubEvents.newAlertNearby, onNew);
-    conn.on(AlertHubEvents.statusChanged, onStatus);
+    conn.on(ReportHubEvents.newReportNearby, onNew);
+    conn.on(ReportHubEvents.statusChanged, onStatus);
 
     const subscribe = () => {
       void conn.invoke('SubscribeToArea', latitude, longitude).catch(() => {});
@@ -80,8 +80,8 @@ export function useMapRealtime(
     return () => {
       active = false;
       offReconnect();
-      conn.off(AlertHubEvents.newAlertNearby, onNew);
-      conn.off(AlertHubEvents.statusChanged, onStatus);
+      conn.off(ReportHubEvents.newReportNearby, onNew);
+      conn.off(ReportHubEvents.statusChanged, onStatus);
       void conn.invoke('UnsubscribeFromArea', latitude, longitude).catch(() => {});
       void release();
     };

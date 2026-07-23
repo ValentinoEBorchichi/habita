@@ -3,5 +3,5 @@ using Habita.API.Models.Enums;
 
 namespace Habita.API.DTOs.Reports;
 
-// Cuerpo de POST /api/alerts/{id}/validate. Solo ciudadano, un voto por alerta.
+// Cuerpo de POST /api/reports/{id}/validate. Solo ciudadano, un voto por reporte.
 public record ValidateReportRequest([Required] ValidationVote Vote);

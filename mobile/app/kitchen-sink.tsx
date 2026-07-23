@@ -228,8 +228,8 @@ function Showcase({ onOpenSheet, onOpenModal, onToast }: ShowcaseProps) {
         <Card padded={false}>
           <EmptyState
             icon="alerts"
-            title="No hay alertas cerca"
-            message="Cuando se reporte fauna en tu zona la vas a ver acá."
+            title="No hay reportes cerca"
+            message="Cuando se haga un reporte en tu zona lo vas a ver acá."
             actionLabel="Actualizar"
             onAction={() => {}}
           />

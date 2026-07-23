@@ -18,11 +18,11 @@ export function useNotificationResponseHandler(): void {
     // cuando `role` cambie (el response no se limpia hasta ese momento).
     if (!role || role === 'anonymous') return;
 
-    const data = response.notification.request.content.data as { alertId?: string } | undefined;
-    const alertId = data?.alertId;
+    const data = response.notification.request.content.data as { reportId?: string } | undefined;
+    const reportId = data?.reportId;
     Notifications.clearLastNotificationResponse();
-    if (!alertId) return;
+    if (!reportId) return;
 
-    router.push(role === 'authority' ? `/authority/alert/${alertId}` : `/alert/${alertId}`);
+    router.push(role === 'authority' ? `/authority/alert/${reportId}` : `/alert/${reportId}`);
   }, [response, role, router]);
 }

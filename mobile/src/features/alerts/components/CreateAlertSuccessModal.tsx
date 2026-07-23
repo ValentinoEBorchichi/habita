@@ -23,7 +23,7 @@ export function CreateAlertSuccessModal({ visible, onClose }: CreateAlertSuccess
   return (
     <Modal
       visible={visible}
-      title="¡Alerta publicada!"
+      title="¡Reporte publicado!"
       message="Tu reporte ya está en el mapa. Gracias por cuidar el barrio."
       onRequestClose={onClose}
     >

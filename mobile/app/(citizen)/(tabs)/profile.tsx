@@ -29,7 +29,7 @@ export default function CitizenProfileScreen() {
           <EmptyState
             icon="profile"
             title="Creá tu cuenta"
-            message="Registrate para validar alertas, seguirlas y ver tu reputación."
+            message="Registrate para validar reportes, seguirlos y ver tu reputación."
             actionLabel="Crear cuenta"
             onAction={() => router.push('/(auth)/register')}
           />

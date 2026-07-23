@@ -9,10 +9,10 @@ import type {
   ValidationVote,
 } from '@/types/api';
 
-// Acceso a datos de alertas contra el AlertsController.
+// Acceso a datos de reportes contra el ReportsController.
 export const alertsService = {
   async list(filters: AlertFilters = {}): Promise<AlertListItemDto[]> {
-    const { data } = await apiClient.get<AlertListItemDto[]>('/alerts', { params: filters });
+    const { data } = await apiClient.get<AlertListItemDto[]>('/reports', { params: filters });
     return data;
   },
 
@@ -22,51 +22,51 @@ export const alertsService = {
     page: number,
     pageSize = 20,
   ): Promise<PagedResult<AlertListItemDto>> {
-    const { data } = await apiClient.get<PagedResult<AlertListItemDto>>('/alerts/paged', {
+    const { data } = await apiClient.get<PagedResult<AlertListItemDto>>('/reports/paged', {
       params: { ...filters, page, pageSize },
     });
     return data;
   },
 
   async followed(): Promise<AlertListItemDto[]> {
-    const { data } = await apiClient.get<AlertListItemDto[]>('/alerts/followed');
+    const { data } = await apiClient.get<AlertListItemDto[]>('/reports/followed');
     return data;
   },
 
   async mine(): Promise<AlertListItemDto[]> {
-    const { data } = await apiClient.get<AlertListItemDto[]>('/alerts/mine');
+    const { data } = await apiClient.get<AlertListItemDto[]>('/reports/mine');
     return data;
   },
 
   async getById(id: string): Promise<AlertDetailDto> {
-    const { data } = await apiClient.get<AlertDetailDto>(`/alerts/${id}`);
+    const { data } = await apiClient.get<AlertDetailDto>(`/reports/${id}`);
     return data;
   },
 
   // Crea una alerta (cualquier token, incluso anónimo). Devuelve el detalle creado.
   async create(request: CreateAlertRequest): Promise<AlertDetailDto> {
-    const { data } = await apiClient.post<AlertDetailDto>('/alerts', request);
+    const { data } = await apiClient.post<AlertDetailDto>('/reports', request);
     return data;
   },
 
   // Cancela una alerta. La autorización la valida el servidor.
   async remove(id: string): Promise<void> {
-    await apiClient.delete(`/alerts/${id}`);
+    await apiClient.delete(`/reports/${id}`);
   },
 
   async validate(id: string, vote: ValidationVote): Promise<void> {
-    await apiClient.post(`/alerts/${id}/validate`, { vote });
+    await apiClient.post(`/reports/${id}/validate`, { vote });
   },
 
   async follow(id: string): Promise<void> {
-    await apiClient.post(`/alerts/${id}/follow`);
+    await apiClient.post(`/reports/${id}/follow`);
   },
 
   async unfollow(id: string): Promise<void> {
-    await apiClient.delete(`/alerts/${id}/follow`);
+    await apiClient.delete(`/reports/${id}/follow`);
   },
 
   async setStatus(id: string, status: AlertStatus, internalNote?: string): Promise<void> {
-    await apiClient.put(`/alerts/${id}/status`, { status, internalNote });
+    await apiClient.put(`/reports/${id}/status`, { status, internalNote });
   },
 };

@@ -30,7 +30,7 @@ public class CreateReportRequestValidationTests
     [Fact]
     public void An_out_of_range_priority_is_rejected()
     {
-        // Reproduce lo que pasó vía POST /api/alerts con "priority": 3 en el body: el
+        // Reproduce lo que pasó vía POST /api/reports con "priority": 3 en el body: el
         // JsonStringEnumConverter global (Program.cs) tiene allowIntegerValues: true por
         // defecto, así que deserializa un entero crudo sin quejarse en un valor de CLR
         // "legal" pero sin nombre — (Priority)3. [EnumDataType] NO agarra esto (da por válido

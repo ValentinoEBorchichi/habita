@@ -111,7 +111,7 @@ export interface AlertDetailDto extends AlertListItemDto {
 }
 
 export interface AlertRealtimeStatus {
-  alertId: string;
+  reportId: string;
   status: AlertStatus;
   confirmationsCount: number;
   falseCount: number;
@@ -196,16 +196,16 @@ export interface CategoryCountDto {
 }
 
 export type NotificationTypeDto =
-  | 'AlertStatusChanged'
-  | 'NewAlertNearby'
-  | 'AlertConfirmed'
-  | 'AlertResolved'
+  | 'ReportStatusChanged'
+  | 'NewReportNearby'
+  | 'ReportConfirmed'
+  | 'ReportResolved'
   | 'ReputationChanged';
 
 export interface NotificationDto {
   id: string;
   type: NotificationTypeDto;
-  alertId: string | null;
+  reportId: string | null;
   title: string;
   body: string;
   read: boolean;

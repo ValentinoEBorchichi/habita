@@ -99,7 +99,7 @@ export function CreateAlertBottomSheet({ visible, onClose, initialCoords }: Crea
       if (reason) {
         setPhotoRejection(reason);
       } else {
-        toast.show({ tone: 'danger', message: 'No pudimos publicar la alerta. Probá de nuevo.' });
+        toast.show({ tone: 'danger', message: 'No pudimos publicar el reporte. Probá de nuevo.' });
       }
     }
   }, [category, otherText, description, createAlert, priority, composer, notify, onClose, toast, scheduleModal]);
@@ -130,7 +130,7 @@ export function CreateAlertBottomSheet({ visible, onClose, initialCoords }: Crea
 
   return (
     <>
-      <BottomSheet visible={visible} onClose={onClose} title="Reportar animal" heightRatio={0.9}>
+      <BottomSheet visible={visible} onClose={onClose} title="Nuevo reporte" heightRatio={0.9}>
         <Typography variant="caption" color="secondary" align="center">
           Paso {step} de 3
         </Typography>

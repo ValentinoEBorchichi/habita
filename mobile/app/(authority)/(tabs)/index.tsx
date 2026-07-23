@@ -30,7 +30,7 @@ export default function AuthorityDashboardScreen() {
   const alerts = useAlerts({});
 
   // Mapa/Alertas en vivo dependían de que la pestaña Mapa estuviera montada para recibir
-  // NewAlertNearby/AlertStatusChanged (misma caché de alertKeys.all) — el Panel no tenía
+  // NewReportNearby/ReportStatusChanged (misma caché de alertKeys.all) — el Panel no tenía
   // ninguna suscripción propia, y las stats ninguna en absoluto. Mismo patrón que ya usa
   // AuthorityMapScreen (Fase 7.1); onRealtimeEvent además invalida ['stats'] en cada evento.
   const areaCoords = useMemo(
@@ -114,7 +114,7 @@ export default function AuthorityDashboardScreen() {
             tone="warning"
             icon="notifications"
             title="Notificaciones desactivadas"
-            message="Podés perderte alertas urgentes cerca tuyo. Activalas desde los ajustes del sistema."
+            message="Podés perderte reportes urgentes cerca tuyo. Activalos desde los ajustes del sistema."
           />
         ) : null}
 
@@ -132,10 +132,10 @@ export default function AuthorityDashboardScreen() {
           </View>
         </View>
 
-        <Typography variant="h2">Alertas urgentes</Typography>
+        <Typography variant="h2">Reportes urgentes</Typography>
 
         {isEmpty ? (
-          <EmptyState icon="resolved" title="Sin alertas activas ahora" message="Cuando entre un reporte, lo vas a ver acá." />
+          <EmptyState icon="resolved" title="Sin reportes activos ahora" message="Cuando entre un reporte, lo vas a ver acá." />
         ) : (
           <View style={{ gap: spacing.sm }}>
             {urgent.map((a) => (

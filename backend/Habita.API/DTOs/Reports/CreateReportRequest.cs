@@ -4,7 +4,7 @@ using Habita.API.Models.Metadata;
 
 namespace Habita.API.DTOs.Reports;
 
-// Cuerpo de POST /api/alerts. Cualquier token (incluido anónimo) puede crear una alerta.
+// Cuerpo de POST /api/reports. Cualquier token (incluido anónimo) puede crear un reporte.
 // El texto libre de la categoría "Otro" va en Description.
 // Metadata: campo aditivo del Bloque A (opcional; el cliente actual no lo manda) — metadata
 // específica del módulo Fauna, persistida en la columna JSONB Reports.Metadata.

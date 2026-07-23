@@ -3,10 +3,10 @@ import { timeAgo } from '@/features/alerts/mappers';
 import type { NotificationDto, NotificationTypeDto } from '@/types/api';
 
 const KIND_BY_TYPE: Record<NotificationTypeDto, NotificationKind> = {
-  NewAlertNearby: 'proximity',
-  AlertStatusChanged: 'validation',
-  AlertConfirmed: 'validation',
-  AlertResolved: 'validation',
+  NewReportNearby: 'proximity',
+  ReportStatusChanged: 'validation',
+  ReportConfirmed: 'validation',
+  ReportResolved: 'validation',
   ReputationChanged: 'system',
 };
 
@@ -17,7 +17,7 @@ export interface NotificationItemViewModel {
   body: string;
   timeAgo: string;
   read: boolean;
-  alertId: string | null;
+  reportId: string | null;
 }
 
 export function toNotificationItemViewModel(dto: NotificationDto): NotificationItemViewModel {
@@ -28,6 +28,6 @@ export function toNotificationItemViewModel(dto: NotificationDto): NotificationI
     body: dto.body,
     timeAgo: timeAgo(dto.createdAt),
     read: dto.read,
-    alertId: dto.alertId,
+    reportId: dto.reportId,
   };
 }

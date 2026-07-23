@@ -102,7 +102,7 @@ export default function AuthorityStatsScreen() {
         </View>
 
         {isEmpty ? (
-          <EmptyState icon="stats" title="Sin alertas en este período" message="Probá con otro rango de tiempo." />
+          <EmptyState icon="stats" title="Sin reportes en este período" message="Probá con otro rango de tiempo." />
         ) : (
           <>
             <HeatmapCard query={heatmap} />
@@ -152,12 +152,12 @@ function HeatmapCard({ query }: { query: ReturnType<typeof useStatsHeatmap> }) {
   );
 }
 
-// Gráfico de barras por categoría de fauna (Views simples, sin librería de gráficos).
+// Gráfico de barras por categoría (Views simples, sin librería de gráficos).
 function CategoryChartCard({ query }: { query: ReturnType<typeof useStatsByCategory> }) {
   const { spacing } = useTheme();
   return (
     <Card>
-      <Typography variant="h3">Alertas por tipo de fauna</Typography>
+      <Typography variant="h3">Reportes por categoría</Typography>
       <View style={{ marginTop: spacing.sm }}>
         {query.status === 'pending' ? (
           <View style={{ gap: spacing.sm }}>

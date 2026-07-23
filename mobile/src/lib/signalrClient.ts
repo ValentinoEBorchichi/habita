@@ -11,11 +11,11 @@ import { env } from './env';
 
 const ACCESS_TOKEN_KEY = 'habita.accessToken';
 
-// Nombres de eventos servidor→cliente. Debe coincidir con AlertRealtimeNotifier.
-export const AlertHubEvents = {
-  newAlertNearby: 'NewAlertNearby',
-  confirmationsUpdated: 'AlertConfirmationsUpdated',
-  statusChanged: 'AlertStatusChanged',
+// Nombres de eventos servidor→cliente. Debe coincidir con ReportRealtimeNotifier.
+export const ReportHubEvents = {
+  newReportNearby: 'NewReportNearby',
+  confirmationsUpdated: 'ReportConfirmationsUpdated',
+  statusChanged: 'ReportStatusChanged',
 } as const;
 
 // Reconexión indefinida con backoff exponencial acotado; la política por defecto
@@ -42,7 +42,7 @@ function build(): HubConnection {
     .build();
 }
 
-// Conexión compartida al AlertsHub (se construye perezosamente, no se inicia acá).
+// Conexión compartida al ReportsHub (se construye perezosamente, no se inicia acá).
 export function getSignalrConnection(): HubConnection {
   if (!connection) connection = build();
   return connection;

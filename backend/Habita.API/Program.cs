@@ -232,7 +232,7 @@ app.UseAuthorization();
 app.UseRateLimiter();
 
 app.MapControllers();
-app.MapHub<ReportsHub>("/hubs/alerts");
+app.MapHub<ReportsHub>("/hubs/reports");
 
 app.Run();
 
