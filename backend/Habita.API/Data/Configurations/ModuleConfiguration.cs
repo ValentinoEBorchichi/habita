@@ -20,12 +20,18 @@ public class ModuleConfiguration : IEntityTypeConfiguration<Module>
         builder.HasIndex(m => m.Key).IsUnique();
         builder.HasIndex(m => m.IsActive);
 
-        // Fauna es el primer y único módulo real hoy (Module.FaunaId).
+        // Fauna fue el primer módulo real; Baches es el segundo (Bloque D), valida que el
+        // diseño Module/Category/Report + metadata JSONB aguanta un módulo nuevo sin fricción.
         builder.HasData(
             new Module
             {
                 Id = Module.FaunaId, Key = "fauna", Name = "Fauna urbana",
                 IsActive = true, DisplayOrder = 10, CreatedAt = SeedDate,
+            },
+            new Module
+            {
+                Id = Module.BachesId, Key = "baches", Name = "Baches y calzada",
+                IsActive = true, DisplayOrder = 20, CreatedAt = SeedDate,
             });
     }
 }

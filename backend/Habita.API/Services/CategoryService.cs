@@ -21,14 +21,14 @@ public class CategoryService : ICategoryService
         => await _db.Categories
             .Where(c => c.IsActive)
             .OrderBy(c => c.DisplayOrder)
-            .Select(c => new CategoryDto(c.Id, c.Name, c.Slug, c.IconKey, c.DisplayOrder))
+            .Select(c => new CategoryDto(c.Id, c.Name, c.Slug, c.IconKey, c.DisplayOrder, c.ModuleId))
             .ToListAsync(ct);
 
     public async Task<IReadOnlyList<CategoryAdminDto>> GetAllAsync(CancellationToken ct = default)
         => await _db.Categories
             .OrderBy(c => c.DisplayOrder).ThenBy(c => c.Id)
             .Select(c => new CategoryAdminDto(
-                c.Id, c.Name, c.Slug, c.IconKey, c.DisplayOrder, c.IsActive, c.CreatedAt))
+                c.Id, c.Name, c.Slug, c.IconKey, c.DisplayOrder, c.IsActive, c.CreatedAt, c.ModuleId))
             .ToListAsync(ct);
 
     public async Task<CategoryAdminDto> CreateAsync(
@@ -40,11 +40,13 @@ public class CategoryService : ICategoryService
         if (await _db.Categories.AnyAsync(c => c.Slug == slug, ct))
             throw AppException.Conflict("Ya existe una categoría con ese slug.");
 
+        if (!await _db.Modules.AnyAsync(m => m.Id == request.ModuleId && m.IsActive, ct))
+            throw AppException.BadRequest("El módulo indicado no existe o no está activo.");
+
         var category = new Category
         {
-            // El ABM todavía no expone módulos (wire congelado, Bloque A): toda categoría
-            // nueva cae en Fauna hasta que exista un selector de módulo.
-            ModuleId = Module.FaunaId,
+            // Bloque D: el módulo lo elige la autoridad en el ABM (antes hardcodeado a Fauna).
+            ModuleId = request.ModuleId,
             Name = _sanitizer.Clean(request.Name) ?? string.Empty, // texto libre → se quita el HTML (XSS)
             Slug = slug,
             IconKey = request.IconKey.Trim(),
@@ -97,5 +99,5 @@ public class CategoryService : ICategoryService
     }
 
     private static CategoryAdminDto ToAdminDto(Category c)
-        => new(c.Id, c.Name, c.Slug, c.IconKey, c.DisplayOrder, c.IsActive, c.CreatedAt);
+        => new(c.Id, c.Name, c.Slug, c.IconKey, c.DisplayOrder, c.IsActive, c.CreatedAt, c.ModuleId);
 }

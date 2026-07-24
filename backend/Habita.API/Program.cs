@@ -147,6 +147,7 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 // Servicios de la aplicación
 builder.Services.AddScoped<ICategoryService, CategoryService>();
+builder.Services.AddScoped<IModuleService, ModuleService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IReportService, ReportService>();

@@ -5,9 +5,11 @@ namespace Habita.API.Models;
 // cuelgan de un módulo. Sembrado por HasData en ModuleConfiguration.
 public class Module
 {
-    // Id del módulo Fauna sembrado por defecto. Hasta que exista un ABM de módulos (o el
-    // ABM de categorías exponga la elección de módulo), el backend lo usa como default.
+    // Id del módulo Fauna sembrado por defecto.
     public const int FaunaId = 1;
+
+    // Id del módulo Baches (Bloque D, segundo módulo real).
+    public const int BachesId = 2;
 
     public int Id { get; set; }
 

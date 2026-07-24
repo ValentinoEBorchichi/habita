@@ -347,6 +347,54 @@ namespace Habita.API.Migrations
                             Name = "Otro",
                             Slug = "otro",
                             TenantId = 1
+                        },
+                        new
+                        {
+                            Id = 101,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 10,
+                            IconKey = "cone",
+                            IsActive = true,
+                            ModuleId = 2,
+                            Name = "Bache pequeño",
+                            Slug = "bache-pequeno",
+                            TenantId = 1
+                        },
+                        new
+                        {
+                            Id = 102,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 20,
+                            IconKey = "construction",
+                            IsActive = true,
+                            ModuleId = 2,
+                            Name = "Bache grande",
+                            Slug = "bache-grande",
+                            TenantId = 1
+                        },
+                        new
+                        {
+                            Id = 103,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 30,
+                            IconKey = "road",
+                            IsActive = true,
+                            ModuleId = 2,
+                            Name = "Hundimiento de calzada",
+                            Slug = "hundimiento-calzada",
+                            TenantId = 1
+                        },
+                        new
+                        {
+                            Id = 104,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 90,
+                            IconKey = "warning",
+                            IsActive = true,
+                            ModuleId = 2,
+                            Name = "Otro",
+                            Slug = "otro-baches",
+                            TenantId = 1
                         });
                 });
 
@@ -395,6 +443,15 @@ namespace Habita.API.Migrations
                             IsActive = true,
                             Key = "fauna",
                             Name = "Fauna urbana"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayOrder = 20,
+                            IsActive = true,
+                            Key = "baches",
+                            Name = "Baches y calzada"
                         });
                 });
 

@@ -6,8 +6,9 @@ import type { CategoryDto } from '@/types/api';
 
 import { MOCK_CATEGORIES } from '../../alerts/mocks';
 
-// Categorías de fauna (GET /api/categories). El mock es solo un respaldo de último
-// recurso si el backend no responde en esta ruta.
+// Categorías de todos los módulos, mezcladas (GET /api/categories) — cada una trae su
+// moduleId, filtrar/agrupar por módulo es responsabilidad del que las consume. El mock es
+// solo un respaldo de último recurso si el backend no responde en esta ruta.
 async function fetchCategories(): Promise<CategoryDto[]> {
   try {
     const { data } = await apiClient.get<CategoryDto[]>('/categories');

@@ -58,7 +58,7 @@ internal static class ReportMapper
             a.Reporter?.ReputationPoints ?? 0,
             hasValidated,
             CanDelete(a, callerId, callerIsAuthority),
-            ReportMetadataJson.TryDeserializeFauna(a.MetadataJson));
+            ReportMetadataJson.Parse(a.MetadataJson));
 
     private static bool IsMine(Report a, string callerId)
         => !string.IsNullOrEmpty(callerId) && a.ReporterId == callerId;

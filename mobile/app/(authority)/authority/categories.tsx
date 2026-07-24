@@ -9,6 +9,7 @@ import {
   Button,
   Card,
   EmptyState,
+  FilterChip,
   Icon,
   Input,
   Skeleton,
@@ -22,6 +23,7 @@ import {
   useDeactivateCategory,
   useUpdateCategory,
 } from '@/features/categories/hooks/useManageCategories';
+import { useModules } from '@/features/categories/hooks/useModules';
 import { getApiErrorMessage } from '@/lib/apiError';
 import { useTheme } from '@/theme/ThemeProvider';
 import type { CategoryAdminDto } from '@/types/api';
@@ -32,17 +34,22 @@ interface FormState {
   iconKey: string;
   displayOrder: string;
   isActive: boolean;
+  moduleId: number | undefined;
 }
 
-const EMPTY_FORM: FormState = { name: '', slug: '', iconKey: '', displayOrder: '0', isActive: true };
+const EMPTY_FORM: FormState = {
+  name: '', slug: '', iconKey: '', displayOrder: '0', isActive: true, moduleId: undefined,
+};
 
-// ABM de categorías de fauna (solo autoridad): listar todas (incluidas inactivas), crear,
-// editar y dar de baja/alta. El selector público de crear alerta solo muestra las activas.
+// ABM de categorías (solo autoridad): listar todas (incluidas inactivas), crear, editar y dar
+// de baja/alta. El módulo se elige al crear (Bloque D: antes se hardcodeaba a Fauna) y, como el
+// slug, no se puede cambiar después. El selector público de crear reporte solo muestra las activas.
 export default function AuthorityCategoriesScreen() {
   const { colors, spacing } = useTheme();
   const toast = useToast();
 
   const query = useAllCategories();
+  const modulesQuery = useModules();
   const createM = useCreateCategory();
   const updateM = useUpdateCategory();
   const deactivateM = useDeactivateCategory();
@@ -52,15 +59,23 @@ export default function AuthorityCategoriesScreen() {
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
 
+  const modules = useMemo(() => modulesQuery.data ?? [], [modulesQuery.data]);
+  const moduleName = useMemo(() => {
+    const byId = new Map(modules.map((m) => [m.id, m.name]));
+    return (id: number) => byId.get(id) ?? '—';
+  }, [modules]);
+
+  // Agrupadas por módulo (no solo por orden global): con 2+ módulos, cada uno arranca su propio
+  // DisplayOrder desde 10 — sin esto, "Perro" (Fauna) y "Bache pequeño" (Baches) se intercalarían.
   const categories = useMemo(
-    () => [...(query.data ?? [])].sort((a, b) => a.displayOrder - b.displayOrder),
+    () => [...(query.data ?? [])].sort((a, b) => a.moduleId - b.moduleId || a.displayOrder - b.displayOrder),
     [query.data],
   );
   const busy = createM.isPending || updateM.isPending;
 
   function openCreate() {
     setEditing(null);
-    setForm(EMPTY_FORM);
+    setForm({ ...EMPTY_FORM, moduleId: modules[0]?.id });
     setErrors({});
     setSheetOpen(true);
   }
@@ -73,6 +88,7 @@ export default function AuthorityCategoriesScreen() {
       iconKey: c.iconKey,
       displayOrder: String(c.displayOrder),
       isActive: c.isActive,
+      moduleId: c.moduleId,
     });
     setErrors({});
     setSheetOpen(true);
@@ -84,6 +100,7 @@ export default function AuthorityCategoriesScreen() {
     if (!editing) {
       if (!form.slug.trim()) next.slug = 'El slug es obligatorio.';
       else if (!/^[a-z0-9-]+$/.test(form.slug.trim())) next.slug = 'Solo minúsculas, números y guiones.';
+      if (!form.moduleId) next.moduleId = 'Elegí un módulo.';
     }
     if (!form.iconKey.trim()) next.iconKey = 'El ícono es obligatorio.';
     if (!/^\d+$/.test(form.displayOrder.trim())) next.displayOrder = 'Debe ser un número.';
@@ -111,7 +128,13 @@ export default function AuthorityCategoriesScreen() {
       );
     } else {
       createM.mutate(
-        { name: form.name.trim(), slug: form.slug.trim(), iconKey: form.iconKey.trim(), displayOrder: order },
+        {
+          name: form.name.trim(),
+          slug: form.slug.trim(),
+          iconKey: form.iconKey.trim(),
+          displayOrder: order,
+          moduleId: form.moduleId!, // validate() ya garantizó que está elegido
+        },
         {
           onSuccess: () => {
             setSheetOpen(false);
@@ -169,7 +192,7 @@ export default function AuthorityCategoriesScreen() {
                 <View style={{ flex: 1 }}>
                   <Typography variant="bodyMed">{item.name}</Typography>
                   <Typography variant="caption" color="secondary">
-                    {item.slug} · orden {item.displayOrder}
+                    {moduleName(item.moduleId)} · {item.slug} · orden {item.displayOrder}
                     {item.isActive ? '' : ' · inactiva'}
                   </Typography>
                 </View>
@@ -198,6 +221,30 @@ export default function AuthorityCategoriesScreen() {
         heightRatio={0.72}
       >
         <View style={{ gap: spacing.md }}>
+          {!editing ? (
+            <View style={{ gap: spacing.xs }}>
+              <Typography variant="bodyMed">Módulo</Typography>
+              <View style={styles.chips}>
+                {modules.map((m) => (
+                  <FilterChip
+                    key={m.id}
+                    label={m.name}
+                    selected={form.moduleId === m.id}
+                    onPress={() => setForm((f) => ({ ...f, moduleId: m.id }))}
+                  />
+                ))}
+              </View>
+              {errors.moduleId ? (
+                <Typography variant="caption" colorValue={colors.danger}>
+                  {errors.moduleId}
+                </Typography>
+              ) : null}
+            </View>
+          ) : (
+            <Typography variant="caption" color="secondary">
+              Módulo: {moduleName(editing.moduleId)} (no se puede cambiar)
+            </Typography>
+          )}
           <Input
             label="Nombre"
             value={form.name}
@@ -260,6 +307,7 @@ export default function AuthorityCategoriesScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   preview: {
     width: 48,
     height: 48,

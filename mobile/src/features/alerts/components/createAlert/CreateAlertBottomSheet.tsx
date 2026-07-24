@@ -5,6 +5,8 @@ import { ScrollView } from 'react-native';
 import { BottomSheet, PermissionRationaleModal, Typography, useToast } from '@/components/ui';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useCategories } from '@/features/categories/hooks/useCategories';
+import { useModules } from '@/features/categories/hooks/useModules';
+import { getModuleCopy } from '@/features/categories/moduleCopy';
 import { usePushRegistration } from '@/features/notifications/PushRegistrationProvider';
 import { getPhotoRejectionReason, type PhotoRejectionReason } from '@/lib/apiError';
 import type { CategoryDto, Priority } from '@/types/api';
@@ -47,6 +49,7 @@ export function CreateAlertBottomSheet({ visible, onClose, initialCoords }: Crea
   const { isAnonymous } = useAuth();
   const push = usePushRegistration();
   const categories = useCategories();
+  const modulesQuery = useModules();
   const { createAlert, isPending, isUploadingPhoto } = useCreateAlert();
   const composer = useAlertComposer(initialCoords);
 
@@ -58,6 +61,23 @@ export function CreateAlertBottomSheet({ visible, onClose, initialCoords }: Crea
   const [notify, setNotify] = useState(true);
   const [postSubmit, setPostSubmit] = useState<PostSubmit>('none');
   const [photoRejection, setPhotoRejection] = useState<PhotoRejectionReason | null>(null);
+
+  const modules = modulesQuery.data ?? [];
+  // moduleId: elección explícita del usuario (undefined hasta que toque un chip). Mientras tanto,
+  // effectiveModuleId deriva el default en el propio render (sin efecto: nada de setState en un
+  // useEffect) — el módulo de menor DisplayOrder, Fauna, así un ciudadano reportando fauna no
+  // nota ningún cambio de flujo respecto a antes de este bloque.
+  const [moduleId, setModuleId] = useState<number | undefined>(undefined);
+  const effectiveModuleId = moduleId ?? modules[0]?.id;
+  const selectedModuleKey = modules.find((m) => m.id === effectiveModuleId)?.key;
+  const copy = getModuleCopy(selectedModuleKey);
+
+  const handleSelectModule = useCallback((id: number) => {
+    setModuleId(id);
+    // Las categorías de abajo cambian con el módulo: la elección previa ya no aplica.
+    setCategory(undefined);
+    setOtherText('');
+  }, []);
 
   // Timer de serialización; se limpia al desmontar para no disparar un setState viejo.
   const serializeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -152,6 +172,9 @@ export function CreateAlertBottomSheet({ visible, onClose, initialCoords }: Crea
           {step === 2 ? (
             <CategoryPriorityStep
               categories={categories.data ?? []}
+              modules={modules}
+              selectedModuleId={effectiveModuleId}
+              onSelectModule={handleSelectModule}
               selectedId={category?.id}
               onSelect={setCategory}
               isOther={isOtherCategory(category)}
@@ -159,6 +182,9 @@ export function CreateAlertBottomSheet({ visible, onClose, initialCoords }: Crea
               onOtherText={setOtherText}
               priority={priority}
               onPriority={setPriority}
+              searchPlaceholder={copy.searchPlaceholder}
+              otherLabel={copy.otherLabel}
+              otherPlaceholder={copy.otherPlaceholder}
             />
           ) : null}
 
@@ -173,6 +199,7 @@ export function CreateAlertBottomSheet({ visible, onClose, initialCoords }: Crea
               onDescriptionChange={setDescription}
               notifyNeighbors={notify}
               onToggleNotify={setNotify}
+              descriptionPlaceholder={copy.descriptionPlaceholder}
             />
           ) : null}
         </ScrollView>

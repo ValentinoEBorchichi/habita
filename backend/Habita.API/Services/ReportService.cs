@@ -61,7 +61,9 @@ public partial class ReportService : IReportService
             Address = _sanitizer.Clean(request.Address) ?? string.Empty,
             Description = _sanitizer.Clean(request.Description),
             PhotoUrl = request.PhotoUrl,
-            MetadataJson = ReportMetadataJson.Serialize(request.Metadata),
+            // Genérico desde Bloque D: se guarda tal cual el JSON que mandó el cliente, sin
+            // pasar por ningún tipo C# específico de módulo.
+            MetadataJson = request.Metadata?.GetRawText(),
             CreatedAt = now,
             UpdatedAt = now,
         };

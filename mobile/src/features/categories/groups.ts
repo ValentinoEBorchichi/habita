@@ -1,6 +1,11 @@
 import type { CategoryDto } from '@/types/api';
 
 // Agrupa las categorías por DisplayOrder: mascotas · granja/ruta · silvestres · otro.
+// Esta es la taxonomía PROPIA de Fauna (Bloque D lo confirmó: no es un mecanismo genérico de
+// agrupación, es contenido del módulo) — solo tiene sentido si TODAS las categorías que se le
+// pasan son de Fauna. Llamarla con categorías de otro módulo (ej. Baches, cuyo propio
+// DisplayOrder también arranca en 10/20/30/90) las agruparía bajo estas mismas etiquetas
+// ("Mascotas"/"Granja"), que no les corresponden. Filtrar por módulo ANTES de llamar a esto.
 export type CategoryGroupKey = 'mascotas' | 'granja' | 'silvestres' | 'otro';
 
 export interface CategoryGroup {

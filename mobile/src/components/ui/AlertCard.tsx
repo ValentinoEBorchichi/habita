@@ -29,7 +29,7 @@ export interface AlertCardProps {
   onPress?: () => void;
 }
 
-// Tarjeta principal de una alerta de fauna en listas y previsualizaciones.
+// Tarjeta principal de un reporte (de cualquier módulo) en listas y previsualizaciones.
 // Variantes: ciudadano / autoridad, nivel de severidad, con o sin foto.
 export function AlertCard({
   mode,

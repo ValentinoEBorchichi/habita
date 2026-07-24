@@ -1,13 +1,16 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json;
 using Habita.API.Models.Enums;
-using Habita.API.Models.Metadata;
 
 namespace Habita.API.DTOs.Reports;
 
 // Cuerpo de POST /api/reports. Cualquier token (incluido anónimo) puede crear un reporte.
 // El texto libre de la categoría "Otro" va en Description.
-// Metadata: campo aditivo del Bloque A (opcional; el cliente actual no lo manda) — metadata
-// específica del módulo Fauna, persistida en la columna JSONB Reports.Metadata.
+// Metadata: campo aditivo (opcional), genérico por diseño (Bloque D) — antes del Bloque D
+// estaba tipado directo a FaunaReportMetadata, lo que forzaba a CUALQUIER módulo al shape de
+// Fauna (un campo de otro módulo se perdía en silencio al bindear). Ahora es JSON crudo: el
+// servidor no valida su forma interna, solo lo persiste tal cual en Reports.Metadata (jsonb).
+// El shape esperado de cada módulo vive documentado en Models/Metadata/*ReportMetadata.
 public record CreateReportRequest(
     [Required] int CategoryId,
     [Required] Priority Priority,
@@ -17,7 +20,7 @@ public record CreateReportRequest(
     [MaxLength(1000)] string? Description,
     [MaxLength(500)] string? PhotoUrl,
     int? OrganizationId,
-    FaunaReportMetadata? Metadata = null) : IValidatableObject
+    JsonElement? Metadata = null) : IValidatableObject
 {
     // [EnumDataType] NO alcanza acá: cuando el valor ya llegó deserializado como Priority (no
     // como string a parsear), EnumDataTypeAttribute.IsValid da por válido cualquier valor del

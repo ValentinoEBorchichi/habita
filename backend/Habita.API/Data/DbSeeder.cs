@@ -85,12 +85,98 @@ public static class DbSeeder
             await db.SaveChangesAsync();
         }
 
+        await SeedBachesReportsAsync(db, citizen);
         await TopUpReportsAsync(db, citizen, targetTotal: 60);
+    }
+
+    // Bloque D: reportes fijos del módulo Baches, con descripciones propias del dominio (nada de
+    // "avistamiento" — ese texto es de Fauna, ver TopUpReportsAsync). Corre antes del relleno
+    // aleatorio para que el segundo módulo tenga datos reales y no solo el catálogo vacío.
+    private static async Task SeedBachesReportsAsync(AppDbContext db, User citizen)
+    {
+        if (await db.Reports.AnyAsync(r => r.Category.ModuleId == Module.BachesId))
+            return;
+
+        var categoryIds = await db.Categories
+            .Where(c => c.ModuleId == Module.BachesId && c.IsActive)
+            .OrderBy(c => c.DisplayOrder)
+            .Select(c => c.Id)
+            .ToListAsync();
+        if (categoryIds.Count == 0)
+            return;
+
+        int CatId(int index) => categoryIds[Math.Min(index, categoryIds.Count - 1)];
+        var now = DateTime.UtcNow;
+
+        db.Reports.AddRange(
+            new Report
+            {
+                Id = Guid.NewGuid(), TenantId = Tenant.DefaultId, ReporterId = citizen.Id, CategoryId = CatId(1),
+                Priority = Priority.High, Status = ReportStatus.Verified,
+                Latitude = -27.4530, Longitude = -58.9840,
+                Address = "Av. Sarmiento 1800, Resistencia",
+                Description = "Bache profundo en el carril derecho, los autos lo esquivan de forma brusca.",
+                MetadataJson = """{"blocksLane":false,"estimatedSizeCm":60,"isMainRoad":true}""",
+                ConfirmationsCount = 4, CreatedAt = now.AddDays(-5), UpdatedAt = now.AddDays(-5)
+            },
+            new Report
+            {
+                Id = Guid.NewGuid(), TenantId = Tenant.DefaultId, ReporterId = citizen.Id, CategoryId = CatId(0),
+                Priority = Priority.Medium, Status = ReportStatus.Pending,
+                Latitude = -27.4470, Longitude = -58.9910,
+                Address = "Calle Perú 450, Barrio Centro",
+                Description = "Bache chico cerca del cordón, no molesta demasiado al tránsito.",
+                MetadataJson = """{"blocksLane":false,"estimatedSizeCm":20,"isMainRoad":false}""",
+                CreatedAt = now.AddDays(-2), UpdatedAt = now.AddDays(-2)
+            },
+            new Report
+            {
+                Id = Guid.NewGuid(), TenantId = Tenant.DefaultId, AnonymousReporterId = "seed-guest-baches-1",
+                CategoryId = CatId(2), Priority = Priority.High, Status = ReportStatus.InProgress,
+                Latitude = -27.4580, Longitude = -58.9800,
+                Address = "Av. Alvear y Necochea, Resistencia",
+                Description = "Hundimiento grande de la calzada, parece haber un caño roto abajo.",
+                MetadataJson = """{"blocksLane":true,"estimatedSizeCm":150,"isMainRoad":true}""",
+                ConfirmationsCount = 2, CreatedAt = now.AddDays(-10), UpdatedAt = now.AddDays(-1)
+            },
+            new Report
+            {
+                Id = Guid.NewGuid(), TenantId = Tenant.DefaultId, ReporterId = citizen.Id, CategoryId = CatId(1),
+                Priority = Priority.Low, Status = ReportStatus.Resolved,
+                Latitude = -27.4455, Longitude = -58.9770,
+                Address = "Barrio San Cayetano, Resistencia",
+                Description = "Bache grande que ya fue tapado por la municipalidad.",
+                MetadataJson = """{"blocksLane":false,"estimatedSizeCm":45,"isMainRoad":false}""",
+                ConfirmationsCount = 3, CreatedAt = now.AddDays(-30), UpdatedAt = now.AddDays(-3)
+            },
+            new Report
+            {
+                Id = Guid.NewGuid(), TenantId = Tenant.DefaultId, ReporterId = citizen.Id, CategoryId = CatId(0),
+                Priority = Priority.Medium, Status = ReportStatus.Pending,
+                Latitude = -27.4650, Longitude = -58.9700,
+                Address = "Barrio Güiraldes, Resistencia",
+                Description = "Varios baches chicos seguidos sobre la misma cuadra.",
+                CreatedAt = now.AddDays(-1), UpdatedAt = now.AddDays(-1) // sin metadata, a propósito
+            },
+            new Report
+            {
+                Id = Guid.NewGuid(), TenantId = Tenant.DefaultId, ReporterId = citizen.Id, CategoryId = CatId(3),
+                Priority = Priority.Low, Status = ReportStatus.False,
+                Latitude = -27.4390, Longitude = -58.9950,
+                Address = "Costanera, Resistencia",
+                Description = "Reportado como bache, la autoridad no encontró nada al revisar.",
+                FalseCount = 2, CreatedAt = now.AddDays(-15), UpdatedAt = now.AddDays(-14)
+            });
+
+        await db.SaveChangesAsync();
     }
 
     // Garantiza al menos targetTotal alertas para que el listado paginado tenga datos de demo.
     // Solo agrega la diferencia (nunca resetea). Determinístico (semilla fija de RNG), con alertas
     // repartidas en los últimos ~dos meses, categoría/prioridad/estado variados, alrededor de Resistencia.
+    // Acotado a categorías de Fauna (Bloque D): la descripción fija de abajo ("Avistamiento
+    // reportado...") es específica de Fauna y no tendría sentido para un bache. Baches tiene su
+    // propio seed fijo y con sentido en SeedBachesReportsAsync, no participa de este relleno.
     private static async Task TopUpReportsAsync(AppDbContext db, User citizen, int targetTotal)
     {
         var current = await db.Reports.CountAsync();
@@ -98,7 +184,7 @@ public static class DbSeeder
             return;
 
         var categoryIds = await db.Categories
-            .Where(c => c.IsActive).Select(c => c.Id).ToListAsync();
+            .Where(c => c.IsActive && c.ModuleId == Module.FaunaId).Select(c => c.Id).ToListAsync();
         if (categoryIds.Count == 0)
             return;
 

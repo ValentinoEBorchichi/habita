@@ -13,6 +13,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  Cone,
+  Construction,
   Dog,
   Download,
   Egg,
@@ -34,6 +36,7 @@ import {
   Plus,
   Rabbit,
   Rat,
+  Road,
   Search,
   Settings,
   Share2,
@@ -106,6 +109,10 @@ export const icons = {
   bug: Bug, // Insecto / Alacrán
   // genérico
   'paw-print': PawPrint,
+  // categorías de baches (Bloque D)
+  cone: Cone, // Bache pequeño
+  construction: Construction, // Bache grande
+  road: Road, // Hundimiento de calzada
 } as const satisfies Record<string, LucideIcon>;
 
 export type IconKey = keyof typeof icons;

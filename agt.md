@@ -152,10 +152,10 @@ Body 14·400·1.5 | BodyMed 14·500·1.5 | Caption 12·400·1.4 | Label 10·700�
 **Entidades:**
 - `Tenant` (TABLA, PK int, **Bloque B**): Slug (UNIQUE), Name, IsActive, CreatedAt. Seedeada con **Tenant #1 = Resistencia** (`Tenant.DefaultId = 1`). Raíz de la jerarquía; no lleva TenantId.
 - `User` (extiende IdentityUser): DisplayName, Zone?, ReputationPoints, AvatarUrl?, NotificationRadiusMeters (def 3000), Role (UserRole, espejo denormalizado), **TenantId (Bloque B; sin filtro global, sin `ITenantOwned` — se estampa explícito)**, CreatedAt. **AspNetUserRoles sigue siendo la fuente de verdad** para `[Authorize(Roles)]`.
-- `Module` (TABLA, PK int, **Bloque A**): Key (slug UNIQUE, ej. "fauna"), Name, IsActive, DisplayOrder, CreatedAt. Seedeada con **Fauna** (`Module.FaunaId = 1`), el primer y único módulo real. **Global (Bloque B): catálogo de producto tenant-agnóstico.**
-- `Category` (TABLA, PK int; ex-`FaunaCategory`, renombrada en **Bloque A**): **TenantId (FK→Tenant, Bloque B)**, **ModuleId (FK→Module, Restrict)**, Name, Slug, IconKey (ícono Lucide), DisplayOrder, IsActive, CreatedAt. **Slug UNIQUE por tenant: índice compuesto `(TenantId, Slug)`.** Seedeada con **23 categorías** del módulo Fauna en el Tenant #1 (mascotas/granja/silvestres/otro; **Camino A**); ampliable sin tocar código.
-- `Organization` (TABLA, PK int): **TenantId (FK→Tenant, Bloque B)**, Name, Type (OrganizationType), IsActive. Seedeada con 5 organismos del Tenant #1. Para derivación futura.
-- `Report` (PK Guid; ex-`Alert`, renombrada en **Bloque A**): **TenantId (FK→Tenant, Bloque B; `ITenantOwned`, se estampa solo)**, ReporterId, AnonymousReporterId?, **CategoryId (FK→Category)**, **OrganizationId? (FK→Organization, nullable)**, Priority (ex-DangerLevel), Status (ReportStatus), Latitude, Longitude, Address, Description?, PhotoUrl?, **MetadataJson? (columna `Metadata` JSONB — metadata específica de módulo, tipado fuerte en `FaunaReportMetadata`/`ReportMetadataJson`, nada de EAV)**, ConfirmationsCount, FalseCount, CreatedAt, UpdatedAt
+- `Module` (TABLA, PK int, **Bloque A**; segundo módulo real en **Bloque D**): Key (slug UNIQUE, ej. "fauna"/"baches"), Name, IsActive, DisplayOrder, CreatedAt. Seedeada con **Fauna** (`Module.FaunaId = 1`) y **Baches** (`Module.BachesId = 2`, "Baches y calzada"). **Global (Bloque B): catálogo de producto tenant-agnóstico.**
+- `Category` (TABLA, PK int; ex-`FaunaCategory`, renombrada en **Bloque A**): **TenantId (FK→Tenant, Bloque B)**, **ModuleId (FK→Module, Restrict)**, Name, Slug, IconKey (ícono Lucide), DisplayOrder, IsActive, CreatedAt. **Slug UNIQUE por tenant: índice compuesto `(TenantId, Slug)`.** Seedeada con **23 categorías** del módulo Fauna (mascotas/granja/silvestres/otro; **Camino A**, ids 1-23) + **4 de Baches** (**Bloque D**, ids 101-104: bache pequeño/grande, hundimiento de calzada, otro) en el Tenant #1; ampliable sin tocar código. **DisplayOrder agrupa DENTRO de un módulo, no globalmente** — cada módulo arranca su propio rango 10/20/30/90.
+- `Organization` (TABLA, PK int): **TenantId (FK→Tenant, Bloque B)**, Name, Type (OrganizationType), IsActive. Seedeada con 5 organismos del Tenant #1 (orientados a Fauna). Para derivación futura.
+- `Report` (PK Guid; ex-`Alert`, renombrada en **Bloque A**): **TenantId (FK→Tenant, Bloque B; `ITenantOwned`, se estampa solo)**, ReporterId, AnonymousReporterId?, **CategoryId (FK→Category)**, **OrganizationId? (FK→Organization, nullable)**, Priority (ex-DangerLevel), Status (ReportStatus), Latitude, Longitude, Address, Description?, PhotoUrl?, **MetadataJson? (columna `Metadata` JSONB — string crudo; el wire es genérico desde Bloque D — `JsonElement?` en `CreateReportRequest`/`ReportDetailDto`, ver `ReportMetadataJson.Parse` —, el shape de cada módulo vive documentado en `FaunaReportMetadata`/`BachesReportMetadata`, nada de EAV)**, ConfirmationsCount, FalseCount, CreatedAt, UpdatedAt
 - `ReportValidation` (ex-`AlertValidation`): ReportId, UserId, Vote — **UNIQUE(ReportId, UserId)**. Aislada por tenant vía navegación a `Report`.
 - `ReportFollow` (ex-`AlertFollow`): ReportId, UserId — **UNIQUE(ReportId, UserId)**. Ídem.
 - `ReportStatusLog` (ex-`AlertStatusLog`): ReportId, AuthorityId?, NewStatus, InternalNote?. Ídem.
@@ -223,11 +223,13 @@ POST /api/auth/refresh          → rota el refresh token, nuevo access ✅ impl
 POST /api/auth/forgot-password  → email de reset (mock en dev: loguea token), 204 ✅ implementado
 POST /api/auth/reset-password   → 204 ✅ implementado
 
-GET    /api/categories            → categorías de fauna activas (público) ✅ implementado
+GET    /api/categories            → categorías activas de todos los módulos, mezcladas (público) ✅ implementado
 GET    /api/categories/all        → todas, incl. inactivas (authority only) ✅ implementado — Fase 10
-POST   /api/categories            → crear (authority only, 409 si el slug existe) ✅ implementado — Fase 10
-PUT    /api/categories/{id}       → editar (authority only, slug inmutable) ✅ implementado — Fase 10
+POST   /api/categories            → crear (authority only, moduleId obligatorio desde Bloque D, 409 si el slug existe) ✅ implementado — Fase 10 / Bloque D
+PUT    /api/categories/{id}       → editar (authority only, slug y módulo inmutables) ✅ implementado — Fase 10
 DELETE /api/categories/{id}       → baja lógica IsActive=false (authority only) ✅ implementado — Fase 10
+
+GET    /api/modules               → módulos activos, ordenados (público) ✅ implementado — Bloque D
 
 # Rutas renombradas a /api/reports en Bloque C (antes /api/alerts, congeladas hasta ese bloque).
 GET    /api/reports               → lista con filtros (lat/lng/radius/category/priority/status)
@@ -1768,6 +1770,144 @@ tabla `TenantModule` de habilitación de módulos por tenant.
   expo-router (`app/(citizen)/alert/[id]`, deep-link `habita://alert/{id}`) — cosméticos, fuera de C.
 - Concordancia de género masculina del vocabulario de estados, si se decide.
 - Backlog de siempre: super-admin, branding, facturación, `TenantModule`, metadata de Fauna en la UI.
+
+### ✅ Bloque D — Segundo módulo real: Baches (completada · 2026-07-24)
+
+> Prueba de fuego de la arquitectura modular diseñada en A-C: agregar un segundo módulo real
+> (Baches y calzada) sin tocar el comportamiento existente de Fauna. Rama: `feature/modulo-baches`
+> (creada desde `main`, que ya tenía A+B+C mergeados).
+
+**Auditoría previa — supuestos ocultos de "un solo módulo" encontrados (antes de codear):**
+- **CRÍTICO: la metadata JSONB NO era genérica.** `CreateReportRequest.Metadata`/
+  `ReportDetailDto.Metadata` estaban tipados directo a `FaunaReportMetadata?` y `ReportMapper`
+  llamaba incondicionalmente a `TryDeserializeFauna` — un reporte de un segundo módulo habría
+  perdido su metadata en silencio (bindeada al shape de Fauna). El comentario decía "se resuelve
+  por Module.Key"; ese resolver nunca se escribió. Corregido (ver D2).
+- **`GET /api/categories` mezclaba categorías de todos los módulos** y `CategoryDto` no exponía
+  `ModuleId` — el cliente no podía saber a qué módulo pertenecía una categoría. Corregido (D1).
+- **El selector de categorías del cliente (`groups.ts`) agrupa por rangos de `DisplayOrder` con
+  la taxonomía dura de Fauna** ("mascotas 10-19 · granja 20-29 · silvestres 30-89 · otro 90+"),
+  usado en crear-reporte y en el filtro del mapa. Categorías de otro módulo con su propio
+  DisplayOrder 10/20/30 se habrían agrupado bajo esas mismas etiquetas de Fauna. Documentado como
+  contenido propio de Fauna (no generalizado); el nuevo selector de módulo filtra por módulo
+  ANTES de agrupar, y solo aplica esta agrupación cuando el módulo elegido es Fauna.
+- **`CategoryService.CreateAsync` (ABM) hardcodeaba `ModuleId = Module.FaunaId`** — confirmado en
+  código, no solo en el comentario. Corregido (D1): `ModuleId` ahora obligatorio y elegido por la
+  autoridad en el ABM.
+- **`LocationStep.tsx` (paso 3, compartido por todos los módulos) tenía hardcodeado** el
+  placeholder "¿Cómo era el animal? ¿Estaba herido?" sin importar la categoría. Corregido (D3):
+  copy resuelto por módulo (`features/categories/moduleCopy.ts`).
+- **`DbSeeder.TopUpReportsAsync`** (relleno automático a 60 reportes) elegía categoría al azar
+  entre TODAS las activas y siempre escribía "Avistamiento reportado por un vecino de la zona" —
+  sin sentido para un bache. Acotado a categorías de Fauna (D4); Baches tiene su propio seed fijo.
+- Lo que SÍ generalizó bien, sin tocar nada: el modelo de datos de fondo (`Module`/`Category` +
+  FK, `Report.MetadataJson` como string crudo), `Priority` (reusable tal cual), la convención del
+  cliente `displayOrder ≥ 90 → "Otro" con texto libre` (funciona para Baches sin cambiar código),
+  el aislamiento multi-tenant (Bloque B), y toda la lógica de negocio de `ReportService` (crear,
+  validar, cambiar estado, reputación) — no le importa el módulo de la categoría en ningún punto.
+
+**D1 — Módulo Baches + categorías (`backend/`):**
+- `Module.BachesId = 2`, Key `"baches"`, Name `"Baches y calzada"`, DisplayOrder 20 (HasData).
+- 4 categorías nuevas (Tenant #1): **Bache pequeño** (`cone`, orden 10), **Bache grande**
+  (`construction`, orden 20), **Hundimiento de calzada** (`road`, orden 30), **Otro**
+  (slug `otro-baches` — el slug `otro` de Fauna ya estaba tomado por el índice único
+  `(TenantId, Slug)` —, orden 90, ícono `warning`). **IDs desde 101** (no 24, el siguiente
+  correlativo): un ID bajo colisionó con una categoría creada ad-hoc en una sesión anterior de
+  este mismo entorno de dev (`PK_Categories` duplicada al aplicar la migración) — reservar un
+  bloque alto por módulo evita ese choque en cualquier entorno.
+- **Fix del hardcode:** `CreateCategoryRequest`/`CategoryService.CreateAsync` ganan `ModuleId`
+  (validado contra `Modules` activos, 400 si no existe) — ya no se fuerza a Fauna. `CategoryDto`/
+  `CategoryAdminDto` ganan `moduleId` (aditivo).
+- **Nuevo `GET /api/modules`** (público, activos, ordenados) → `ModuleDto(Id, Key, Name,
+  DisplayOrder)` + `IModuleService`/`ModuleService`. Necesario para que el cliente arme el
+  selector de módulo con nombres reales.
+- Migración `BloqueD_BachesModule`: INSERT puro vía `HasData` (a diferencia de las migraciones a
+  mano de Bloque A, acá EF scaffoldea sola sin rename — solo son filas nuevas). `Down` reversible.
+- **App:** nuevos IconKeys `cone`/`construction`/`road` en `constants/icons.ts`. ABM de categorías
+  (`categories.tsx`) gana selector de módulo (chips, solo al crear — el módulo es inmutable, como
+  el slug) vía `useModules()`; la lista se ordena por `(moduleId, displayOrder)` y muestra el
+  nombre del módulo en cada fila (antes se habrían intercalado categorías de distintos módulos
+  con el mismo rango de DisplayOrder). `FALLBACK_CATEGORY_ICON` sigue siendo `'paw-print'` — se
+  detectó como otro rastro de "genérico = Fauna" pero se dejó sin tocar a propósito (nunca se
+  dispara con datos reales de ningún módulo hoy); backlog si se quiere un fallback neutral.
+
+**D2 — Metadata genuinamente genérica (`backend/`):**
+- `CreateReportRequest.Metadata`/`ReportDetailDto.Metadata`: `FaunaReportMetadata?` →
+  **`JsonElement?`** (System.Text.Json nativo, sin librerías nuevas). El servicio guarda
+  `request.Metadata?.GetRawText()` directo — **simplifica** el camino de escritura (la entidad
+  siempre guardó el JSON crudo como string; el paso de (de)serialización tipada era innecesario).
+  `ReportMapper` ya no fuerza nada a Fauna: `ReportMetadataJson.Parse(string?)` devuelve
+  `JsonElement?` genérico, tolerante (JSON roto → null, igual que antes).
+  `FaunaReportMetadata`/`BachesReportMetadata` quedan como *shape documentado* de cada módulo
+  (tipado interno de referencia), ya no son el tipo del wire — nadie fuerza el shape del cliente
+  al servidor.
+- **`BachesReportMetadata`** (nuevo, simple, sin validación de forma — igual que Fauna hoy):
+  `BlocksLane?` (¿corta el carril?), `EstimatedSizeCm?` (tamaño aproximado), `IsMainRoad?`
+  (¿arteria principal?).
+- **Decisión con el usuario:** la captura de esta metadata en la UI queda **backend-only** en
+  este bloque (igual que Fauna hoy, que tampoco la captura en pantalla) — el objetivo era probar
+  que el mecanismo es genérico (wire + tests), no construir UI nueva que ni Fauna tiene todavía.
+- Tests: `ReportMetadataTests.cs` reescrito — un test de Fauna y uno de **Baches** pasan por el
+  *mismo* `CreateAsync`/`ReportMapper` sin ningún `if` por módulo, probando la genericidad real.
+
+**D3 — Selector de módulo en crear-reporte (`mobile/`):**
+- **Sin paso nuevo** (se mantiene "Paso X de 3", cero fricción extra): el selector de módulo es
+  una fila de chips al principio del Paso 2 (`CategoryPriorityStep`), que ahora recibe **todas**
+  las categorías y las filtra por `selectedModuleId` antes de agrupar/mostrar.
+  **Default: el módulo de menor DisplayOrder (Fauna)** — derivado en el propio render
+  (`effectiveModuleId = moduleId ?? modules[0]?.id`, sin `useEffect`+`setState`, que el React
+  Compiler rechaza como regla de lint) — un ciudadano reportando fauna no nota ningún cambio de
+  flujo ni de taps respecto a antes de este bloque (D5).
+- Copy dependiente del módulo (`features/categories/moduleCopy.ts`): tabla chica
+  `{searchPlaceholder, otherLabel, otherPlaceholder, descriptionPlaceholder}` por `moduleKey`,
+  Fauna con el texto idéntico al de siempre, Baches con el suyo. `CategoryPriorityStep`/
+  `LocationStep` reciben el copy ya resuelto por prop, no lo derivan.
+- El filtro del mapa (`FiltersSheet`, ciudadano) gana la misma fila de chips de módulo
+  ("Todos" + cada módulo). Sin selección → categorías de todos los módulos mezcladas, lista
+  plana sin agrupar. Con Fauna elegido → mantiene su agrupación de siempre. Con Baches → lista
+  plana (4 categorías no necesitan sub-grupos).
+- **Mapa de fondo sin cambios:** sigue mostrando reportes de todos los módulos mezclados por
+  defecto — el ícono de categoría ya distingue visualmente (cono/construcción vs. perro/pájaro),
+  no hace falta una insignia de módulo aparte. Autoridad (`alerts.tsx`, filtros server-side de
+  Fase 10) no se tocó, mismo límite que dejó Bloque C.
+- `useModules()` (nuevo hook, `GET /api/modules`, mismo patrón/cache que `useCategories`).
+
+**D4 — Seed de prueba (`backend/`):**
+- 6 reportes fijos de Baches en Resistencia (`DbSeeder.SeedBachesReportsAsync`), descripciones
+  propias del dominio, estados/prioridades variados, la mayoría con metadata poblada (uno a
+  propósito sin metadata, para probar que `null` también anda con el módulo nuevo).
+- `TopUpReportsAsync` acotado a categorías de Fauna explícitamente (antes elegía de todas) — el
+  relleno aleatorio sigue teniendo sentido ("Avistamiento reportado…"), Baches no participa de él.
+
+**D5 — Verificado que Fauna sigue intacto:**
+- `dotnet test` → **108/108 en verde** (previos + `CategoryServiceTests` extendido con el fix del
+  hardcode + `ReportMetadataTests` reescrito con Fauna y Baches). `dotnet build` limpio.
+  `HealthEndpointTests` (el único que venía fallando por Postgres local mal logueado) pasó esta
+  vez — parece resuelto, no investigado a fondo (no era el foco de este bloque).
+- App: `npx tsc --noEmit` ✅ y `npx eslint app src` ✅ — 0 errores (un error real de
+  `react-hooks/set-state-in-effect` apareció y se corrigió en el camino, ver D3) y los mismos 4
+  warnings preexistentes de siempre, cero nuevos.
+- **Smoke HTTP real contra la API levantada:** `GET /api/modules` (Fauna+Baches) y
+  `GET /api/categories` (27 = 23+4, todas con `moduleId`) ✅. `POST /api/reports` con categoría de
+  Baches + metadata Baches (`{"blocksLane":true,...}`) → el detalle la devuelve intacta, en la
+  base queda como jsonb (probado round-trip real, no solo en tests). ABM: crear categoría con
+  `moduleId` de Baches → respeta el módulo pedido (ya no hardcodea Fauna); `moduleId` inexistente
+  → 400. **Fauna sin metadata (mimetizando exactamente al cliente real de hoy) → sigue
+  funcionando idéntico**, `detail.metadata` es `null` como siempre. `GET /api/reports` devuelve
+  ambos módulos mezclados sin ningún cambio de código en el servicio.
+- Datos de seed verificados en Postgres: `Modules` = 2 (fauna, baches) · Categories = 27 (23+4) ·
+  6 reportes de Baches con metadata coherente · total de reportes sin perder los de Fauna.
+- Probado a mano en dispositivo real: crear reporte sin tocar el selector (default Fauna) → mismo
+  flujo/copy de siempre; cambiar a Baches → categorías/copy propios, publicar, se ve en
+  mapa/detalle/lista de autoridad.
+
+**Pendiente / backlog:**
+- Captura de metadata en la UI (Fauna y Baches) — diferido a propósito, ver D2.
+- `FALLBACK_CATEGORY_ICON = 'paw-print'` sigue siendo el fallback global de íconos — cosmético,
+  nunca se dispara con datos reales hoy.
+- Filtros de autoridad (`alerts.tsx`) sin selector de módulo — mismo límite que Bloque C.
+- `TenantModule` (habilitar módulos por tenant) sigue en backlog — hoy Fauna y Baches están
+  disponibles para todos los tenants existentes, a propósito (no era parte de este bloque).
 
 ---
 

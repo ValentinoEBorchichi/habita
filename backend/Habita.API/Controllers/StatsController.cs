@@ -28,7 +28,7 @@ public class StatsController : ControllerBase
         [FromQuery] string? period, CancellationToken ct)
         => Ok(await _stats.GetHeatmapAsync(ParsePeriod(period), ct));
 
-    // Conteo de alertas por categoría de fauna en el período.
+    // Conteo de alertas por categoría (de cualquier módulo) en el período.
     [HttpGet("by-category")]
     public async Task<ActionResult<IReadOnlyList<CategoryCountDto>>> ByCategory(
         [FromQuery] string? period, CancellationToken ct)

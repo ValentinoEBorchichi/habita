@@ -13,7 +13,7 @@ public class CategoriesController : ControllerBase
 
     public CategoriesController(ICategoryService categories) => _categories = categories;
 
-    // Categorías de fauna activas, ordenadas para el selector de reporte. Público.
+    // Categorías activas de todos los módulos, ordenadas, para el selector de reporte. Público.
     [HttpGet]
     [AllowAnonymous]
     public async Task<ActionResult<IReadOnlyList<CategoryDto>>> GetAll(CancellationToken ct)

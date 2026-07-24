@@ -1,8 +1,10 @@
 namespace Habita.API.Models.Metadata;
 
-// Metadata específica del módulo Fauna (Bloque A). Viaja tipada por la API y se persiste
-// serializada en la columna JSONB Reports.Metadata (ver ReportMetadataJson). Cada módulo
-// futuro define su propio modelo fuerte (ej. Baches: tamaño del pozo) — nada de EAV.
+// Metadata específica del módulo Fauna (Bloque A). Shape documentado de lo que se espera en
+// Reports.Metadata para una categoría de este módulo — desde Bloque D el wire es JSON genérico
+// (ver ReportMetadataJson/CreateReportRequest.Metadata), este record ya no es el tipo del wire,
+// es referencia para quien construya el cliente o lógica interna. Cada módulo define el suyo
+// (ver BachesReportMetadata) — nada de EAV.
 public record FaunaReportMetadata
 {
     // ¿El animal parece herido? Null = el reportante no lo indicó.

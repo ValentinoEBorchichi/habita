@@ -5,4 +5,5 @@ public record CategoryDto(
     string Name,
     string Slug,
     string IconKey,
-    int DisplayOrder);
+    int DisplayOrder,
+    int ModuleId);

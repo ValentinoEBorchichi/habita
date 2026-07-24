@@ -13,6 +13,9 @@ export interface LocationStepProps {
   onDescriptionChange: (text: string) => void;
   notifyNeighbors: boolean;
   onToggleNotify: (value: boolean) => void;
+  // Copy resuelto por el padre según el módulo elegido (ver features/categories/moduleCopy.ts) —
+  // esta pantalla se comparte entre todos los módulos, no solo Fauna.
+  descriptionPlaceholder: string;
 }
 
 // Paso 3: ubicación (GPS o dirección manual) + descripción + "notificar vecinos".
@@ -27,6 +30,7 @@ export function LocationStep({
   onDescriptionChange,
   notifyNeighbors,
   onToggleNotify,
+  descriptionPlaceholder,
 }: LocationStepProps) {
   const { colors, spacing } = useTheme();
 
@@ -62,7 +66,7 @@ export function LocationStep({
       <Input
         label="Descripción (opcional)"
         type="textarea"
-        placeholder="¿Cómo era el animal? ¿Estaba herido?"
+        placeholder={descriptionPlaceholder}
         value={description}
         onChangeText={onDescriptionChange}
       />

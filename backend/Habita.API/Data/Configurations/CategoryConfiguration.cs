@@ -35,11 +35,13 @@ public class CategoryConfiguration : IEntityTypeConfiguration<Category>
             .HasForeignKey(c => c.TenantId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        // La tabla cubre animales domésticos, de granja/ruta y silvestres. IconKey es el nombre
-        // de un ícono real de lucide-react-native; cuando no existe el animal se usa uno aproximado.
-        // DisplayOrder agrupa: mascotas 10s · granja 20s · silvestres 30s-40s · otro 90.
-        // Se conservan los ids 1-6 existentes; las filas nuevas arrancan en 7.
-        // Todas pertenecen al módulo Fauna (Bloque A).
+        // IconKey es el nombre de un ícono real de lucide-react-native (o uno aproximado si no
+        // existe el específico). DisplayOrder agrupa POR MÓDULO, no globalmente — el rango
+        // "mascotas 10s · granja 20s · silvestres 30s-40s · otro 90" es la taxonomía propia de
+        // Fauna (ids 1-23; se conservan los ids 1-6 originales, las filas nuevas de Fauna
+        // arrancan en 7). Baches (Bloque D, ids 24+) tiene su propio rango 10/20/30/90 sin
+        // relación con el de Fauna: agrupar por DisplayOrder solo tiene sentido dentro de un
+        // mismo módulo (ver mobile/src/features/categories/groups.ts).
         builder.HasData(
             // Mascotas / domésticos
             new Category { Id = 7,  TenantId = Tenant.DefaultId, ModuleId = Module.FaunaId, Name = "Perro", Slug = "perro", IconKey = "dog", DisplayOrder = 10, IsActive = true, CreatedAt = SeedDate },
@@ -70,7 +72,17 @@ public class CategoryConfiguration : IEntityTypeConfiguration<Category>
             new Category { Id = 23, TenantId = Tenant.DefaultId, ModuleId = Module.FaunaId, Name = "Alacrán", Slug = "alacran", IconKey = "bug", DisplayOrder = 41, IsActive = true, CreatedAt = SeedDate },
 
             // Genérico
-            new Category { Id = 6,  TenantId = Tenant.DefaultId, ModuleId = Module.FaunaId, Name = "Otro", Slug = "otro", IconKey = "paw-print", DisplayOrder = 90, IsActive = true, CreatedAt = SeedDate }
+            new Category { Id = 6,  TenantId = Tenant.DefaultId, ModuleId = Module.FaunaId, Name = "Otro", Slug = "otro", IconKey = "paw-print", DisplayOrder = 90, IsActive = true, CreatedAt = SeedDate },
+
+            // Módulo Baches (Bloque D). IDs desde 101 a propósito: 24+ es donde caen categorías
+            // creadas ad-hoc por el ABM (ver DbSeeder, que avanza la secuencia más allá del
+            // MAX(Id) existente) — reservar un bloque alto por módulo evita choques de PK con
+            // HasData en cualquier entorno. Slug único es (TenantId, Slug): "otro" ya está
+            // tomado por Fauna en este tenant, por eso "otro-baches".
+            new Category { Id = 101, TenantId = Tenant.DefaultId, ModuleId = Module.BachesId, Name = "Bache pequeño", Slug = "bache-pequeno", IconKey = "cone", DisplayOrder = 10, IsActive = true, CreatedAt = SeedDate },
+            new Category { Id = 102, TenantId = Tenant.DefaultId, ModuleId = Module.BachesId, Name = "Bache grande", Slug = "bache-grande", IconKey = "construction", DisplayOrder = 20, IsActive = true, CreatedAt = SeedDate },
+            new Category { Id = 103, TenantId = Tenant.DefaultId, ModuleId = Module.BachesId, Name = "Hundimiento de calzada", Slug = "hundimiento-calzada", IconKey = "road", DisplayOrder = 30, IsActive = true, CreatedAt = SeedDate },
+            new Category { Id = 104, TenantId = Tenant.DefaultId, ModuleId = Module.BachesId, Name = "Otro", Slug = "otro-baches", IconKey = "warning", DisplayOrder = 90, IsActive = true, CreatedAt = SeedDate }
         );
     }
 }

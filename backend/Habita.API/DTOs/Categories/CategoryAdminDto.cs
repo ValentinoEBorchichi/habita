@@ -9,4 +9,5 @@ public record CategoryAdminDto(
     string IconKey,
     int DisplayOrder,
     bool IsActive,
-    DateTime CreatedAt);
+    DateTime CreatedAt,
+    int ModuleId);

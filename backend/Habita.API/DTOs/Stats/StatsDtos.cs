@@ -24,5 +24,5 @@ public record StatusBreakdownDto(
 // Punto con peso para el mapa de calor (GET /api/stats/heatmap). Espejo del HeatmapPointDto del cliente.
 public record HeatmapPointDto(double Latitude, double Longitude, int Weight);
 
-// Conteo de alertas por categoría de fauna (GET /api/stats/by-category). Espejo del CategoryCountDto.
+// Conteo de alertas por categoría, de cualquier módulo (GET /api/stats/by-category). Espejo del CategoryCountDto.
 public record CategoryCountDto(int CategoryId, string CategoryName, string IconKey, int Count);

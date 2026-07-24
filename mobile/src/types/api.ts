@@ -60,6 +60,7 @@ export interface CategoryDto {
   slug: string;
   iconKey: string;
   displayOrder: number;
+  moduleId: number;
 }
 
 export interface CategoryAdminDto extends CategoryDto {
@@ -72,6 +73,7 @@ export interface CreateCategoryRequest {
   slug: string;
   iconKey: string;
   displayOrder: number;
+  moduleId: number;
 }
 
 export interface UpdateCategoryRequest {
@@ -79,6 +81,14 @@ export interface UpdateCategoryRequest {
   iconKey: string;
   displayOrder: number;
   isActive: boolean;
+}
+
+// Módulo de la plataforma (Bloque D): Fauna urbana, Baches y calzada. Catálogo global.
+export interface ModuleDto {
+  id: number;
+  key: string;
+  name: string;
+  displayOrder: number;
 }
 
 export interface AlertListItemDto {

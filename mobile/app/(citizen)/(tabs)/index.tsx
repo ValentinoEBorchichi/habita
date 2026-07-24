@@ -22,11 +22,12 @@ import { useGeocodeSearch } from '@/features/map/hooks/useGeocodeSearch';
 import { useMapRealtime } from '@/features/map/hooks/useMapRealtime';
 import { useNearbyAlerts } from '@/features/map/hooks/useNearbyAlerts';
 import { useCategories } from '@/features/categories/hooks/useCategories';
+import { useModules } from '@/features/categories/hooks/useModules';
 import { filterCategories, groupCategories } from '@/features/categories/groups';
 import { useUserLocation } from '@/features/map/hooks/useUserLocation';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { isNetworkError } from '@/lib/network';
-import type { AlertFilters, AlertStatus, CategoryDto, Priority } from '@/types/api';
+import type { AlertFilters, AlertStatus, CategoryDto, ModuleDto, Priority } from '@/types/api';
 import { useTheme } from '@/theme/ThemeProvider';
 
 const LEVELS: { key: Priority; label: string }[] = [
@@ -71,6 +72,7 @@ export default function CitizenMapScreen() {
   );
   const alerts = useNearbyAlerts(queryFilters);
   const categories = useCategories();
+  const modules = useModules();
 
   const data = useMemo(() => alerts.data ?? [], [alerts.data]);
   const offline = alerts.isError && isNetworkError(alerts.error) && data.length > 0;
@@ -213,6 +215,7 @@ export default function CitizenMapScreen() {
         filters={filters}
         onChange={setFilters}
         categories={categories.data ?? []}
+        modules={modules.data ?? []}
       />
 
       <AlertPreviewSheet
@@ -246,21 +249,36 @@ function FiltersSheet({
   filters,
   onChange,
   categories,
+  modules,
 }: {
   visible: boolean;
   onClose: () => void;
   filters: MapFilters;
   onChange: (f: MapFilters) => void;
   categories: CategoryDto[];
+  modules: ModuleDto[];
 }) {
   const { spacing } = useTheme();
   const [query, setQuery] = useState('');
+  // undefined = "Todos los módulos" (categorías de todos mezcladas, sin agrupar).
+  const [moduleFilter, setModuleFilter] = useState<number | undefined>(undefined);
 
   const toggleCategory = (id: number) => onChange({ ...filters, categoryIds: toggleValue(filters.categoryIds, id) });
   const togglePriority = (p: Priority) => onChange({ ...filters, priorities: toggleValue(filters.priorities, p) });
   const toggleStatus = (s: AlertStatus) => onChange({ ...filters, statuses: toggleValue(filters.statuses, s) });
-  // Lista de categorías agrupadas + búsqueda rápida.
-  const groups = useMemo(() => groupCategories(filterCategories(categories, query)), [categories, query]);
+
+  const selectedModuleKey = modules.find((m) => m.id === moduleFilter)?.key;
+  const categoriesInScope = useMemo(
+    () => (moduleFilter ? categories.filter((c) => c.moduleId === moduleFilter) : categories),
+    [categories, moduleFilter],
+  );
+  const filtered = useMemo(() => filterCategories(categoriesInScope, query), [categoriesInScope, query]);
+  // El agrupado por DisplayOrder es la taxonomía propia de Fauna (ver groups.ts) — solo se aplica
+  // cuando el filtro está acotado a Fauna. Con "Todos" o con otro módulo, lista plana sin agrupar.
+  const faunaGroups = useMemo(
+    () => (selectedModuleKey === 'fauna' ? groupCategories(filtered) : null),
+    [filtered, selectedModuleKey],
+  );
 
   return (
     <BottomSheet visible={visible} onClose={onClose} title="Filtros" heightRatio={0.85}>
@@ -269,25 +287,55 @@ function FiltersSheet({
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        <Typography variant="bodyMed">Categoría</Typography>
-        <SearchBar placeholder="Buscar categoría" value={query} onChangeText={setQuery} />
-        {groups.map((g) => (
-          <View key={g.key} style={{ gap: 4 }}>
-            <Typography variant="caption" color="secondary">
-              {g.label}
-            </Typography>
+        {modules.length > 1 ? (
+          <View style={{ gap: spacing.xs }}>
+            <Typography variant="bodyMed">Módulo</Typography>
             <View style={styles.chips}>
-              {g.categories.map((c) => (
+              <FilterChip label="Todos" selected={moduleFilter === undefined} onPress={() => setModuleFilter(undefined)} />
+              {modules.map((m) => (
                 <FilterChip
-                  key={c.id}
-                  label={c.name}
-                  selected={filters.categoryIds.includes(c.id)}
-                  onPress={() => toggleCategory(c.id)}
+                  key={m.id}
+                  label={m.name}
+                  selected={moduleFilter === m.id}
+                  onPress={() => setModuleFilter(m.id)}
                 />
               ))}
             </View>
           </View>
-        ))}
+        ) : null}
+
+        <Typography variant="bodyMed">Categoría</Typography>
+        <SearchBar placeholder="Buscar categoría" value={query} onChangeText={setQuery} />
+        {faunaGroups ? (
+          faunaGroups.map((g) => (
+            <View key={g.key} style={{ gap: 4 }}>
+              <Typography variant="caption" color="secondary">
+                {g.label}
+              </Typography>
+              <View style={styles.chips}>
+                {g.categories.map((c) => (
+                  <FilterChip
+                    key={c.id}
+                    label={c.name}
+                    selected={filters.categoryIds.includes(c.id)}
+                    onPress={() => toggleCategory(c.id)}
+                  />
+                ))}
+              </View>
+            </View>
+          ))
+        ) : (
+          <View style={styles.chips}>
+            {filtered.map((c) => (
+              <FilterChip
+                key={c.id}
+                label={c.name}
+                selected={filters.categoryIds.includes(c.id)}
+                onPress={() => toggleCategory(c.id)}
+              />
+            ))}
+          </View>
+        )}
 
         <Typography variant="bodyMed">Nivel de prioridad</Typography>
         <View style={styles.chips}>
@@ -322,6 +370,7 @@ function FiltersSheet({
             onPress={() => {
               onChange(EMPTY_MAP_FILTERS);
               setQuery('');
+              setModuleFilter(undefined);
             }}
             fullWidth
           />
