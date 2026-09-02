@@ -1,4 +1,5 @@
 # Habita
+[![Codacy Badge](https://app.codacy.com/project/badge/Grade/0022f01be22c4d5ba55904c9a519d1fb)](https://app.codacy.com?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade)
 
 App colaborativa para reportar y gestionar **fauna urbana** en Resistencia, Chaco.
 
